@@ -93,6 +93,23 @@ harness path and source revision. Seed data: manifest `40004c98…`, golden
 calls/76 arms/252 census rows per budget. This is suite generation and
 standard-verify evidence only; no timing was run.
 
+**Harness CI test fix (2026-12-16).** The harness pull request's `test
+(ubuntu-latest)` job (`cargo test --profile ci --workspace --no-fail-fast`, no
+TBLIS feature) failed at `fdab8f4a`: four zqcbench tests assumed the TBLIS
+engine was compiled, two of them hidden because a `die()` on `--rows
+plan,tblis` ended the test process (exit status 2) before its summary. The
+harness was committed as `041bda27228fd9d78630eb8b0be53b1697715117`, a
+test-only change: the synthetic gate fixture reports `plan` and `tblis`
+whatever is compiled, the engine-order count is derived from the engine list,
+and the two run tests take their rows from the binary's engines. On that tree
+the exact CI command passes (1094 passed, 0 failed, summary complete) and the
+full 13-step local gate passes (1098/55/69/397). The release binary is
+byte-identical to `fdab8f4a`'s (`9553df81…`); the suite was regenerated from
+it at the new revision, changing only the header's harness path and source
+revision. 70 families/504 cells, 34 calls/76 arms/252 census rows per budget.
+This is suite generation and standard-verify evidence only; no timing was
+run.
+
 **Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
 Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
 campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
