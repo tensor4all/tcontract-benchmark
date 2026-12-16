@@ -70,6 +70,29 @@ golden `8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 3
 calls/76 arms/252 census rows per budget. This is suite generation and
 standard-verify evidence only; no timing was run.
 
+**Corpus pull request head and recorded_kptij (2026-12-16).** The corpus pull
+request's head was rebased to `576d0783fa351fb7ea7a4fc6e3b8ac665b23d1fd`
+(canonical-call commit `b829954…`, MIT `400a8d1…`, the license covering the
+whole repository). Its manifest reads each canonical call's outer momentum
+off the recordings: 45 `not_applicable`, 14 `realization_metadata`, 7
+`recorded_site_tag`, 2 `recorded_kptij` (the GW `sigma.contract` and
+`sigma.green`: the recorder kept `kptij`, the tag is only a call number) and 2
+`unknown_fixed_representative` (`response.static` and the GW `screened.left`;
+no value is claimed). One anchor file was re-indexed
+(`complex_ri_ghf_gks_corpus__energy.trace__call__B.c128`, `d09dd103…`); the
+bundle is still 37 files/159,054,256 bytes. The harness was committed as
+`fdab8f4a7ea12e727002e64f42b6861f202ad454`: it gained `recorded_kptij` and
+derives every row's external momentum from its recording, keeping
+`response.static` and the GW `screened.left` required to be unknown. Its full
+13-step local gate passed on that exact tree against a fresh anchor bundle
+(`extern/zqcbench-canonical-anchor` now names it) and fresh reference vectors
+(357 windows of 119 tensors, 68 whole tensors, digests unchanged). The suite
+was regenerated from that exact binary and bundle, changing only the header's
+harness path and source revision. Seed data: manifest `40004c98…`, golden
+`8493bb7c…`, call realizations `5ae146b6…`; 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. This is suite generation and
+standard-verify evidence only; no timing was run.
+
 **Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
 Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
 campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
