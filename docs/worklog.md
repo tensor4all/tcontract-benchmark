@@ -3,6 +3,91 @@
 Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
+## 2026-12-15 — complete replacement of ZQCBench by the seed corpus (author-level; nothing published)
+
+ZQCBench is one suite now, not an old/new migration. The active corpus is the 70 rows of the
+ZQCBench seed manifest: 63 tier-1 rows at their manifest reference extents and 7 tier-2 rows
+declared with their original footprints but never run. The old 105 fixed families are removed
+from active harness code, the generator and the campaign declaration. Old result pages and raw
+records remain immutable historical evidence only.
+
+The harness (`tcontract-rs` branch `zqcbench-replacement`) has one normal command pair:
+`zqcbench run` and `zqcbench verify`, both reading manifest rows directly. `run` times one
+canonical call per selected row through the requested engines; generation and anchor
+loading stay outside the timed region. `verify` checks the canonical call of selected rows,
+including recorded outputs, conjugate views and the documented rounding allowance, and writes
+the standard timing-v2 census CSV. Both accept the recorder contract (`--rows` engine rows,
+`--dtype c64,f64`, `--family` manifest rows, `--n 1 --batch 1`). Wrong-dtype cells are
+`skipped`; standard `verify` prints `all comparisons within tolerance` when no comparison
+failed. There is no `seed-run` or `seed-verify`. `seed-accept`, `seed-gate`, `seed-gen` and
+`seed-align` remain experimental tools beside the normal path.
+
+The campaign declares one ZQCBench suite, `benchmarks/suites-v2/zqcbench.yaml`: 70 families
+(63 in population `zqcbench`, 7 in the non-running `zqcbench-tier-2` group), four suites total
+with the other three harnesses, 504 declared cells. The former `zqcbench-seed.yaml` is
+removed. `scripts/gen_suite_from_census.py --harness zqcbench` reads the standard `verify`
+registry and timing-v2 census CSV of the requested grid and checks the manifest and census
+consistency. The `epyc-7763-hpc2` profile remains declared as development with boost-on
+recorded, and `campaign_toolkit.check_generated`, declarations and the pinned suite checks pass
+on the repository.
+
+**Verified so far.** The harness passes its unit tests, clippy, rustdoc, release build and the
+standard Python checks. The generator, suite declaration, campaign descriptors and generated
+result indices validate locally.
+
+**Canonical-call suite refresh (2026-12-15).** The harness was committed as
+`6d9cb0d93ef93498add174200d4c6a847015668a` after the canonical-call contract landed:
+121 tensors, 37 anchor-bundle files/159,054,256 bytes, one canonical call per row
+(40 site-less, 27 sole recorded, 3 lexicographically chosen; response.static q
+`unknown_fixed_representative`; three retired sites kept as provenance). The suite was
+regenerated from that binary with the new anchor bundle: still 70 families (63 tier 1 + 7
+tier 2) and 504 declared cells, but the standard capped verify now reports 34 calls/76
+engine arms/252 census rows per budget (was 37/84/252 on the previous 127-tensor/46-file
+manifest). The arm count is 76 because only four of the five conjugate-view rows conjugate
+B; the written-out-conjugate check adds eight arms. No new gate was run: this is suite
+generation and standard-verify evidence only. Earlier smoke/gate results remain tied to
+the previous 127-tensor/46-file manifest and binary.
+
+**License sync (2026-12-15).** The corpus was MIT-licensed at `41d5a13f…`
+(root `LICENSE`, copyright 2026 Ning-Yuan Chen, covering the seed generator,
+seed manifest, golden fixture, `call_realizations.json` and related seed
+data). The harness provenance was synced at
+`9c222473692f36e84ebcbc6d482b0de601e9b0cf`; the suite was regenerated from
+that exact binary, changing only the header's harness path and source
+revision. The seed data bytes are unchanged (manifest `b3c2e51e…`, golden
+`8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. No new gate was run.
+
+**Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
+Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
+campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
+`c554ac096ace6de17ce52dc7078b39333f5f5e89` ran on HPC2 job `14561219` on `cpu3-7`
+(`a128m512ue`, exclusive, Performance `srun`, observer CPUs `8-127`). The offline vendored build
+used the boost-on development host with local commits allowed. The measured binary SHA-256 is
+`7a26dea97f63b9a6463adaae5c9cc7358de4b780190f2555e56c8eb4ec7851b7`. Standard verify at 1T/4T
+with `--max-gib 2` wrote 252 census rows per budget, with no disagreements and all comparisons
+within tolerance; exit 3 was expected because capped rows were not run.
+
+The standard recorder covered exactly `pbc_r_ri_gdf_hf_corpus/exchange.matrix` and
+`pbc_r_ri_gdf_hf_corpus/coulomb.matrix` through plan/tblis at 1T/4T, with 2 reps, 2 complete
+process sets and 500 ms priming. Its 32 timing rows are 16 ok and 16 expected f64 skips; all six
+guards were idle before and after. The partial, unpublished record passed `validate_run` on HPC2
+and locally. Slurm marked the job `FAILED 1:0` only because the original post-record validation
+command passed the record directory instead of `record/run.yaml`; the recorder itself completed,
+the preserved record validates, and no timing was rerun for that invocation defect. Evidence is
+in `/hpc2hdd/home/ningyuanchen/t4a_bench/scratch/zqcbench-replacement/results/14561219/record`
+and locally in `tmp/zqc-replacement-smoke/attempts/14561219/`. The staging lessons are to keep
+Cargo on the private offline vendor configuration, export `TBLIS_ROOT` to its children, and
+pass `run.yaml` itself to post-record validation.
+
+**Remaining limits.** The timing gate's conditional verdict belongs to the binary and commit it
+names (`d3a102b5…`, `6dc9a12f`), not to later builds. It covers 15 anchor calls on one EPYC 7763
+node with turbo on; the other 51 tier-1 rows are not timing-gated. The output alignment class
+and one-buffer policy are reported gate evidence, not gate conditions. Away-from-reference L2
+timing is unverified; tier 2 has no named host; the corpus repository states no license; and
+the planned official recording still requires the publication/pin steps. No result page is
+published and no commit is pushed.
+
 ## 2026-11-22 — the pages say which granularity they measure
 
 The v1 pages carried a `prepare (µs)` column and the paragraph saying that the ratio compared a
@@ -277,6 +362,14 @@ recording a smoke run and noticing it was indistinguishable from the full one.
   page that did measure TBLIS keeps its column, because evidence is immutable.
   The harness keeps the feature, so a cell can declare it again. tenferro-rs
   retired its own TBLIS extension in the same week (tenferro-rs#2004).
+- **ZQCBench now uses the standard run/verify and recorder path.** The 70 rows of the
+  ZQCBench seed manifest are the only active corpus (`benchmarks/suites-v2/zqcbench.yaml`:
+  63 tier 1, 7 tier 2 not run). The gate's conditional verdict stands at the binary and
+  commit it named (`d3a102b5…`, `6dc9a12f`), not at later builds; the 51 tier-1 rows that
+  are not anchor rows are not timing-gated; away-from-reference L2 timing is unverified;
+  tier 2 has no host; the corpus repository states no license; and an HPC2 node's boost is
+  root-owned and on (so `epyc-7763-hpc2` is `development` until a fixed-frequency method
+  is agreed).
 
 ## A run discarded, and one rule tightened
 

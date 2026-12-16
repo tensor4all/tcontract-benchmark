@@ -30,6 +30,7 @@ rather than being implied by the other arm's page.
 | `zqcbench` | `zen5-cpu` (optional) | - | - | - | - | - | missing | - |
 | `zqcbench` | `zen2-cpu` (optional) | - | - | - | - | - | missing | - |
 | `zqcbench` | `epyc-9575f` (optional) | - | - | - | - | - | missing | - |
+| `zqcbench` | `epyc-7763-hpc2` (optional) | - | - | - | - | - | missing | - |
 
 `missing` is a normal cell, not an error: the campaign is not run on every
 profile for every commit. A cell is listed here only with a page measured at the
