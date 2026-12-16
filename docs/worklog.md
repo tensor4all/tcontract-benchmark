@@ -58,6 +58,18 @@ revision. The seed data bytes are unchanged (manifest `b3c2e51e…`, golden
 `8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 34
 calls/76 arms/252 census rows per budget. No new gate was run.
 
+**Harness gate fix (2026-12-16).** The harness's complete local gate, run at
+`9c222473` with the anchor bundle set, failed twice: the featureless workspace
+clippy rejected three `Sized` label fields that are read only under `tblis`,
+and the anchor-bundle test still expected the retired `k1` site of
+`exchange.matrix`. Both were fixed and the 13-step gate passed on the tree
+committed as `2940bca0b86a763541f953213881ce2abe49dbe3`; the suite was
+regenerated from that exact binary, changing only the header's harness path
+and source revision. The seed data bytes are unchanged (manifest `b3c2e51e…`,
+golden `8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. This is suite generation and
+standard-verify evidence only; no timing was run.
+
 **Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
 Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
 campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
