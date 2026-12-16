@@ -34,7 +34,10 @@ Owned by `campaign_toolkit`, pinned in
   is the 70 rows of the ZQCBench seed manifest through the standard `run` and `verify`
   paths of `zqcbench`: 63 of tier 1 at the reference extents in the measured population
   `zqcbench`, and 7 of tier 2 declared in `zqcbench-tier-2`, which no population names
-  (no host is named for them; they are not run). `benchmarks/profiles.yaml` carries the
+  (no host is named for them; they are not run). Every row runs on the tensors the seed
+  generator makes (the manifest is the schema-2 runtime contract; what the evidence says
+  of a row is the vendored provenance artifact), and the operands the application recorded
+  are external statistical evidence no command of the suite loads. `benchmarks/profiles.yaml` carries the
   profile the wiring was developed on, `epyc-7763-hpc2` (an HPC2 `a128m512ue` node; role
   `development`: the boost switch is root-owned and on, so a run there is recorded as
   boost-on).
@@ -149,33 +152,41 @@ manifest (tier, scope, recording, calls, A+B+C, and what the run did with it) an
 whose `--csv` is the standard timing-v2 census of the requested grid. The generator
 runs it at each declared thread budget with `--max-gib 2` (a call above it
 is listed and not run), validates the registry and census CSV against the same cell
-grid, and checks the registry against the manifest the measured checkout vendors
-(`--seed-manifest`). It needs the anchor bundle of the anchor rows' recorded operands
-(`--anchor-bundle`, or `ZQCBENCH_ANCHOR_BUNDLE`) and a link to it at a relative path so
-the header names the same command on every host:
+grid, and checks the registry against the two files the measured checkout vendors:
+the seed manifest (`--seed-manifest`, the schema-2 runtime contract: a row's tier,
+size, equation and operands) and the provenance artifact (`--seed-provenance`: what
+the evidence says of a row -- its scope provenance, its recording, the calls the route
+makes of it -- and the coverage counts), which must be bound to the manifest by its
+SHA-256. Every row runs on the seed generator, so no anchor bundle is an input. The
+harness checkout is linked at a relative path so the header names the same paths on
+every host:
 
 ```sh
-ln -s "$ZQCBENCH_ANCHOR_BUNDLE" extern/zqcbench-anchor-bundle
-BENCH_FEATURES=tblis scripts/build_for_tprims_rev.sh extern/tcontract-rs-v2 /tmp/pin.env zqcbench
+ln -s <harness checkout at the recorded revision> extern/zqcbench-canonical-harness
+export TBLIS_ROOT=<prefix> LD_LIBRARY_PATH="$TBLIS_ROOT/lib:$TBLIS_ROOT/lib64"
+BENCH_FEATURES=tblis scripts/build_for_tprims_rev.sh extern/zqcbench-canonical-harness /tmp/pin.env zqcbench
 python3 scripts/gen_suite_from_census.py --harness zqcbench \
     --binary target/tcontract-rev/<rev12>/release/zqcbench \
-    --revision "$(git -C extern/tcontract-rs-v2 rev-parse HEAD)" \
-    --seed-manifest extern/tcontract-rs-v2/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
-    --anchor-bundle extern/zqcbench-anchor-bundle \
+    --revision "$(git -C extern/zqcbench-canonical-harness rev-parse HEAD)" \
+    --seed-manifest extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
+    --seed-provenance extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_provenance.json \
     --out benchmarks/suites-v2/zqcbench.yaml
 ```
 
 The suite declares both dtypes (a row runs in its own: c64, or f64 for a row whose
 operands are all float64 tensors of an exactly-real scope); the cell of the other dtype
 is `skipped`, as `per-shape` reports its f64 x c64 product. The schema has no per-row
-field for "not run" or for the seed gate's output policy and alignment columns, so what
-the declaration must state of those is in `known_blind_spots`, written from the census and
-the manifest: the tier-2 rows with their equations, index domains, GEMM extents and
-reasons; the scope provenance; `away_from_reference_extents: unverified`; the gate's
-`one_buffer` policy and its `output_*` alignment columns (reported by the summariser,
-never a gate condition). The suite's body does not depend on the host: it is read from
-the manifest the binary compiled in, so two hosts' censuses of one revision emit one
-file.
+field for "not run", so what the declaration must state of those is in
+`known_blind_spots`, written from the census, the manifest and the provenance artifact:
+the tier-2 rows with their equations, index domains, GEMM extents and reasons; the
+scope provenance; `away_from_reference_extents: unverified`; what is recorded of the
+rows (anchors by size, recording statuses) and the canonical calls and outer momenta
+the evidence names; and the honest limits -- the recorded operands are external
+evidence no command loads, no timing gate has been run on this contract (the gate and
+the alignment experiment were removed with the anchor runtime at tcontract-rs
+`041bda27…`), and the standard runner writes each arm's output into one buffer of the
+call's. The suite's body does not depend on the host: it is read from the vendored
+files, so two hosts' censuses of one revision emit one file.
 
 ## Checking the declarations
 

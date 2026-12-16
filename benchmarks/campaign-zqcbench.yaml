@@ -139,8 +139,8 @@ report:
 figures:
   cases: [zqcbench]
 
-# Representative manifest rows followed across pins: a recorded anchor with a
-# scalar output and a generated complex tensor contraction.
+# Representative manifest rows followed across pins: a scalar-output row and a complex
+# tensor contraction, both on the seed generator's operands.
 trend:
   - suite: zqcbench
     case: zqcbench:pbc_r_ri_gdf_hf_corpus/energy.coulomb/n1/b1 c64

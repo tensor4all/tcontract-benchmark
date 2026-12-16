@@ -110,6 +110,53 @@ revision. 70 families/504 cells, 34 calls/76 arms/252 census rows per budget.
 This is suite generation and standard-verify evidence only; no timing was
 run.
 
+**Semantic cleanup: schema 2, all-seeded (2026-12-16).** The harness's anchor runtime,
+its timing gate (`seed-gate`) and its output-placement experiment (`seed-align`) were
+removed. The frozen source of the removed gate and alignment code is tcontract-rs
+`041bda27228fd9d78630eb8b0be53b1697715117`, written against the anchor/schema-1
+contract; it is not copied into this repository. The corpus split the seed runtime
+contract from its evidence at `8841da21…`: the vendored manifest is schema 2 (rows,
+tensors, systems and the reference mesh, the k-point table derived from the mesh), and
+what the evidence says of a row -- scope provenance, recording, canonical call, outer
+momentum, the calls the route makes of it -- is the vendored provenance artifact, bound
+to the manifest by its SHA-256. Every row now runs on the seed generator; the recorded
+operands are external statistical evidence that no command loads. The harness was
+committed as `0fe1d4ead23efaa2938ae397ac0af92a4562acbc` (corpus pin in its seed README:
+`8841da21…`; manifest `ec3d59b7…`, provenance `0de7c0bb…`).
+
+`scripts/gen_suite_from_census.py` lost `--anchor-bundle` and `ZQCBENCH_ANCHOR_BUNDLE`.
+It reads the measured checkout's manifest (`--seed-manifest`) and provenance artifact
+(`--seed-provenance`), refuses an artifact that is not the evidence of that manifest
+(schema, SHA-256 binding, rows), takes a row's tier and size from the manifest and its
+calls, scope and recording from the artifact, and checks the registry against both before
+any census is spent. The declaration's blind spots state the all-seeded census, the
+external anchor evidence as the artifact counts it (13 rows by size, 12 with every
+operand recorded, 37 files outside git), the canonical-call selections (27 sole recorded
+site, 3 lexicographically smallest tag, 40 site-less) and outer momenta (45
+`not_applicable`, 14 `realization_metadata`, 7 `recorded_site_tag`, 2 `recorded_kptij`,
+2 `unknown_fixed_representative`), and that no timing gate has been run on this
+contract: the gate and alignment reports belong to `041bda27` and the contract it
+targeted. The one-buffer output policy is kept only as a fact of the standard runner
+(each arm of a `run` call writes into one buffer of the call's).
+
+The suite was regenerated mechanically from that exact binary (release, `tblis`,
+built by `scripts/build_for_tprims_rev.sh` from the clean harness checkout, with the
+TBLIS prefix and the FTZ preload of the earlier census runs; census at 1T then 4T,
+pinned through the harness's `pinned.sh`): still 70 families (63 of tier 1, 7 of
+tier 2) and 504 declared cells, with 34 calls/76 engine arms/252 census rows per budget
+(68 ok and 184 skipped cells: the other-dtype cells and the 29 calls above `--max-gib 2`)
+and 0 disagreements at both budgets. The suite's body is unchanged; its header, the
+workload description and source, and the blind spots changed. Suite SHA-256
+`2134a7db4ec5c65f9fa748c25e24504fdd48c9d6c593244a391d2e4ef6722961`. The generator's
+unit tests (30), `campaign_toolkit.declarations` for each of the four descriptors,
+`check_suite_declarations.py`, `validate_run.py` on every recorded run (11, 10, 2 and 1),
+`gen_index --check` for each campaign, `campaign-check-generated` for each campaign and
+`campaign-sync-pins --check` pass. This is suite generation and standard-verify evidence
+only; no timing was run, and no new timing gate exists. The
+earlier gate, placement and alignment reports remain evidence of the anchor/schema-1
+contract at the revisions they name, not of this one. `pins/tcontract-rs-v2.rev` stays
+`807183f57ce77622f0af197b8c4fa3dced9a84c5`; no result page, index or raw record changed.
+
 **Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
 Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
 campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
