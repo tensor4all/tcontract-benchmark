@@ -35,18 +35,28 @@ record them, so that the same binary's header is the same on every host:
         --binary target/tcontract-rev/<rev12>/release/zqcbench \
         --revision "$(git -C extern/zqcbench-canonical-harness rev-parse HEAD)" \
         --seed-manifest extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
-        --seed-provenance extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_provenance.json \
+        --seed-provenance ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_provenance.json \
+        --seed-corpus ../tcontract-qcbench-canonical-call \
+        --seed-corpus-commit "$(git -C ../tcontract-qcbench-canonical-call rev-parse HEAD)" \
         --out benchmarks/suites-v2/zqcbench.yaml
 
 `extern/zqcbench-canonical-harness` is a link, made on the host, to the harness checkout the
-binary was built from (`extern/` is not tracked). Its vendored manifest is the runtime contract
-the binary compiled in (schema 2: the rows, tensors, systems and the reference mesh), and its
-provenance artifact is the evidence the manifest was selected from (scope provenance,
-recordings, canonical calls, coverage), bound to the manifest by the manifest's SHA-256. The
-generator reads the artifact for what the registry says of a row's scope, recording and
-calls, and refuses an artifact that is not the evidence of that manifest. The suite body does
-not depend on the host: it is read from those two files, so two hosts' censuses of one
-revision emit one file.
+binary was built from (`extern/` is not tracked).  Its vendored manifest is the runtime contract
+the binary compiled in (schema 2: the rows, tensors, systems and the reference mesh).  The
+provenance evidence is NOT vendored there: the corpus repository alone keeps
+`corpus/seed_generator/zqcbench_seed_provenance.json`, and this script takes it from `--seed-corpus`
+at the explicitly pinned `--seed-corpus-commit` -- never from a floating checkout.  It refuses a
+provenance file whose bytes are not the pinned commit's (`git show <commit>:...`), whose schema or
+`runtime_manifest` SHA-256 binding does not match the manifest read, whose rows are not the
+manifest's, or whose corpus commit differs from the `at commit` line the harness's vendored seed
+README records; and it validates the provenance's anchor binding against
+`corpus/anchor_bundle/index.json` at the same commit before the suite reports files or bytes.  The
+registry the measured binary prints is now runtime-only (`row | tier | A+B+C | sel | here`): names,
+tiers and sizes are checked against the manifest, whose numbers this script derives from each row's
+equation, index domains and system extents as the corpus's `derive.py` derives them; scope,
+recording and calls are read from the pinned corpus provenance for the declaration's blind spots,
+not expected in the harness report.  The suite body does not depend on the host: it is read from
+those files, so two hosts' censuses of one revision emit one file.
 
 The toolkit must be importable (it is pinned in `requirements.txt`); the declaration
 check is the same `campaign_toolkit.timing_evidence.expected_cells` the recorder and the
@@ -342,9 +352,9 @@ HARNESSES = {
         },
     ),
     # The rows of the ZQCBench seed manifest, through the standard `zqcbench run` and
-    # `verify` paths. The verify report prints the harness's registry of every row of the
-    # manifest (tier, scope, recording, calls, A+B+C, and what the run did with it) and
-    # writes the standard timing-v2 census CSV of the requested grid.
+    # `verify` paths. The verify report prints the harness's runtime-only registry of
+    # every row of the manifest (`row | tier | A+B+C | sel | here`) and writes the
+    # standard timing-v2 census CSV of the requested grid.
     "zqcbench": dict(
         suite_id="zqcbench",
         regime="zqcbench",
@@ -403,11 +413,14 @@ HARNESSES = {
                 "The rows are `benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json` "
                 "of the measured revision (`pins/tcontract-rs-v2.rev`), vendored from "
                 "`tcontract-qcbench`'s `corpus/seed_generator/` at the commit that package's "
-                "README pins, and the evidence of each row (scope provenance, recording, "
-                "canonical call, the calls the route makes of it) is the provenance artifact "
-                "vendored beside it; what each row is (tier, scope provenance, recording, calls, "
-                "A+B+C) is the registry `zqcbench verify` prints in the measured revision, which "
-                "the generator checks against both files."
+                "README pins; that corpus repository alone keeps the provenance evidence of "
+                "each row (scope provenance, recording, canonical call, the calls the route "
+                "makes of it), which this generator reads at the pinned corpus commit and "
+                "validates against the manifest's binding. What each row is of itself (tier, "
+                "A+B+C) is the registry `zqcbench verify` prints in the measured revision "
+                "(`row | tier | A+B+C | sel | here`, runtime-only), checked here against the "
+                "manifest by deriving every row's size from its equation, index domains and "
+                "system extents."
             ),
             known_blind_spots=[],  # written from the census by `seed_blind_spots`
         ),
@@ -525,8 +538,10 @@ def run_seed_census(binary, harness, thread, args, workdir):
 def parse_seed_registry(text):
     """The rows of the registry table of one `verify` report, in the harness's order.
 
-    One line per row of the manifest, `row | tier | scope | recording | calls | A+B+C |
-    sel | here`; the registry ends at the line that counts the tiers.
+    One line per row of the manifest, `row | tier | A+B+C | sel | here` -- the
+    runtime-only registry: what a row is of itself (its tier and its derived size),
+    not what the corpus's evidence says of it. The registry ends at the line that
+    counts the tiers.
     """
     rows, inside = [], False
     for line in text.splitlines():
@@ -542,12 +557,12 @@ def parse_seed_registry(text):
         cells = [cell.strip() for cell in line.split(" | ")]
         if cells[0] == "row":
             continue
-        if len(cells) != 8 or cells[1] not in ("1", "2"):
-            sys.exit(f"ERROR: a line of the seed registry is not `row | tier | scope | "
-                     f"recording | calls | A+B+C | sel | here`: {line!r}. The harness's "
-                     f"registry changed; this reader does not know it.")
-        rows.append(dict(name=cells[0], tier=int(cells[1]), scope=cells[2],
-                         recording=cells[3], calls=cells[4], size=cells[5], here=cells[7]))
+        if len(cells) != 5 or cells[1] not in ("1", "2"):
+            sys.exit(f"ERROR: a line of the seed registry is not `row | tier | A+B+C | "
+                     f"sel | here`: {line!r}. The harness's registry changed; this reader "
+                     f"does not know it.")
+        rows.append(dict(name=cells[0], tier=int(cells[1]), size=cells[2],
+                         selected=cells[3], here=cells[4]))
     if not rows:
         sys.exit("ERROR: the verify report holds no registry of the manifest; refusing "
                  "to emit a suite from it")
@@ -715,41 +730,150 @@ def seed_census(harness, args, registries, summaries, calls):
 
 SEED_MANIFEST_SCHEMA = "zqcbench-seed-manifest/2"
 SEED_PROVENANCE_SCHEMA = "zqcbench-seed-provenance/1"
+ANCHOR_BUNDLE_SCHEMA = "zqcbench-anchor-bundle-index/1"
+# Where the corpus keeps the provenance evidence and the anchor index, relative to
+# the corpus repository root (`--seed-corpus`).
+PROVENANCE_IN_CORPUS = "corpus/seed_generator/zqcbench_seed_provenance.json"
+ANCHOR_INDEX_IN_CORPUS = "corpus/anchor_bundle/index.json"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+README_COMMIT = re.compile(r"at commit `([0-9a-f]{40})`")
+BYTES_PER_ELEMENT = 16
 
 
 def read_seed_manifest(path):
-    """The vendored seed manifest of the measured checkout, its rows by `corpus/case`.
+    """The vendored seed manifest of the measured checkout: its rows by `corpus/case`,
+    and the extent of every index domain, per reference system.
 
     Schema 2, the runtime contract: a row names its equation, index domains, tier,
-    operands, realization and derived numbers; what the evidence says of it (scope
-    provenance, recording, calls, the anchor record) is the provenance artifact's,
-    read by `read_seed_provenance`, never inferred from fields the manifest no
-    longer carries.
+    operands and realization, and stores no number; every size and GEMM side is
+    derived from the equation, the domains and the system's extents
+    (`derive_row_numbers`), as the harness derives them. What the evidence says of a
+    row (scope provenance, recording, calls, the anchor record) is the corpus's
+    provenance artifact's, read by `read_seed_provenance`, never inferred from fields
+    the manifest does not carry.
     """
     data = json.loads(pathlib.Path(path).read_text())
     if data.get("schema") != SEED_MANIFEST_SCHEMA:
         sys.exit(f"ERROR: {path}: the manifest is schema {data.get('schema')!r}, not "
                  f"{SEED_MANIFEST_SCHEMA!r}; this reader reads the runtime contract "
-                 f"without the evidence, and the evidence from the provenance artifact")
+                 f"without the evidence, and the evidence from the corpus's provenance "
+                 f"artifact")
     rows = data["rows"]
     by_name = {f"{row['corpus']}/{row['case']}": row for row in rows}
     if len(by_name) != len(rows):
         sys.exit(f"ERROR: {path}: a row is listed twice")
-    return by_name
+    systems_raw = data["systems"]
+    systems = {}
+    for system, raw in systems_raw.items():
+        extents = raw.get("extents") if isinstance(raw, dict) else None
+        if not isinstance(extents, dict):
+            sys.exit(f"ERROR: {path}: system {system} states no extents")
+        for domain, extent in extents.items():
+            if not isinstance(extent, int) or extent <= 0:
+                sys.exit(f"ERROR: {path}: system {system} domain {domain} has extent "
+                         f"{extent!r}, not a positive number")
+        systems[system] = extents
+    return by_name, systems
 
 
-def read_seed_provenance(path, manifest_path, manifest):
-    """The vendored provenance artifact of the measured checkout, checked against the
-    manifest it is the evidence of.
+def derive_row_numbers(row, systems):
+    """A row's bytes and GEMM sides, derived from its equation, index domains and its
+    operands' system's extents: the corpus's `derive.py` is the definition, and the
+    harness derives the same numbers at run time from the same fields (a label's role
+    is `M` in A and C only, `N` in B and C only, `K` in A and B, `B` in all three,
+    `S` in one operand only and on no side; a scalar output is one element)."""
+    left, right = row["equation"].split("->")
+    a, b = left.split(",")
+    c = right or ""
+    domains = dict(part.split(":", 1) for part in row["index_domains"].split(","))
+    operand = row["operands"].get("A") or {}
+    system = (operand.get("tensor") or "").split(":", 1)[0]
+    extents = systems.get(system)
+    if extents is None:
+        sys.exit(f"ERROR: the row {row['corpus']}/{row['case']} names the system "
+                 f"{system!r}, which the manifest does not hold")
+    extents_by_label = {}
+    for part in row["index_domains"].split(","):
+        label, domain = part.split(":", 1)
+        if domain not in extents:
+            sys.exit(f"ERROR: {row['corpus']}/{row['case']}: the domain {domain!r} of "
+                     f"label {label} has no extent in the system {system!r}")
+        extents_by_label[label] = extents[domain]
+    labels = dict.fromkeys(a + b + c)
+    if any(label not in extents_by_label for label in labels):
+        sys.exit(f"ERROR: {row['corpus']}/{row['case']}: a label of {row['equation']} "
+                 f"has no index domain")
+    role = {}
+    for label in labels:
+        in_a, in_b, in_c = (label in a, label in b, label in c)
+        count = in_a + in_b + in_c
+        role[label] = ("S" if count == 1 else "B" if count == 3
+                       else "K" if in_a and in_b else "M" if in_a else "N")
 
-    The artifact names the runtime manifest's SHA-256 (`runtime_manifest.sha256`):
-    the digest of the manifest file's bytes must equal it, or the two files are not
-    of one build. Its rows must be the manifest's rows, by name. What it says of a
-    row -- its calls, its scope provenance, its recording -- is what the registry
-    is checked against; nothing is read from a field the manifest does not carry.
+    def elements(indices):
+        product = 1
+        for label in dict.fromkeys(indices):
+            product *= extents_by_label[label]
+        return product
+
+    def side(letter):
+        product = 1
+        for label in labels:
+            if role[label] == letter:
+                product *= extents_by_label[label]
+        return product
+
+    bytes_of = {name: elements(indices) * BYTES_PER_ELEMENT
+                for name, indices in zip("abc", (a, b, c))}
+    footprint = sum(bytes_of.values())
+    return dict(footprint=footprint,
+                m=side("M"), n=side("N"), k=side("K"), batch=side("B"))
+
+
+def corpus_commit_of(readme_path):
+    """The corpus commit the harness's vendored seed README pins (`at commit `...``)."""
+    text = pathlib.Path(readme_path).read_text()
+    found = README_COMMIT.search(text)
+    if not found:
+        sys.exit(f"ERROR: {readme_path}: the harness's vendored seed README does not "
+                 f"name the corpus commit it vendored the seed package at")
+    return found.group(1)
+
+
+def read_seed_provenance(args, manifest_path, manifest):
+    """The corpus's provenance artifact at the explicitly pinned commit, checked every
+    way the pair can be silently mismatched, and the anchor index it binds.
+
+    The artifact is the corpus repository's alone (`--seed-corpus`), never a vendored
+    copy in the harness: its bytes must be exactly `git show <commit>:...` of the
+    pinned `--seed-corpus-commit`; the harness's own vendored seed README must pin the
+    same commit (the binary and the corpus are of one revision); its schema and its
+    `runtime_manifest` SHA-256 binding must match the manifest read; its rows must be
+    the manifest's. The delta-only artifact serializes no coverage; whatever the
+    declaration reports is recomputed here (`seed_blind_spots`). Its `anchor_bundle`
+    binds only `corpus/anchor_bundle/index.json` (schema and SHA-256), which is read
+    at the pinned commit and returned with the artifact.
     """
-    text = pathlib.Path(path).read_text()
-    artifact = json.loads(text)
+    commit = args.seed_corpus_commit
+    corpus = pathlib.Path(args.seed_corpus)
+    if not COMMIT.fullmatch(commit or ""):
+        sys.exit("ERROR: --seed-corpus-commit takes a full 40-digit commit id of the "
+                 "corpus repository; a floating checkout is not accepted")
+    if not (corpus / ".git").exists():
+        sys.exit(f"ERROR: no corpus repository at {corpus}; --seed-corpus names it")
+    git = subprocess.run(["git", "-C", str(corpus), "show",
+                          f"{commit}:{PROVENANCE_IN_CORPUS}"],
+                         capture_output=True, check=False)
+    if git.returncode != 0:
+        sys.exit(f"ERROR: git -C {corpus} show {commit}:{PROVENANCE_IN_CORPUS} "
+                 f"failed:\n{git.stderr.decode(errors='replace').strip()}")
+    path = pathlib.Path(args.seed_provenance)
+    pinned = git.stdout
+    if path.read_bytes() != pinned:
+        sys.exit(f"ERROR: {path} is not the provenance artifact of corpus commit "
+                 f"{commit}: its bytes differ from `git show {commit}:"
+                 f"{PROVENANCE_IN_CORPUS}`; pin the commit the file is of")
+    artifact = json.loads(pinned)
     if artifact.get("schema") != SEED_PROVENANCE_SCHEMA:
         sys.exit(f"ERROR: {path}: the artifact is schema {artifact.get('schema')!r}, not "
                  f"{SEED_PROVENANCE_SCHEMA!r}")
@@ -767,7 +891,27 @@ def read_seed_provenance(path, manifest_path, manifest):
         sys.exit(f"ERROR: the provenance artifact {path} and the manifest {manifest_path} do "
                  f"not name the same rows: only in the artifact {only_artifact[:5]}, only in "
                  f"the manifest {only_manifest[:5]}")
-    return artifact
+    vendored_readme = pathlib.Path(manifest_path).parent / "README.md"
+    if corpus_commit_of(vendored_readme) != commit:
+        sys.exit(f"ERROR: {vendored_readme} pins corpus commit "
+                 f"{corpus_commit_of(vendored_readme)}, not the requested {commit}: the "
+                 f"binary and the provenance are not of one corpus revision")
+    bundle = artifact["anchor_bundle"]
+    if sorted(bundle) != ["index", "index_sha256", "schema"]:
+        sys.exit(f"ERROR: {path}: the anchor binding carries {sorted(bundle)}, not the "
+                 f"index, its schema and its SHA-256; this reader reads the delta-only "
+                 f"artifact of the corpus that owns the bundle")
+    index_path = corpus / ANCHOR_INDEX_IN_CORPUS
+    index = json.loads(index_path.read_text())
+    if index.get("schema") != bundle["schema"] or index.get("schema") != ANCHOR_BUNDLE_SCHEMA:
+        sys.exit(f"ERROR: {index_path} is schema {index.get('schema')!r}, and the artifact "
+                 f"binds schema {bundle['schema']!r}: the anchor binding does not hold")
+    index_digest = hashlib.sha256(index_path.read_bytes()).hexdigest()
+    if index_digest != bundle["index_sha256"]:
+        sys.exit(f"ERROR: {index_path} hashes to {index_digest}, not the "
+                 f"{bundle['index_sha256']} the provenance artifact binds: the anchor "
+                 f"bundle is not the one of corpus commit {commit}")
+    return artifact, index
 
 
 def harness_size(count):
@@ -778,17 +922,17 @@ def harness_size(count):
     return f"{count} B"
 
 
-def check_against_manifest(registry, manifest, provenance, manifest_path, provenance_path):
-    """What the registry says of each row must be what the vendored files say.
+def check_against_manifest(registry, manifest, systems, manifest_path):
+    """What the registry says of each row of itself must be what the manifest says.
 
-    The tier is the manifest's; the size, the calls, the scope and the recording are the
-    provenance artifact's, bound to the manifest. (Schema 2 derives a row's numbers at
-    run time from its equation and system and stores none; the artifact carries the
-    selection's numbers, which the harness checks its derived ones against in
-    `seed-accept`, and the registry prints the derived ones.) The registry is the
-    binary's own account of the manifest and the artifact it compiled in; a difference
-    means the binary and the checkout are not of one revision, and nothing is emitted
-    from two.
+    The registry is runtime-only (`row | tier | A+B+C | sel | here`): the tier is the
+    manifest's, and the size is derived here from the row's equation, index domains
+    and system extents (`derive_row_numbers`), as the harness derives the number it
+    prints. What the corpus's evidence says of a row -- scope provenance, recording,
+    calls -- is not the registry's to say, and is not checked here: it comes from the
+    pinned corpus provenance for the declaration's blind spots. The registry is the
+    binary's own account of the manifest it compiled in; a difference means the binary
+    and the checkout are not of one revision, and nothing is emitted from two.
     """
     printed = {row["name"]: row for row in registry}
     only_printed = sorted(set(printed) - set(manifest))
@@ -797,60 +941,79 @@ def check_against_manifest(registry, manifest, provenance, manifest_path, proven
         sys.exit(f"ERROR: the registry `verify` printed and the manifest {manifest_path} do not "
                  f"name the same rows: only printed {only_printed[:5]}, only vendored "
                  f"{only_vendored[:5]}")
-    evidence = provenance["rows"]
     for name, row in sorted(printed.items()):
-        vendored, record = manifest[name], evidence[name]
-        said = (row["tier"], int(row["calls"]), row["size"], row["scope"], row["recording"])
-        read = (vendored["tier"], record["calls"], harness_size(record["footprint_bytes"]),
-                record["scope_provenance"], record["recording"]["status"])
+        vendored = manifest[name]
+        derived = derive_row_numbers(vendored, systems)
+        said = (row["tier"], row["size"])
+        read = (vendored["tier"], harness_size(derived["footprint"]))
         if said != read:
-            sys.exit(f"ERROR: {name}: the registry says (tier, calls, A+B+C, scope, recording) "
-                     f"{said}; the manifest {manifest_path} and the provenance artifact "
-                     f"{provenance_path} say {read}. The binary and the files are not of one "
-                     f"revision.")
+            sys.exit(f"ERROR: {name}: the registry says (tier, A+B+C) {said}; the manifest "
+                     f"{manifest_path} derives {read}. The binary and the checkout are not "
+                     f"of one revision.")
 
 
-def seed_blind_spots(harness, tier1, tier2, manifest, provenance):
+def seed_blind_spots(harness, tier1, tier2, manifest, provenance, index, numbers):
     """What the declaration must say of the seed rows and its schema has no field for.
 
-    Every figure is the registry's, the manifest's or the provenance artifact's; none is
-    typed here, and none depends on which rows the census host happened to run: the suite
-    body is the same from any host's census. The granularity note is last, where
+    Every figure is recomputed here from the manifest, the pinned corpus provenance
+    and the validated anchor index -- the delta-only artifact serializes no coverage,
+    and the harness's runtime-only registry prints no scope, recording or calls. None
+    of it depends on which rows the census host happened to run: the suite body is the
+    same from any host's census. The granularity note is last, where
     `check_suite_declarations.py` reads it.
     """
     spec = HARNESSES[harness]
     group = spec["seed"]["not_run_group"]
     every = tier1 + tier2
-    coverage = provenance["coverage"]
-    scopes = sorted({row["scope"] for row in every})
+    evidence = provenance["rows"]
+    # The coverage of the pair, recomputed: rows and tensors by name, the evidence's
+    # own words per row, nothing a corpus file summarizes.
+    by_recording = {}
+    by_provenance = {}
+    by_selection = {}
+    by_momentum = {}
+    for record in evidence.values():
+        by_recording[record["recording"]["status"]] = by_recording.get(
+            record["recording"]["status"], 0) + 1
+        by_provenance[record["scope_provenance"]] = by_provenance.get(
+            record["scope_provenance"], 0) + 1
+        by_selection[record["canonical_call"]["selection"]] = by_selection.get(
+            record["canonical_call"]["selection"], 0) + 1
+        by_momentum[record["canonical_call"]["external_momentum"]] = by_momentum.get(
+            record["canonical_call"]["external_momentum"], 0) + 1
+    retired = sum(len(record.get("retired_sites", [])) for record in evidence.values())
+    anchor_rows = sum(1 for record in evidence.values() if record["anchor"]["eligible"])
+    anchor_complete = sum(1 for record in evidence.values() if record["anchor"]["available"])
+    scopes = sorted(by_provenance)
     if scopes != ["declared", "measured_reference"] and scopes != ["declared"] \
             and scopes != ["measured_reference"]:
-        sys.exit(f"ERROR: the seed registry names the scope(s) {scopes}, which this reader "
-                 f"does not know")
+        sys.exit(f"ERROR: the corpus provenance names the scope(s) {scopes}, which this "
+                 f"reader does not know")
     largest = max(tier1, key=lambda row: size_bytes(row["size"]))
     spots = [
         f"Tier 2 is declared and not run: {len(tier2)} row(s) are in `{group}`, which no "
         f"population names. No host is named for them; they are not shrunk, nor given other "
-        f"extents, to make them run. Per row, as the harness's registry and the manifest "
+        f"extents, to make them run. Per row, as the corpus evidence and the manifest "
         f"state it:",
     ]
     for row in tier2:
         vendored = manifest[row["name"]]
-        gemm = provenance["rows"][row["name"]]["gemm"]
+        record = evidence[row["name"]]
+        sides = numbers[row["name"]]
         reason = f"not run: {row['here'][len(NOT_RUN):]}."
         realized = vendored.get("realization") or {}
         if realized.get("reason"):
             reason += f" The manifest: {realized['reason']}."
         spots.append(
-            f"`{row['name']}`: A+B+C {row['size']} at the reference extents; {row['calls']} "
+            f"`{row['name']}`: A+B+C {row['size']} at the reference extents; {record['calls']} "
             f"call(s) of `{vendored['equation']}` over `{vendored['index_domains']}`, "
-            f"{gemm['m']} x {gemm['n']} x {gemm['k']} batch {gemm['batch']}; scope "
-            f"{row['scope']}, recording {row['recording']}; {reason}")
+            f"{sides['m']} x {sides['n']} x {sides['k']} batch {sides['batch']}; scope "
+            f"{record['scope_provenance']}, recording {record['recording']['status']}; {reason}")
     spots.append(
-        f"Scope provenance is the evidence's, per row, as the provenance artifact records it: "
-        f"{sum(row['scope'] == 'measured_reference' for row in every)} row(s) "
+        f"Scope provenance is the evidence's, per row, as the corpus provenance records it: "
+        f"{by_provenance.get('measured_reference', 0)} row(s) "
         f"`measured_reference` (every operand tensor of a recorded site was measured at the "
-        f"reference extents) and {sum(row['scope'] == 'declared' for row in every)} "
+        f"reference extents) and {by_provenance.get('declared', 0)} "
         f"`declared` (the table was carried over from other extents, a related tensor or a "
         f"side file). What the seed generator reproduces for a declared row is a "
         f"description, not a measurement, and no figure of one is to be read as measured.")
@@ -864,25 +1027,23 @@ def seed_blind_spots(harness, tier1, tier2, manifest, provenance):
         f"{largest['size']} (`{largest['name']}`). A row is never shrunk to fit a host: one "
         f"the host does not hold is listed and not run, and a run there is partial by its own "
         f"account.")
-    anchors = coverage["anchor_rows"]
-    complete = coverage["anchor_rows_with_every_operand_real"]
-    bundle = provenance["anchor_bundle"]
     spots.append(
         f"Every row runs on the tensors the seed generator makes from its scope tables at the "
         f"reference extents: the standard `verify` census is all-seeded, and no recorded "
         f"operand is an input of the suite. What is recorded of the rows is external "
-        f"statistical evidence the corpus repository keeps and the provenance artifact "
-        f"summarizes: {anchors} row(s) are anchors by size ({complete} with every operand "
-        f"recorded; a bundle of {bundle['files']} files, {harness_size(bundle['total_bytes'])}, "
-        f"outside git, which the harness does not load), and by recording status "
-        f"{coverage_text(coverage['rows_by_recording'])} over the {coverage['rows']} row(s).")
+        f"statistical evidence the corpus repository keeps: {anchor_rows} row(s) are anchors "
+        f"by size ({anchor_complete} with every operand recorded; a bundle of "
+        f"{len(index['files'])} files, {harness_size(index['total_bytes'])}, outside git, "
+        f"bound by the provenance artifact to the corpus's anchor index at the pinned "
+        f"commit, which the harness does not load), and by recording status "
+        f"{coverage_text(by_recording)} over the {len(evidence)} row(s).")
     spots.append(
         f"One call per row, as the evidence names it: the canonical call is chosen "
-        f"{coverage_text(coverage['canonical_call_selection'])} (a site-less row is a molecular "
+        f"{coverage_text(by_selection)} (a site-less row is a molecular "
         f"row or a whole-array call, named by no recorded site), and its outer momentum, read "
-        f"off the recordings, is {coverage_text(coverage['canonical_call_external_momentum'])}; "
+        f"off the recordings, is {coverage_text(by_momentum)}; "
         f"`unknown_fixed_representative` is a call made several times with nothing recorded, "
-        f"for which no value is claimed. {coverage['retired_sites']} retired site(s) are kept "
+        f"for which no value is claimed. {retired} retired site(s) are kept "
         f"as audit provenance and are never cells. The PBC outer loops around a row (k-point "
         f"pairs, channels, momentum transfers, the conserving sextuples) belong to the "
         f"application and are not cells: a row's `calls` is what the route makes of it, and "
@@ -1078,7 +1239,13 @@ def header_comment(harness, args, commands, families, dtypes, family_groups, thr
     else:
         group, held = spec["regime"], spec["seed"]["not_run_group"]
         lines += [
-            f"# Provenance: {args.seed_provenance}   Manifest: {args.seed_manifest}",
+            f"# Provenance: {args.seed_provenance} (corpus commit {args.seed_corpus_commit})"
+            f"   Manifest: {args.seed_manifest}",
+            f"# Corpus: {args.seed_corpus} at commit {args.seed_corpus_commit}: the corpus "
+            f"repository alone keeps the provenance",
+            f"#   evidence and the anchor bundle; their bytes were validated against the "
+            f"pinned commit's git objects",
+            f"#   before this suite was written.",
             f"# Rows: {len(families)} of the manifest: {len(family_groups[group])} of tier 1, the "
             f"measured population (`{group}`);",
             f"#   {len(family_groups[held])} of tier 2 (`{held}`): declared, named by no population, "
@@ -1123,7 +1290,13 @@ def main(argv=None):
     ap.add_argument("--seed-manifest", type=pathlib.Path,
                     help="zqcbench: the vendored seed manifest of the measured checkout")
     ap.add_argument("--seed-provenance", type=pathlib.Path,
-                    help="zqcbench: the vendored provenance artifact of the measured checkout")
+                    help="zqcbench: the corpus's provenance artifact "
+                         "(corpus/seed_generator/zqcbench_seed_provenance.json)")
+    ap.add_argument("--seed-corpus", type=pathlib.Path,
+                    help="zqcbench: the corpus repository (tcontract-qcbench checkout)")
+    ap.add_argument("--seed-corpus-commit", default=None,
+                    help="zqcbench: the pinned 40-digit corpus commit the provenance and "
+                         "the anchor bundle are read at")
     ap.add_argument("--workdir", default=None, type=pathlib.Path,
                     help="where the temporary census files go (default: target/census/<suite>)")
     args = ap.parse_args(argv)
@@ -1141,19 +1314,24 @@ def main(argv=None):
     unknown = [r for r in args.rows if r not in spec["rows"]]
     if unknown:
         sys.exit(f"ERROR: {unknown} is not one of this harness's measurable engine rows {spec['rows']}")
-    manifest = provenance = None
+    manifest = provenance = index = None
+    systems = None
     if seed:
         if not args.seed_manifest:
             sys.exit("ERROR: --harness zqcbench needs --seed-manifest: the vendored seed "
                      "manifest of the measured checkout")
-        if not args.seed_provenance:
-            sys.exit("ERROR: --harness zqcbench needs --seed-provenance: the vendored "
-                     "provenance artifact of the measured checkout, the evidence of what the "
-                     "registry says of each row")
+        for option, what in (
+                ("--seed-provenance", "the corpus's provenance artifact "
+                 "(corpus/seed_generator/zqcbench_seed_provenance.json), which the corpus "
+                 "repository alone keeps"),
+                ("--seed-corpus", "the corpus repository the provenance is read from"),
+                ("--seed-corpus-commit", "the pinned 40-digit corpus commit")):
+            if not getattr(args, option.replace("--seed-", "seed_").replace("-", "_")):
+                sys.exit(f"ERROR: --harness zqcbench needs {option}: {what}")
         # The vendored files are read before any census runs: a manifest or an artifact
         # that is not what the binary compiled in fails the run before a verify is spent.
-        manifest = read_seed_manifest(args.seed_manifest)
-        provenance = read_seed_provenance(args.seed_provenance, args.seed_manifest, manifest)
+        manifest, systems = read_seed_manifest(args.seed_manifest)
+        provenance, index = read_seed_provenance(args, args.seed_manifest, manifest)
 
     workdir = args.workdir or pathlib.Path("target/census") / spec["suite_id"]
     workdir.mkdir(parents=True, exist_ok=True)
@@ -1176,10 +1354,10 @@ def main(argv=None):
     if seed:
         rows, tier2 = seed_census(args.harness, args, registries, summaries, calls)
         first = registries[args.threads[0]]
-        check_against_manifest(first, manifest, provenance, args.seed_manifest,
-                               args.seed_provenance)
+        check_against_manifest(first, manifest, systems, args.seed_manifest)
+        numbers = {name: derive_row_numbers(row, systems) for name, row in manifest.items()}
         blind = seed_blind_spots(args.harness, [r for r in first if r["tier"] == 1], tier2,
-                                 manifest, provenance)
+                                 manifest, provenance, index, numbers)
         # The folded census, every budget in one file: it is what `read_census` would read
         # for the other harnesses, and what the notes of the cells not run say.
         with open(workdir / f"{spec['suite_id']}.census.csv", "w", newline="") as handle:

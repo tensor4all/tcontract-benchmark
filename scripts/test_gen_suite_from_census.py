@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """Tests of the seed path of `scripts/gen_suite_from_census.py`.
 
-The census is what standard `zqcbench verify` prints and writes: the registry of every row
-of the ZQCBench seed manifest plus the timing-v2 census CSV of the same run. These tests
-pin the reader against a real report, validate the census grid and statuses, and cover the
-refusals (a registry that differs between thread budgets, an engine arm that disagreed, a
-row of tier 1 not run for an unknown reason, a row of tier 2 that ran, a missing or
-malformed census cell, a registry and the vendored files from different revisions, a
-provenance artifact that is not the evidence of the manifest), and the suite `main` emits
-from a stand-in harness.
+The census is what standard `zqcbench verify` prints and writes: the runtime-only registry
+of every row of the ZQCBench seed manifest (`row | tier | A+B+C | sel | here`) plus the
+timing-v2 census CSV of the same run. These tests pin the reader against real report lines,
+validate the census grid and statuses, and cover the refusals (a registry that differs
+between thread budgets, an engine arm that disagreed, a row of tier 1 not run for an unknown
+reason, a row of tier 2 that ran, a missing or malformed census cell, a registry whose names,
+tiers or sizes are not the manifest's), the pinned corpus provenance (a file that is not the
+pinned commit's bytes, an artifact that is not the evidence of the manifest, a README that
+pins another corpus commit, an anchor binding that does not hold), the recomputed coverage
+and blind spots, and the suite `main` emits from a stand-in harness.
 
 No harness binary is needed. `REAL_*` below are excerpts of the registry the harness printed
-(tcontract-rs `0fe1d4ea`, the schema-2 contract: every row on the seed generator, what the
-evidence says of a row read from the vendored provenance artifact); everything else is built
-here, in the table's own format, with a schema-2 manifest and a provenance artifact bound to
-it by the manifest's SHA-256.
+(tcontract-rs `c1b22ac0`, the schema-2 contract: every row on the seed generator; the
+registry prints only what the row is of itself, and what the evidence says of a row comes
+from the corpus's provenance artifact at the pinned commit); everything else is built here,
+in the table's own format, with a schema-2 manifest, a provenance artifact bound to it by the
+manifest's SHA-256, and a stand-in corpus repository whose git objects hold the artifact and
+the anchor index the artifact binds.
 
 Run: python3 -m unittest scripts/test_gen_suite_from_census.py
 """
@@ -29,6 +33,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import subprocess
 import tempfile
 import unittest
 
@@ -46,25 +51,27 @@ def load_generator():
 gen = load_generator()
 HARNESS = "zqcbench"
 MEASURED, HELD = gen.HARNESSES[HARNESS]["regime"], gen.HARNESSES[HARNESS]["seed"]["not_run_group"]
+COMMIT = "3ef447c1591ba60eec887eed10c4929e03554a04"
 
 # ---- what a real report prints ------------------------------------------------------
 # The head of the table and one row of each kind. The harness pads the `here` column, so
 # its lines end in spaces; they are kept out of this file's literals (a trailing space in
 # source is a `git diff --check` defect), and `test_trailing_spaces_are_tolerated` pins
-# that the reader strips every cell.
+# that the reader strips every cell. The registry is runtime-only: no scope, no recording,
+# no calls -- those are the corpus provenance's, for the blind spots.
 REAL_HEAD = """
 
 
 == the manifest: 70 rows, tier by tier
-                                                   row | tier |              scope |          recording |    calls |      A+B+C | sel |                            here
--------------------------------------------------------+------+--------------------+--------------------+----------+------------+-----+---------------------------------
-                pbc_r_ri_gdf_hf_corpus/exchange.matrix |    1 | measured_reference |    exact_reference |       27 |   32.2 MiB | yes | seeded at the reference extents
-            pbc_r_ri_gdf_hf_corpus/coulomb.aux_density |    1 | measured_reference |    exact_reference |        1 |  234.2 MiB | yes | seeded at the reference extents
-                pbc_r_ri_gdf_hf_corpus/coulomb.matrix |    1 | measured_reference |    exact_reference |        1 |  234.2 MiB | yes | seeded at the reference extents
+                                                   row | tier |      A+B+C | sel |                            here
+-------------------------------------------------------+------+------------+-----+---------------------------------
+                pbc_r_ri_gdf_hf_corpus/exchange.matrix |    1 |   32.2 MiB | yes | seeded at the reference extents
+            pbc_r_ri_gdf_hf_corpus/coulomb.aux_density |    1 |  234.2 MiB | yes | seeded at the reference extents
+                pbc_r_ri_gdf_hf_corpus/coulomb.matrix |    1 |  234.2 MiB | yes | seeded at the reference extents
 """
-REAL_TAIL = """                              pbc_rccsd_corpus/t2.vvvv |    2 |           declared | other_extents_only |       27 |   93.4 GiB |     |     NOT RUN: plan only (tier 2)
-                             pbc_rccsd_corpus/energy.w |    1 |           declared | other_extents_only |        1 |   27.4 GiB | yes |        NOT RUN: above --max-gib
-                  cd_x2camf_ccsd_t_corpus/T.energy.w_v |    2 |           declared |               none |        1 |  100.2 TiB |     |                 NOT RUN: tier 2
+REAL_TAIL = """                              pbc_rccsd_corpus/t2.vvvv |    2 |   93.4 GiB |     |     NOT RUN: plan only (tier 2)
+                             pbc_rccsd_corpus/energy.w |    1 |   27.4 GiB | yes |        NOT RUN: above --max-gib
+                  cd_x2camf_ccsd_t_corpus/T.energy.w_v |    2 |  100.2 TiB |     |                 NOT RUN: tier 2
 tier 1: 34 row(s) runnable here, 29 not; tier 2: 0 row(s) runnable, 7 not
 
 == not run here, and why
@@ -75,7 +82,7 @@ REAL_SUMMARY = ("== 34 call(s) through the engines, 76 engine arm(s): 0 arm(s) d
                 "did not take a conjugate view, 29 selected call(s) not run")
 
 # ---- a small manifest, in the table's own format ------------------------------------
-UNITS = {"MiB": 2, "GiB": 3, "TiB": 4}
+UNITS = {"KiB": 1, "MiB": 2, "GiB": 3, "TiB": 4}
 
 
 def bytes_of(size: str) -> int:
@@ -85,41 +92,83 @@ def bytes_of(size: str) -> int:
 
 SEEDED = "seeded at the reference extents"
 
-# name, tier, scope, recording, calls, A+B+C, what the run did with it. The scope, the
-# recording and the calls are the provenance artifact's in the files; the tier and the
-# size the manifest's; the registry prints all of them.
+# Every row has its own system, so its derived footprint is its own: the equation
+# `ijab,ijab->` over `i:o,j:o,a:v,b:v` gives A = B = o*o*v*v elements, a scalar output of
+# one, and `m = n = batch = 1`, `k = o*o*v*v`. The sizes the tests assert are the derived
+# ones (`SIZE`), never typed twice.
 ROWS = [
-    ("demo/anchor.c64", 1, "measured_reference", "exact_reference", 2, "12.0 MiB", SEEDED),
-    ("demo/generated.c64", 1, "declared", "none", 1, "500.0 MiB", SEEDED),
-    ("demo/real.f64", 1, "measured_reference", "exact_reference", 1, "3.4 MiB", SEEDED),
-    ("demo/too.big", 1, "declared", "other_extents_only", 1, "6.8 GiB",
-     "NOT RUN: above --max-gib"),
-    ("demo/t2.plan_only", 2, "declared", "other_extents_only", 27, "93.4 GiB",
-     "NOT RUN: plan only (tier 2)"),
-    ("demo/t2.huge", 2, "declared", "none", 1, "50.1 TiB", "NOT RUN: tier 2"),
+    # name, tier, o, v, calls, what the run did with it
+    ("demo1/anchor.c64", 1, 4, 8, 2, SEEDED),
+    ("demo2/generated.c64", 1, 5, 9, 1, SEEDED),
+    ("demo3/real.f64", 1, 3, 6, 1, SEEDED),
+    ("demo4/too.big", 1, 6, 9, 1, "NOT RUN: above --max-gib"),
+    ("demo5/t2.plan_only", 2, 7, 10, 27, "NOT RUN: plan only (tier 2)"),
+    ("demo6/t2.huge", 2, 8, 11, 1, "NOT RUN: tier 2"),
 ]
-OWN = {"demo/anchor.c64": "c64", "demo/generated.c64": "c64",
-       "demo/real.f64": "f64", "demo/too.big": None}
+SYSTEMS = {f"demo{i}": {"extents": {"o": o, "v": v}}
+           for i, (_, _, o, v, _, _) in enumerate(ROWS, 1)}
+OWN = {"demo1/anchor.c64": "c64", "demo2/generated.c64": "c64",
+       "demo3/real.f64": "f64", "demo4/too.big": None}
 # The third row's registry text, changed to taste by a test.
 VIEWS = {"ok": SEEDED,
          "unknown": "NOT RUN: the host would not hold it",
          "ran": SEEDED}
 
 
+def manifest_raw() -> dict:
+    """The manifest the fixtures read, before `read_seed_manifest` checks it."""
+    rows = []
+    for name, tier, _, _, calls, here in ROWS:
+        corpus, _, case = name.partition("/")
+        row = {
+            "corpus": corpus, "case": case, "tier": tier,
+            "equation": "ijab,ijab->", "index_domains": "i:o,j:o,a:v,b:v",
+            "operands": {"A": {"tensor": f"{corpus}:a"}, "B": {"tensor": f"{corpus}:b"}},
+        }
+        if "plan only" in here:
+            row["realization"] = {"metadata": [], "reason": "tier 2: stated so that the plan "
+                                    "covers it, and never generated, allocated or shrunk",
+                                  "sites": []}
+        rows.append(row)
+    return {"schema": gen.SEED_MANIFEST_SCHEMA, "base_seed_default": 7,
+            "systems": SYSTEMS, "rows": rows}
+
+
+def manifest() -> dict:
+    """The vendored manifest's rows by `corpus/case`, and its systems' extents."""
+    data = manifest_raw()
+    by_name = {f"{row['corpus']}/{row['case']}": row for row in data["rows"]}
+    systems = {name: raw["extents"] for name, raw in data["systems"].items()}
+    return by_name, systems
+
+
+def numbers() -> dict:
+    """The derived numbers of every fixture row (`gen.derive_row_numbers`)."""
+    by_name, systems = manifest()
+    return {name: gen.derive_row_numbers(row, systems) for name, row in by_name.items()}
+
+
+def size_of(name: str) -> str:
+    return gen.harness_size(numbers()[name]["footprint"])
+
+
+SIZE = {name: size_of(name) for name, *_ in ROWS}
+
+
 def report(view: str = "ok", tier2_ran: bool = False, disagreed: int = 0,
            through: int = 4) -> str:
     """A report in the harness's words, from `ROWS`."""
     lines = ["zqcbench: verify", "", "== the manifest: 6 rows, tier by tier",
-             "   row | tier | scope | recording | calls | A+B+C | sel | here",
-             "---+---+---+---+---+---+---+---"]
+             "   row | tier | A+B+C | sel | here",
+             "---+---+---+---+---"]
     ran = [0, 0]
     not_run = [0, 0]
-    for name, tier, scope, recording, calls, size, here in ROWS:
-        if name == "demo/real.f64":
+    for name, tier, _, _, _, here in ROWS:
+        if name == "demo3/real.f64":
             here = VIEWS[view]
         if tier2_ran and tier == 2:
             here = "generated at the reference extents"
-        lines.append(f"{name} | {tier} | {scope} | {recording} | {calls} | {size} | "
+        lines.append(f"{name} | {tier} | {SIZE[name]} | "
                      f"{'yes' if tier == 1 else ''} | {here} ")
         (not_run if here.startswith("NOT RUN:") else ran)[tier - 1] += 1
     lines.append(f"tier 1: {ran[0]} row(s) runnable here, {not_run[0]} not; tier 2: "
@@ -154,70 +203,81 @@ def calls_csv(threads: int, drop=None, ok_not_run=None) -> str:
     return out.getvalue()
 
 
-def manifest() -> dict:
-    """A vendored schema-2 manifest: the runtime contract, without the evidence.
+def anchor_index() -> dict:
+    """The corpus's anchor index as the fixture corpus holds it."""
+    return {"schema": gen.ANCHOR_BUNDLE_SCHEMA, "name": "zqcbench-seed-v1",
+            "files": [{"path": "a.c128"}, {"path": "b.c128"}, {"path": "c.f64"}],
+            "total_bytes": 6 << 20, "rows_without_real_operands": []}
 
-    A row names its equation, index domains, tier and operands, and stores no number
-    (the harness derives them); what the evidence says of it -- the selection's numbers
-    (size, GEMM sides, calls), the scope, the recording, the anchor record -- is the
-    provenance artifact's (`provenance`), never a field here.
+
+def provenance(manifest_sha256: str, index_sha256: str | None = None) -> dict:
+    """The corpus's delta-only provenance artifact, bound to the manifest and the index.
+
+    It carries no coverage block, and a row carries no number the runtime derives: what
+    it says of a row is its evidence -- the calls, the scope provenance, the recording,
+    the canonical call and outer momentum, the anchor record, the retired sites -- and
+    the anchor binding names the corpus's anchor index (schema and SHA-256) alone.
     """
-    rows = []
-    for name, tier, scope, recording, calls, size, here in ROWS:
-        corpus, _, case = name.partition("/")
-        row = {
-            "corpus": corpus, "case": case, "tier": tier,
-            "equation": "ijab,ijab->", "index_domains": "i:o,j:o,a:v,b:v",
-            "operands": {"A": {"tensor": f"{corpus}:a"}, "B": {"tensor": f"{corpus}:b"}},
-        }
-        if "plan only" in here:
-            row["realization"] = {"metadata": [], "reason": "tier 2: stated so that the plan "
-                                    "covers it, and never generated, allocated or shrunk",
-                                  "sites": []}
-        rows.append(row)
-    return {"schema": "zqcbench-seed-manifest/2", "base_seed_default": 7, "rows": rows}
-
-
-def provenance(manifest_sha256: str) -> dict:
-    """The provenance artifact of `manifest()`, bound to it by `manifest_sha256`.
-
-    What it says of each row is what `ROWS` says; the coverage block counts the rows
-    as the corpus's builder would, and the anchor summary names the external bundle.
-    """
-    tier1 = [row for row in ROWS if row[1] == 1]
     rows = {}
-    for name, tier, scope, recording, calls, size, here in ROWS:
+    for name, tier, _, _, calls, _ in ROWS:
         rows[name] = {
-            "tier": tier, "calls": calls, "footprint_bytes": bytes_of(size),
-            "gemm": {"m": 432, "n": 432, "k": 20, "batch": 1},
-            "scope_provenance": scope, "recording": {"status": recording, "sites": []},
+            "entry_reason": "dominant", "calls": calls,
+            "scope_provenance": "measured_reference" if name in ("demo1/anchor.c64",
+                                                                 "demo3/real.f64") else "declared",
+            "recording": {"status": {"demo1/anchor.c64": "exact_reference",
+                                     "demo2/generated.c64": "none",
+                                     "demo3/real.f64": "exact_reference",
+                                     "demo4/too.big": "other_extents_only",
+                                     "demo5/t2.plan_only": "other_extents_only",
+                                     "demo6/t2.huge": "none"}[name], "sites": []},
             "canonical_call": {"site": None if calls == 1 else "k0",
                                "selection": "site_less_holder" if calls == 1 else
-                               "sole_recorded_site"},
-            "anchor": {"eligible": name == "demo/anchor.c64", "available": name == "demo/anchor.c64"},
+                               "sole_recorded_site",
+                               "external_momentum": "not_applicable"},
+            "retired_sites": [] if name != "demo1/anchor.c64" else [
+                {"tag": "k1", "reason": "the lexicographically smaller tag is canonical"}],
+            "anchor": {"eligible": name == "demo1/anchor.c64",
+                       "available": name == "demo1/anchor.c64"},
+            "away_from_reference_extents": "unverified",
         }
-    recording = {}
-    for row in tier1:
-        recording[row[3]] = recording.get(row[3], 0) + 1
-    selection = {}
-    for name, record in rows.items():
-        if record["tier"] == 1:
-            kind = record["canonical_call"]["selection"]
-            selection[kind] = selection.get(kind, 0) + 1
     return {
-        "schema": "zqcbench-seed-provenance/1",
+        "schema": gen.SEED_PROVENANCE_SCHEMA,
         "runtime_manifest": {"file": "zqcbench_seed_manifest.json",
-                             "schema": "zqcbench-seed-manifest/2",
+                             "schema": gen.SEED_MANIFEST_SCHEMA,
                              "sha256": manifest_sha256},
+        "tensors": {f"{system}:a": {"provenance": {"kind": "measured_reference"}}
+                    for system in SYSTEMS},
         "rows": rows,
-        "coverage": {"rows": len(ROWS), "rows_by_provenance": {"declared": 4, "measured_reference": 2},
-                     "rows_by_recording": recording,
-                     "anchor_rows": 1, "anchor_rows_with_every_operand_real": 1,
-                     "canonical_call_selection": selection,
-                     "canonical_call_external_momentum": {"not_applicable": 4},
-                     "retired_sites": 0},
-        "anchor_bundle": {"index": "anchor_bundle/index.json", "files": 3, "total_bytes": 6 << 20},
+        "anchor_bundle": {"index": "anchor_bundle/index.json",
+                          "schema": gen.ANCHOR_BUNDLE_SCHEMA,
+                          "index_sha256": index_sha256 or hashlib.sha256(
+                              json.dumps(anchor_index()).encode()).hexdigest()},
     }
+
+
+def git_commit_corpus(corpus: pathlib.Path) -> str:
+    """Commit `corpus` (a git repo with its files staged) and return the commit id."""
+    def git(*args: str) -> str:
+        run = subprocess.run(["git", "-C", str(corpus), "-c", "user.name=t",
+                              "-c", "user.email=t@invalid", *args],
+                             capture_output=True, text=True, check=True)
+        return run.stdout.strip()
+    git("add", "-A")
+    git("commit", "-q", "--allow-empty", "-m", "the seed package")
+    return git("rev-parse", "HEAD")
+
+
+def make_corpus(base: pathlib.Path, artifact_bytes: bytes,
+                index_bytes: bytes) -> tuple[pathlib.Path, str]:
+    """A stand-in corpus repository: the provenance artifact and the anchor index at
+    `corpus/...`, committed; return the repo and its commit."""
+    corpus = base / f"corpus-repo-{len(list(base.glob('corpus-repo-*'))) if base.exists() else 0}"
+    (corpus / "corpus" / "seed_generator").mkdir(parents=True)
+    (corpus / "corpus" / "anchor_bundle").mkdir(parents=True)
+    (corpus / gen.PROVENANCE_IN_CORPUS).write_bytes(artifact_bytes)
+    (corpus / gen.ANCHOR_INDEX_IN_CORPUS).write_bytes(index_bytes)
+    subprocess.run(["git", "-C", str(corpus), "init", "-q"], check=True)
+    return corpus, git_commit_corpus(corpus)
 
 
 def fold(texts=None, calls=None, threads=(1, 4), rows=None, dtypes=None):
@@ -250,15 +310,17 @@ class RegistryTest(unittest.TestCase):
             "pbc_r_ri_gdf_hf_corpus/exchange.matrix", "pbc_r_ri_gdf_hf_corpus/coulomb.aux_density",
             "pbc_r_ri_gdf_hf_corpus/coulomb.matrix", "pbc_rccsd_corpus/t2.vvvv",
             "pbc_rccsd_corpus/energy.w", "cd_x2camf_ccsd_t_corpus/T.energy.w_v"])
-        self.assertEqual([(r["tier"], r["calls"], r["size"]) for r in rows], [
-            (1, "27", "32.2 MiB"), (1, "1", "234.2 MiB"), (1, "1", "234.2 MiB"),
-            (2, "27", "93.4 GiB"), (1, "1", "27.4 GiB"), (2, "1", "100.2 TiB")])
+        self.assertEqual([(r["tier"], r["size"]) for r in rows], [
+            (1, "32.2 MiB"), (1, "234.2 MiB"), (1, "234.2 MiB"),
+            (2, "93.4 GiB"), (1, "27.4 GiB"), (2, "100.2 TiB")])
         self.assertTrue(all(r["here"] == SEEDED for r in rows[:3]))
         # The registry ends at the line that counts the tiers; what follows is not rows.
         self.assertTrue(all(r["here"] for r in rows))
         self.assertEqual(rows[3]["here"], "NOT RUN: plan only (tier 2)")
         self.assertEqual(rows[4]["here"], "NOT RUN: above --max-gib")
         self.assertEqual(rows[5]["here"], "NOT RUN: tier 2")
+        # Runtime-only: no scope, recording or calls column to misread as evidence.
+        self.assertEqual(sorted(rows[0]), ["here", "name", "selected", "size", "tier"])
 
     def test_the_tier_line_agrees_with_the_real_table(self):
         rows = gen.parse_seed_registry(REAL_HEAD + REAL_TAIL)
@@ -277,10 +339,10 @@ class RegistryTest(unittest.TestCase):
         self.assertIn("no registry", exits(self, gen.parse_seed_registry, "nothing here\n"))
 
     def test_another_table_refuses(self):
-        other = report().replace(f"| yes | {SEEDED}",
-                                 f"| yes | extra | {SEEDED}", 1)
+        other = report().replace(f"| {SIZE['demo1/anchor.c64']} |",
+                                 f"| {SIZE['demo1/anchor.c64']} | extra |", 1)
         self.assertIn("does not know it", exits(self, gen.parse_seed_registry, other))
-        tier = report().replace("| 1 | declared | none", "| 3 | declared | none", 1)
+        tier = report().replace("| 1 |", "| 3 |", 1)
         self.assertIn("does not know it", exits(self, gen.parse_seed_registry, tier))
 
     def test_a_row_twice_refuses(self):
@@ -300,34 +362,72 @@ class RegistryTest(unittest.TestCase):
                                               gen.parse_seed_registry(bare), bare))
 
 
+class DeriveTest(unittest.TestCase):
+    def test_the_fixture_rows_derive_the_sizes_the_report_prints(self):
+        for name, *_ in ROWS:
+            self.assertEqual(SIZE[name], gen.harness_size(numbers()[name]["footprint"]), name)
+
+    def test_sides_follow_the_label_roles(self):
+        # `ijab,cd->abcd`: i, j are summed inside A (`S`, on no side); a, b are `M`;
+        # c, d are `N`; no label is contracted or batched.
+        systems = {"s1": {"o": 2, "v": 3, "w": 4}}
+        row = {"corpus": "s1", "case": "x", "equation": "ijab,cd->abcd",
+               "index_domains": "i:o,j:o,a:v,b:v,c:w,d:w",
+               "operands": {"A": {"tensor": "s1:a"}, "B": {"tensor": "s1:b"}}}
+        got = gen.derive_row_numbers(row, systems)
+        self.assertEqual(got, dict(footprint=(36 + 16 + 144) * gen.BYTES_PER_ELEMENT,
+                                   m=9, n=16, k=1, batch=1))
+
+    def test_a_scalar_output_contracts_every_label(self):
+        row = {"corpus": "demo1", "case": "x", "equation": "ijab,ijab->",
+               "index_domains": "i:o,j:o,a:v,b:v",
+               "operands": {"A": {"tensor": "demo1:a"}, "B": {"tensor": "demo1:b"}}}
+        got = gen.derive_row_numbers(row, {"demo1": SYSTEMS["demo1"]["extents"]})
+        self.assertEqual((got["m"], got["n"], got["k"], got["batch"]),
+                         (1, 1, 4 * 4 * 8 * 8, 1))
+
+    def test_a_label_without_an_extent_refuses(self):
+        row = {"corpus": "demo1", "case": "x", "equation": "ij,ij->ij",
+               "index_domains": "i:o,j:nowhere",
+               "operands": {"A": {"tensor": "demo1:a"}, "B": {"tensor": "demo1:b"}}}
+        self.assertIn("has no extent", exits(self, gen.derive_row_numbers, row, SYSTEMS))
+
+    def test_an_unknown_system_refuses(self):
+        row = {"corpus": "nowhere", "case": "x", "equation": "i,i->i",
+               "index_domains": "i:o",
+               "operands": {"A": {"tensor": "nowhere:a"}, "B": {"tensor": "nowhere:b"}}}
+        self.assertIn("names the system", exits(self, gen.derive_row_numbers, row, SYSTEMS))
+
+
 class FoldTest(unittest.TestCase):
     def test_cells(self):
         rows, tier2 = fold()
-        self.assertEqual([r["name"] for r in tier2], ["demo/t2.huge", "demo/t2.plan_only"])
+        self.assertEqual([r["name"] for r in tier2], ["demo5/t2.plan_only", "demo6/t2.huge"])
         by = {}
         for row in rows:
             by.setdefault(row["family"], []).append(row)
-        self.assertEqual(sorted(by), ["demo/anchor.c64", "demo/generated.c64", "demo/real.f64",
-                                      "demo/too.big"])
+        self.assertEqual(sorted(by), ["demo1/anchor.c64", "demo2/generated.c64",
+                                      "demo3/real.f64", "demo4/too.big"])
         self.assertEqual(len(rows), 4 * 2 * 2 * 2)
         # The identity is the sentinel: no extents of the row are presented as geometry.
         for row in rows:
             self.assertEqual(cell(row), (MEASURED, row["family"], row["dtype"], "", "1", "1", "",
                                          "1", row["row"], row["threads"]))
         # A row's own storage type ran through both engines at both budgets.
-        for row in by["demo/anchor.c64"]:
+        for row in by["demo1/anchor.c64"]:
             same = row["dtype"] == "c64"
             self.assertEqual((row["status"], row["note"]), ("ok", "") if same else
                              ("skipped", "not the row's storage type (c64)"))
-        for row in by["demo/real.f64"]:
+        for row in by["demo3/real.f64"]:
             same = row["dtype"] == "f64"
             self.assertEqual(row["status"], "ok" if same else "skipped")
             if not same:
                 self.assertEqual(row["note"], "not the row's storage type (f64)")
         # A row the host did not hold is declared, and every cell says why it did not run.
-        for row in by["demo/too.big"]:
+        for row in by["demo4/too.big"]:
             self.assertEqual(row["status"], "skipped")
-            self.assertEqual(row["note"], "above --max-gib; A+B+C 6.8 GiB at the reference extents")
+            self.assertEqual(row["note"],
+                             f"above --max-gib; A+B+C {SIZE['demo4/too.big']} at the reference extents")
 
     def test_one_engine_only(self):
         rows, _ = fold(rows=["tblis"])
@@ -351,173 +451,251 @@ class FoldTest(unittest.TestCase):
 
     def test_a_census_missing_a_declared_cell_refuses(self):
         short = {t: list(csv.DictReader(io.StringIO(
-            calls_csv(t, drop=("demo/anchor.c64", "c64", "plan", str(t)))))) for t in (1, 4)}
+            calls_csv(t, drop=("demo1/anchor.c64", "c64", "plan", str(t)))))) for t in (1, 4)}
         self.assertIn("not the declared", exits(self, fold, calls=short))
 
     def test_a_row_that_did_not_run_cannot_be_ok(self):
         bad = {t: list(csv.DictReader(io.StringIO(
-            calls_csv(t, ok_not_run=("demo/too.big", "c64", "plan", str(t)))))) for t in (1, 4)}
+            calls_csv(t, ok_not_run=("demo4/too.big", "c64", "plan", str(t)))))) for t in (1, 4)}
         self.assertIn("says it ran", exits(self, fold, calls=bad))
 
     def test_a_runnable_row_must_run_in_one_storage_type(self):
         bad = {t: list(csv.DictReader(io.StringIO(calls_csv(t, ok_not_run=(
-            "demo/anchor.c64", "f64", "plan", str(t)))))) for t in (1, 4)}
+            "demo1/anchor.c64", "f64", "plan", str(t)))))) for t in (1, 4)}
         self.assertIn("not exactly one", exits(self, fold, calls=bad))
 
 
-class ManifestTest(unittest.TestCase):
+class CorpusTest(unittest.TestCase):
+    """The pinned corpus provenance and the manifest it is evidence of."""
+
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
-        base = pathlib.Path(self.dir.name)
-        self.path = base / "zqcbench_seed_manifest.json"
-        self.evidence = base / "zqcbench_seed_provenance.json"
-        self.manifest = manifest()
+        self.base = pathlib.Path(self.dir.name)
+        self.manifest_path = self.base / "harness" / "zqcbench_seed_manifest.json"
+        self.manifest_path.parent.mkdir(parents=True)
         self.registry = gen.parse_seed_registry(report())
+        self.read()
 
-    def write(self, change=None, evidence_change=None):
-        """Write the manifest (`change` applied) and the artifact bound to its bytes;
-        return what the generator reads of the two."""
-        data = copy.deepcopy(self.manifest)
-        if change:
-            change(data["rows"])
-        self.path.write_text(json.dumps(data))
-        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+    def read(self, manifest_changes=None, artifact_changes=None, commit=None,
+             readme=None, index_changes=None):
+        """Rewrite every input and read it as the generator does.
+
+        The manifest (with `manifest_changes`) is the harness's vendored file. The
+        artifact (with `artifact_changes`) and the index (with `index_changes`) are
+        committed into a fresh stand-in corpus whose commit the harness's vendored seed
+        README pins, unless `readme` gives other text; `commit` asks for another
+        commit id than the corpus's. A changed artifact is therefore the pinned
+        commit's own bytes, and the deeper checks -- binding, rows, anchor -- fire
+        past the pinned-bytes check.
+        """
+        data = copy.deepcopy(manifest_raw())
+        if manifest_changes:
+            manifest_changes(data["rows"])
+        self.manifest_path.write_text(json.dumps(data))
+        digest = hashlib.sha256(self.manifest_path.read_bytes()).hexdigest()
         artifact = provenance(digest)
-        if evidence_change:
-            evidence_change(artifact)
-        self.evidence.write_text(json.dumps(artifact))
-        manifest = gen.read_seed_manifest(self.path)
-        return manifest, gen.read_seed_provenance(self.evidence, self.path, manifest)
+        if artifact_changes:
+            artifact_changes(artifact)
+        index = anchor_index()
+        if index_changes:
+            index_changes(index)
+        self.corpus, self.commit = make_corpus(
+            self.base, json.dumps(artifact).encode(), json.dumps(index).encode())
+        self.provenance_path = self.corpus / gen.PROVENANCE_IN_CORPUS
+        self.args = argparse.Namespace(seed_corpus=str(self.corpus),
+                                       seed_corpus_commit=self.commit,
+                                       seed_provenance=self.provenance_path)
+        if readme is not None:
+            (self.manifest_path.parent / "README.md").write_text(readme)
+        else:
+            (self.manifest_path.parent / "README.md").write_text(
+                f"vendored\nat commit `{self.commit}` (\"the seed package\")\n")
+        by_name, systems = gen.read_seed_manifest(self.manifest_path)
+        read_args = self.args if commit is None else argparse.Namespace(
+            seed_corpus=str(self.corpus), seed_corpus_commit=commit,
+            seed_provenance=self.provenance_path)
+        return by_name, systems, gen.read_seed_provenance(read_args, self.manifest_path, by_name)
 
-    def check(self, manifest, provenance):
-        gen.check_against_manifest(self.registry, manifest, provenance, self.path, self.evidence)
+    def check(self, registry, by_name, systems):
+        gen.check_against_manifest(registry, by_name, systems, self.manifest_path)
 
     def test_agreeing(self):
-        manifest, provenance = self.write()
-        self.check(manifest, provenance)
-        self.assertEqual(len(self.manifest["rows"]), 6)
-        self.assertEqual(sorted(provenance["rows"]), sorted(manifest))
+        by_name, systems, (artifact, index) = self.read()
+        self.assertEqual(sorted(artifact["rows"]), sorted(by_name))
+        self.assertEqual(index["total_bytes"], 6 << 20)
+        self.check(self.registry, by_name, systems)
 
-    def test_another_revision_refuses(self):
-        for change in (lambda rows: rows[0].__setitem__("tier", 2),
-                       lambda rows: rows[4].__setitem__("tier", 1)):
-            self.assertIn("not of one revision", exits(self, self.check, *self.write(change)))
-        for evidence_change in (
-                lambda a: a["rows"]["demo/too.big"].__setitem__("footprint_bytes", 7 << 30),
-                lambda a: a["rows"]["demo/anchor.c64"].__setitem__("calls", 3),
-                lambda a: a["rows"]["demo/too.big"].__setitem__("scope_provenance",
-                                                                "measured_reference"),
-                lambda a: a["rows"]["demo/t2.plan_only"]["recording"].__setitem__("status", "none")):
-            self.assertIn("not of one revision", exits(
-                self, self.check, *self.write(evidence_change=evidence_change)))
+    def test_a_file_that_is_not_the_pinned_commit_s_refuses(self):
+        self.read()
+        self.provenance_path.write_text("{}")
+        self.assertIn("is not the provenance artifact of corpus commit", exits(
+            self, gen.read_seed_provenance, self.args, self.manifest_path,
+            gen.read_seed_manifest(self.manifest_path)[0]))
 
-    def test_another_row_set_refuses(self):
-        # An artifact that is not the evidence of every row of the manifest is refused
-        # when it is read, and a registry that names a row the files do not when it is
-        # checked against them.
-        self.assertIn("do not name the same rows", exits(
-            self, self.write, lambda rows: rows.pop()))
-        manifest, provenance = self.write()
-        other = gen.parse_seed_registry(report().replace("demo/generated.c64", "demo/other.c64"))
-        self.assertIn("do not name the same rows", exits(
-            self, gen.check_against_manifest, other, manifest, provenance, self.path,
-            self.evidence))
+    def test_a_commit_that_has_no_artifact_refuses(self):
+        self.read()
+        other = argparse.Namespace(seed_corpus=str(self.corpus), seed_corpus_commit="1" * 40,
+                                   seed_provenance=self.provenance_path)
+        self.assertIn("failed", exits(self, gen.read_seed_provenance, other,
+                                      self.manifest_path,
+                                      gen.read_seed_manifest(self.manifest_path)[0]))
+
+    def test_an_unpinned_commit_refuses(self):
+        self.read()
+        for commit in ("", "3ef447c", "z" * 40, None):
+            args = argparse.Namespace(seed_corpus=str(self.corpus), seed_corpus_commit=commit,
+                                      seed_provenance=self.provenance_path)
+            self.assertIn("40-digit", exits(self, gen.read_seed_provenance, args,
+                                            self.manifest_path,
+                                            gen.read_seed_manifest(self.manifest_path)[0]))
+
+    def test_a_readme_of_another_commit_refuses(self):
+        self.assertIn("not the requested", exits(
+            self, self.read,
+            readme=f"vendored\nat commit `{'2' * 40}` (\"another\")\n"))
+
+    def test_a_readme_without_a_commit_refuses(self):
+        self.assertIn("does not name the corpus commit", exits(
+            self, self.read, readme="vendored, unpinned\n"))
 
     def test_an_artifact_of_another_manifest_refuses(self):
-        self.path.write_text(json.dumps(self.manifest))
-        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
-        for artifact, words in (
-                (provenance("0" * 64), "not of one build"),
-                (dict(provenance(digest), schema="zqcbench-seed-provenance/2"),
+        for artifact_changes, words in (
+                (lambda a: a["runtime_manifest"].__setitem__("sha256", "0" * 64),
+                 "not of one build"),
+                (lambda a: a["runtime_manifest"].__setitem__("schema",
+                 "zqcbench-seed-manifest/1"), "not of one build"),
+                (lambda a: a.__setitem__("schema", "zqcbench-seed-provenance/2"),
                  "not 'zqcbench-seed-provenance/1'"),
-                (dict(provenance(digest), runtime_manifest={"file": "x", "schema":
-                 "zqcbench-seed-manifest/1", "sha256": digest}), "not of one build")):
-            self.evidence.write_text(json.dumps(artifact))
-            self.assertIn(words, exits(self, gen.read_seed_provenance, self.evidence, self.path,
-                                       gen.read_seed_manifest(self.path)))
-        # The manifest's schema is the contract's too: the evidence is not read from a
-        # schema-1 manifest's fields.
-        self.path.write_text(json.dumps(dict(self.manifest, schema="zqcbench-seed-manifest/1")))
-        self.assertIn("not 'zqcbench-seed-manifest/2'", exits(
-            self, gen.read_seed_manifest, self.path))
-        # An artifact whose rows are not the manifest's is not its evidence.
-        self.path.write_text(json.dumps(self.manifest))
-        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
-        artifact = provenance(digest)
-        del artifact["rows"]["demo/generated.c64"]
-        self.evidence.write_text(json.dumps(artifact))
+                (lambda a: a["rows"].pop("demo2/generated.c64"), "do not name the same rows"),
+                (lambda a: a["anchor_bundle"].__setitem__("extra", 1), "anchor binding carries")):
+            self.assertIn(words, exits(
+                self, self.read, artifact_changes=artifact_changes))
+
+    def test_an_anchor_index_of_another_content_refuses(self):
+        self.assertIn("is not the one of corpus commit", exits(
+            self, self.read,
+            index_changes=lambda i: i.__setitem__("total_bytes", 7 << 20)))
+
+    def test_an_anchor_index_of_another_schema_refuses(self):
+        self.assertIn("does not hold", exits(
+            self, self.read,
+            index_changes=lambda i: i.__setitem__("schema", "zqcbench-anchor-bundle-index/2")))
+
+    def test_a_row_set_of_another_manifest_refuses(self):
         self.assertIn("do not name the same rows", exits(
-            self, gen.read_seed_provenance, self.evidence, self.path,
-            gen.read_seed_manifest(self.path)))
+            self, self.read, manifest_changes=lambda rows: rows.pop()))
 
-    def test_harness_size(self):
-        self.assertEqual(gen.harness_size(100268036352), "93.4 GiB")
-        self.assertEqual(gen.harness_size(110174432000016), "100.2 TiB")
-        self.assertEqual(gen.harness_size(5824), "5824 B")
-        self.assertEqual(gen.harness_size(bytes_of("6.8 GiB")), "6.8 GiB")
-        self.assertEqual(gen.size_bytes("100.2 TiB") > gen.size_bytes("93.4 GiB"), True)
-        self.assertEqual(gen.size_bytes("5824 B"), 5824.0)
-        self.assertEqual(gen.coverage_text({"none": 25, "exact_reference": 30,
-                                            "other_extents_only": 15}),
-                         "30 `exact_reference`, 25 `none`, 15 `other_extents_only`")
+    def test_the_registry_against_the_manifest(self):
+        by_name, systems, _ = self.read()
+        self.check(self.registry, by_name, systems)
+        # A registry of another tier or another size is not the binary's own account.
+        for line, words in (
+                (report().replace(f"demo1/anchor.c64 | 1 |", f"demo1/anchor.c64 | 2 |", 1),
+                 "not of one revision"),
+                (report().replace(f"| {SIZE['demo1/anchor.c64']} |",
+                                  f"| {SIZE['demo2/generated.c64']} |", 1),
+                 "not of one revision"),
+                (report().replace("demo2/generated.c64", "demo2/other.c64"),
+                 "do not name the same rows")):
+            self.assertIn(words, exits(
+                self, self.check, gen.parse_seed_registry(line), by_name, systems))
+
+    def test_the_evidence_is_not_the_registry_s_to_check(self):
+        # What the corpus says of a row -- its scope, its recording, its calls -- is not
+        # in the runtime registry: changing it cannot refuse the registry, which checks
+        # names, tiers and derived sizes alone.
+        by_name, systems, _ = self.read()
+        for artifact_changes in (
+                lambda a: a["rows"]["demo1/anchor.c64"].__setitem__("calls", 3),
+                lambda a: a["rows"]["demo1/anchor.c64"].__setitem__("scope_provenance",
+                                                                    "declared"),
+                lambda a: a["rows"]["demo1/anchor.c64"]["recording"].__setitem__(
+                    "status", "none")):
+            by_name, systems, _ = self.read(artifact_changes=artifact_changes)
+            self.check(self.registry, by_name, systems)
 
 
-class SuiteTest(unittest.TestCase):
+class BlindSpotsTest(unittest.TestCase):
     def setUp(self):
-        self.vendored = {f"{r['corpus']}/{r['case']}": r for r in manifest()["rows"]}
-        self.provenance = provenance("0" * 64)
-        self.args = argparse.Namespace(threads=[1, 4], rows=["plan", "tblis"], dtypes=["c64", "f64"],
-                                       n="1", batch="1")
-        self.rows, self.tier2 = fold()
-        self.blind = gen.seed_blind_spots(HARNESS, [r for r in gen.parse_seed_registry(report()) if r["tier"] == 1],
-                                          self.tier2, self.vendored, self.provenance)
+        self.by_name, self.systems = manifest()
+        self.artifact = provenance("0" * 64)
+        self.index = anchor_index()
+        self.numbers = numbers()
+        registry = gen.parse_seed_registry(report())
+        self.tier1 = [r for r in registry if r["tier"] == 1]
+        self.tier2 = [r for r in registry if r["tier"] == 2]
+
+    def blind(self):
+        return gen.seed_blind_spots(HARNESS, self.tier1, self.tier2, self.by_name,
+                                    self.artifact, self.index, self.numbers)
 
     def test_blind_spots(self):
-        self.assertEqual(self.blind[-1], gen.GRANULARITY_NOTE)
-        text = "\n".join(self.blind)
-        self.assertIn("`demo/t2.plan_only`: A+B+C 93.4 GiB at the reference extents; 27 call(s) of "
-                      "`ijab,ijab->` over `i:o,j:o,a:v,b:v`, 432 x 432 x 20 batch 1", text)
+        blind = self.blind()
+        self.assertEqual(blind[-1], gen.GRANULARITY_NOTE)
+        text = "\n".join(blind)
+        sides = self.numbers["demo5/t2.plan_only"]
+        self.assertIn(f"`demo5/t2.plan_only`: A+B+C {SIZE['demo5/t2.plan_only']} at the reference "
+                      f"extents; 27 call(s) of `ijab,ijab->` over `i:o,j:o,a:v,b:v`, "
+                      f"{sides['m']} x {sides['n']} x {sides['k']} batch {sides['batch']}", text)
         self.assertIn("scope declared, recording other_extents_only; not run: plan only (tier 2). "
                       "The manifest: tier 2: stated so that the plan covers it, and never "
                       "generated, allocated or shrunk.", text)
-        self.assertIn("`demo/t2.huge`: A+B+C 50.1 TiB at the reference extents; 1 call(s) of "
-                      "`ijab,ijab->` over `i:o,j:o,a:v,b:v`, 432 x 432 x 20 batch 1; scope "
-                      "declared, recording none; not run: tier 2.", text)
+        self.assertIn(f"`demo6/t2.huge`: A+B+C {SIZE['demo6/t2.huge']} at the reference extents; "
+                      f"1 call(s) of `ijab,ijab->`", text)
+        self.assertIn("scope declared, recording none; not run: tier 2.", text)
         self.assertIn("2 row(s) are in `zqcbench-tier-2`, which no population names", text)
-        self.assertIn("the 4 row(s) of tier 1, as large as A+B+C 6.8 GiB (`demo/too.big`)", text)
+        self.assertIn(f"the 4 row(s) of tier 1, as large as A+B+C {SIZE['demo4/too.big']} "
+                      f"(`demo4/too.big`)", text)
         self.assertIn("2 row(s) `measured_reference`", text)
         self.assertIn("4 `declared`", text)
         # The census is all-seeded; the recorded operands are external evidence, counted
-        # as the artifact counts them, and the canonical calls and outer momenta are its.
+        # as the recomputed coverage counts them, and the canonical calls and outer
+        # momenta are the corpus evidence's.
         self.assertIn("Every row runs on the tensors the seed generator makes", text)
         self.assertIn("the standard `verify` census is all-seeded, and no recorded operand is "
                       "an input of the suite", text)
         self.assertIn("1 row(s) are anchors by size (1 with every operand recorded; a bundle of "
-                      "3 files, 6.0 MiB, outside git, which the harness does not load)", text)
-        self.assertIn("by recording status 2 `exact_reference`, 1 `none`, 1 `other_extents_only` "
-                      "over the 6 row(s)", text)
-        self.assertIn("the canonical call is chosen 3 `site_less_holder`, 1 `sole_recorded_site`",
+                      "3 files, 6.0 MiB, outside git, bound by the provenance artifact to the "
+                      "corpus's anchor index at the pinned commit, which the harness does not "
+                      "load)", text)
+        self.assertIn("by recording status 2 `exact_reference`, 2 `none`, 2 "
+                      "`other_extents_only` over the 6 row(s)", text)
+        self.assertIn("the canonical call is chosen 4 `site_less_holder`, 2 `sole_recorded_site`",
                       text)
-        self.assertIn("read off the recordings, is 4 `not_applicable`", text)
-        self.assertNotIn("anchor.available", text)
-        self.assertNotIn("one_buffer", text)
+        self.assertIn("read off the recordings, is 6 `not_applicable`", text)
+        self.assertIn("1 retired site(s) are kept as audit provenance", text)
+        self.assertNotIn("coverage block", text)
         self.assertIn("No timing gate has been run on this contract", text)
         self.assertIn("`041bda27", text)
         self.assertIn("writes its output into one buffer of the call's", text)
 
     def test_an_unknown_scope_refuses(self):
-        registry = gen.parse_seed_registry(report().replace("| declared |", "| guessed |"))
-        self.assertIn("scope(s) ['guessed', 'measured_reference']", exits(
-            self, gen.seed_blind_spots, HARNESS, [r for r in registry if r["tier"] == 1],
-            [r for r in registry if r["tier"] == 2], self.vendored, self.provenance))
+        self.artifact["rows"]["demo2/generated.c64"]["scope_provenance"] = "guessed"
+        self.assertIn("scope(s) ['declared', 'guessed', 'measured_reference']", exits(
+            self, self.blind))
+
+
+class SuiteTest(unittest.TestCase):
+    def setUp(self):
+        self.by_name, self.systems = manifest()
+        self.artifact = provenance("0" * 64)
+        self.index = anchor_index()
+        self.numbers = numbers()
+        self.args = argparse.Namespace(threads=[1, 4], rows=["plan", "tblis"], dtypes=["c64", "f64"],
+                                       n="1", batch="1")
+        self.rows, self.tier2 = fold()
+        registry = gen.parse_seed_registry(report())
+        self.blind = gen.seed_blind_spots(
+            HARNESS, [r for r in registry if r["tier"] == 1], self.tier2, self.by_name,
+            self.artifact, self.index, self.numbers)
 
     def test_build(self):
         suite, families, dtypes, threads = gen.build_suite(HARNESS, self.args, self.rows, self.tier2,
                                                            self.blind)
         self.assertEqual((len(families), dtypes, threads), (6, ["c64", "f64"], [1, 4]))
         self.assertEqual(sorted(suite["family_groups"]), [MEASURED, HELD])
-        self.assertEqual(suite["family_groups"][HELD], ["demo/t2.huge", "demo/t2.plan_only"])
+        self.assertEqual(suite["family_groups"][HELD], ["demo5/t2.plan_only", "demo6/t2.huge"])
         self.assertEqual([p["groups"] for p in suite["runs"][0]["populations"]], [[MEASURED]])
         self.assertEqual(suite["runs"][0]["populations"][0], {
             "regime": MEASURED, "groups": [MEASURED], "n": ["1"], "batch": [1]})
@@ -562,11 +740,15 @@ class MainTest(unittest.TestCase):
         (base / "report.txt").write_text(report())
         for t in (1, 4):
             (base / f"verify-{t}.csv").write_text(calls_csv(t))
-        self.manifest = base / "zqcbench_seed_manifest.json"
-        self.manifest.write_text(json.dumps(manifest()))
-        self.provenance = base / "zqcbench_seed_provenance.json"
-        self.provenance.write_text(json.dumps(provenance(
-            hashlib.sha256(self.manifest.read_bytes()).hexdigest())))
+        self.manifest = base / "harness" / "zqcbench_seed_manifest.json"
+        self.manifest.parent.mkdir(parents=True, exist_ok=True)
+        self.manifest.write_text(json.dumps(manifest_raw()))
+        artifact = provenance(hashlib.sha256(self.manifest.read_bytes()).hexdigest())
+        self.corpus, self.commit = make_corpus(
+            base, json.dumps(artifact).encode(), json.dumps(anchor_index()).encode())
+        (self.manifest.parent / "README.md").write_text(
+            f"vendored\nat commit `{self.commit}` (\"the seed package\")\n")
+        self.provenance = self.corpus / gen.PROVENANCE_IN_CORPUS
         self.binary = base / "zqcbench"
         self.binary.write_text(
             "#!/usr/bin/env python3\n"
@@ -581,7 +763,9 @@ class MainTest(unittest.TestCase):
             "sys.exit(3)\n")
         self.binary.chmod(0o755)
         self.inputs = ["--seed-manifest", str(self.manifest),
-                       "--seed-provenance", str(self.provenance)]
+                       "--seed-provenance", str(self.provenance),
+                       "--seed-corpus", str(self.corpus),
+                       "--seed-corpus-commit", self.commit]
 
     def run_main(self, out, workdir):
         printed = io.StringIO()
@@ -608,11 +792,13 @@ class MainTest(unittest.TestCase):
                      "not run (no host).",
                      "#   through the engines at 1T: 4 call(s), 8 engine arm(s), 0 disagreed, 0 "
                      "without a conjugate view, 29 call(s) not run",
-                     "#   of tier 1 not run at either budget: 1 row(s) -- demo/too.big "
-                     "(above --max-gib, A+B+C 6.8 GiB)"):
+                     "#   of tier 1 not run at either budget: 1 row(s) -- demo4/too.big "
+                     f"(above --max-gib, A+B+C {SIZE['demo4/too.big']})"):
             self.assertIn(line, text)
-        self.assertIn("# Provenance: " + str(self.provenance) + "   Manifest: " + str(self.manifest),
-                      text)
+        # The corpus provenance is the input, at the pinned commit, recorded in the header.
+        self.assertIn("# Provenance: " + str(self.provenance) + f" (corpus commit {self.commit})"
+                      "   Manifest: " + str(self.manifest), text)
+        self.assertIn(f"# Corpus: {self.corpus} at commit {self.commit}", text)
         self.assertIn("verify --threads 4 --rows plan,tblis --dtype c64,f64 --max-gib 2 "
                       "--csv ", text)
         self.assertNotIn("anchor-bundle", text)
@@ -634,7 +820,9 @@ class MainTest(unittest.TestCase):
         whole = ["--harness", HARNESS, "--binary", str(self.binary), "--revision", "0123",
                  "--out", str(base / "s.yaml"), "--workdir", str(base / "census"), *self.inputs]
         for option, words in (("--seed-manifest", "needs --seed-manifest"),
-                              ("--seed-provenance", "needs --seed-provenance")):
+                              ("--seed-provenance", "needs --seed-provenance"),
+                              ("--seed-corpus-commit", "needs --seed-corpus-commit"),
+                              ("--seed-corpus", "needs --seed-corpus")):
             argv = list(whole)
             at = argv.index(option)
             del argv[at:at + 2]
@@ -642,7 +830,20 @@ class MainTest(unittest.TestCase):
         # An artifact of another manifest is refused before any census runs.
         self.provenance.write_text(json.dumps(provenance("0" * 64)))
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertIn("not of one build", exits(self, gen.main, whole))
+            self.assertIn("is not the provenance artifact of corpus commit", exits(
+                self, gen.main, whole))
+        self.assertFalse((base / "census" / "zqcbench-1t.report.txt").exists())
+
+    def test_a_corpus_of_another_revision_refuses(self):
+        base = pathlib.Path(self.dir.name)
+        whole = ["--harness", HARNESS, "--binary", str(self.binary), "--revision", "0123",
+                 "--out", str(base / "s.yaml"), "--workdir", str(base / "census"), *self.inputs]
+        # The harness's vendored seed README pins another corpus commit: the binary and
+        # the provenance are not of one corpus revision.
+        (self.manifest.parent / "README.md").write_text(
+            f"vendored\nat commit `{'2' * 40}` (\"another\")\n")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertIn("not the requested", exits(self, gen.main, whole))
         self.assertFalse((base / "census" / "zqcbench-1t.report.txt").exists())
 
     def test_a_failed_census_refuses(self):

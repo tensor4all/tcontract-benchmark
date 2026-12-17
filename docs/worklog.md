@@ -3,6 +3,51 @@
 Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
+## 2026-12-17 — the corpus alone keeps the provenance; the generator reads it at a pinned commit
+
+The corpus's delta-only provenance (`3ef447c1591ba60eec887eed10c4929e03554a04`,
+"corpus: keep only delta provenance evidence") removed the coverage block, the anchor
+summary and every derived row number from `zqcbench_seed_provenance.json`, and moved the
+binding of the executable Rule 2A contract into the runtime manifest
+(`momentum.record`). The harness (`tcontract-rs` `c1b22ac00b712b06b1bafe2e35595c9149fbdd27`)
+stopped vendoring the artifact entirely and its `verify` registry is runtime-only
+(`row | tier | A+B+C | sel | here`). The campaign generator followed:
+
+- `scripts/gen_suite_from_census.py --harness zqcbench` no longer reads a provenance copy
+  inside the harness. It takes the corpus repository (`--seed-corpus`), the corpus's
+  provenance file (`--seed-provenance`) and an explicit pinned commit
+  (`--seed-corpus-commit`, a full 40-digit id; a floating checkout is refused), and
+  validates: the file's bytes equal `git show <commit>:corpus/seed_generator/
+  zqcbench_seed_provenance.json`; the artifact's schema and its `runtime_manifest`
+  SHA-256 binding match the harness manifest read; its rows are the manifest's; and the
+  harness's vendored seed README pins the same corpus commit. The corpus commit and path
+  are recorded in the generated suite header.
+- The registry comparison checks names, tiers and derived sizes only: the size of every
+  row is derived from its equation, index domains and system extents in Python
+  (`derive_row_numbers`, the corpus `derive.py`'s definition) and must equal what the
+  binary printed. Scope provenance, recording status and outer calls are the corpus
+  evidence's; they are read from the pinned provenance for the declaration's blind spots
+  and are not expected in the harness report.
+- The delta-only artifact serializes no coverage and binds the anchor index alone
+  (schema and SHA-256). The generator recomputes every count it reports -- rows by scope
+  and recording, anchors by size and completeness, canonical-call selections and outer
+  momenta, retired sites -- from the manifest, the artifact's per-row evidence and the
+  validated `corpus/anchor_bundle/index.json` at the pinned commit. No duplicated
+  coverage was restored; every scientific blind spot is preserved (tier 2 with its
+  derived GEMM sides, scope basis status, `away_from_reference_extents: unverified`,
+  `unknown_fixed_representative` outer momenta, retired/unrecorded semantics, external
+  anchors, and the standing statement that no timing gate has been run on this
+  contract).
+
+The suite stays 70 families (63 + 7) and 504 cells. `benchmarks/suites-v2/zqcbench.yaml`
+is regenerated mechanically at the harness revision
+`c1b22ac00b712b06b1bafe2e35595c9149fbdd27` (the generator refuses to emit anything the
+standard capped `verify` at 1T/4T does not state identically: 34 calls, 76 engine arms,
+0 disagreements, 29 selected calls not run, 252 census rows). The pin
+`pins/tcontract-rs-v2.rev` is unchanged (`807183f…`, the three library campaigns); the
+zqcbench suite's own revision lives in its header. Historical entries below are evidence
+of their own revisions and stay as they are.
+
 ## 2026-12-15 — complete replacement of ZQCBench by the seed corpus (author-level; nothing published)
 
 ZQCBench is one suite now, not an old/new migration. The active corpus is the 70 rows of the

@@ -36,7 +36,8 @@ Owned by `campaign_toolkit`, pinned in
   `zqcbench`, and 7 of tier 2 declared in `zqcbench-tier-2`, which no population names
   (no host is named for them; they are not run). Every row runs on the tensors the seed
   generator makes (the manifest is the schema-2 runtime contract; what the evidence says
-  of a row is the vendored provenance artifact), and the operands the application recorded
+  of a row is the corpus repository's provenance artifact, read at the pinned corpus
+  commit, which the harness does not vendor), and the operands the application recorded
   are external statistical evidence no command of the suite loads. `benchmarks/profiles.yaml` carries the
   profile the wiring was developed on, `epyc-7763-hpc2` (an HPC2 `a128m512ue` node; role
   `development`: the boost switch is root-owned and on, so a run there is recorded as
@@ -147,29 +148,40 @@ product the declaration would require. The emitted file is committed and frozen;
 re-running against the same binary is byte-identical.
 
 For `zqcbench`, the census is the standard `zqcbench verify --rows plan,tblis
---dtype c64,f64`, whose report prints the harness's registry of every row of the
-manifest (tier, scope, recording, calls, A+B+C, and what the run did with it) and
-whose `--csv` is the standard timing-v2 census of the requested grid. The generator
-runs it at each declared thread budget with `--max-gib 2` (a call above it
-is listed and not run), validates the registry and census CSV against the same cell
-grid, and checks the registry against the two files the measured checkout vendors:
-the seed manifest (`--seed-manifest`, the schema-2 runtime contract: a row's tier,
-size, equation and operands) and the provenance artifact (`--seed-provenance`: what
-the evidence says of a row -- its scope provenance, its recording, the calls the route
-makes of it -- and the coverage counts), which must be bound to the manifest by its
-SHA-256. Every row runs on the seed generator, so no anchor bundle is an input. The
+--dtype c64,f64`, whose report prints the harness's runtime-only registry of every row
+of the manifest (`row | tier | A+B+C | sel | here`) and whose `--csv` is the standard
+timing-v2 census of the requested grid. The generator runs it at each declared thread
+budget with `--max-gib 2` (a call above it is listed and not run), validates the
+registry and census CSV against the same cell grid, and checks the registry against
+the manifest the measured checkout vendors (`--seed-manifest`, the schema-2 runtime
+contract): every name and tier, and every row's A+B+C, which the generator derives
+from the row's equation, index domains and system extents as the corpus's `derive.py`
+derives them. The provenance evidence is NOT vendored in the harness: the corpus
+repository alone keeps it, and the generator reads it from `--seed-corpus` at the
+explicitly pinned `--seed-corpus-commit` (`--seed-provenance`), refusing a file whose
+bytes are not the pinned commit's `git show`, whose schema or `runtime_manifest`
+SHA-256 binding does not match the manifest, whose rows are not the manifest's, or
+whose corpus commit differs from the `at commit` line the harness's vendored seed
+README records. The delta-only artifact serializes no coverage: the declaration's
+counts are recomputed from the manifest, the artifact and the validated corpus anchor
+index (`corpus/anchor_bundle/index.json`, bound by schema and SHA-256 in the
+artifact's `anchor_bundle`). Every row runs on the seed generator, so no anchor
+bundle is an input. The
 harness checkout is linked at a relative path so the header names the same paths on
 every host:
 
 ```sh
 ln -s <harness checkout at the recorded revision> extern/zqcbench-canonical-harness
+ln -s <corpus checkout at the commit the harness's vendored seed README pins> ../tcontract-qcbench-canonical-call
 export TBLIS_ROOT=<prefix> LD_LIBRARY_PATH="$TBLIS_ROOT/lib:$TBLIS_ROOT/lib64"
 BENCH_FEATURES=tblis scripts/build_for_tprims_rev.sh extern/zqcbench-canonical-harness /tmp/pin.env zqcbench
 python3 scripts/gen_suite_from_census.py --harness zqcbench \
     --binary target/tcontract-rev/<rev12>/release/zqcbench \
     --revision "$(git -C extern/zqcbench-canonical-harness rev-parse HEAD)" \
     --seed-manifest extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
-    --seed-provenance extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_provenance.json \
+    --seed-provenance ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_provenance.json \
+    --seed-corpus ../tcontract-qcbench-canonical-call \
+    --seed-corpus-commit "$(git -C ../tcontract-qcbench-canonical-call rev-parse HEAD)" \
     --out benchmarks/suites-v2/zqcbench.yaml
 ```
 
