@@ -3,6 +3,33 @@
 Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
+
+## 2026-12-17 — the campaign binds the census to the compiled-in corpus, not a harness file
+
+The harness (tcontract-rs `63c09995…`) stopped vendoring the runtime manifest entirely: its
+runtime contract is `static_corpus.rs`, generated reviewed Rust compiled in, and every standard
+`verify` report prints the compiled-in corpus's identity (`seed corpus : source manifest
+<digest> from corpus commit <sha>`). The campaign generator followed:
+
+- `--seed-manifest` and `--seed-provenance` now name corpus development/evidence sources
+  (`corpus/seed_generator/zqcbench_seed_manifest.json` and `…_provenance.json`), both validated
+  byte for byte against `git show <commit>:...` at the explicit `--seed-corpus-commit`; a
+  provenance whose `runtime_manifest` binding does not match the pinned manifest bytes' SHA-256
+  is refused, as are rows that are not the manifest's. The harness seed README's `at commit`
+  check is gone — the harness vendors no manifest whose commit a README could pin.
+- The static link is the census itself: `check_report_identity` parses the `seed corpus` line
+  from every budget's report, requires exactly one per report, all budgets agreeing, the commit
+  exactly the pinned corpus commit, and the fingerprint a prefix of the pinned manifest bytes'
+  SHA-256 (the harness prints a 16-digit prefix; a full digest is accepted too). Negatives:
+  missing line, wrong commit, wrong fingerprint, disagreeing budgets — none silently dropped.
+- Everything else is unchanged and re-proven: five-column runtime registry parsing, rows/sizes/
+  GEMM derived from the corpus manifest, coverage and blind spots recomputed from the delta-only
+  provenance plus the pinned anchor index, exactly one suite, 70 families, 504 cells, 34 calls /
+  76 arms / 0 disagreements / 252 census rows per budget, and a byte-identical regeneration.
+
+`benchmarks/suites-v2/zqcbench.yaml` is regenerated at harness revision `63c09995…` with the
+explicit corpus arguments. The pin `pins/tcontract-rs-v2.rev` is unchanged. Historical entries
+below are evidence of their own revisions and stay as they are.
 ## 2026-12-17 — the corpus alone keeps the provenance; the generator reads it at a pinned commit
 
 The corpus's delta-only provenance (`3ef447c1591ba60eec887eed10c4929e03554a04`,

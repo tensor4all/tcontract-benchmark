@@ -155,10 +155,39 @@ def size_of(name: str) -> str:
 SIZE = {name: size_of(name) for name, *_ in ROWS}
 
 
+# The static-corpus identity the reports print: a 16-digit prefix of the fixture
+# corpus manifest's digest, and the corpus commit. `IDENTITY` is set up once the
+# fixture corpus exists (`set_identity`); until then the line is absent, which the
+# negative tests exercise.
+IDENTITY = {"fingerprint": None, "commit": None}
+
+
+def set_identity(fingerprint: str, commit: str) -> None:
+    IDENTITY["fingerprint"] = fingerprint
+    IDENTITY["commit"] = commit
+
+
+def identity_line(fingerprint: str | None = None, commit: str | None = None,
+                  absent: bool = False) -> str:
+    """The `seed corpus` line, as the report carries it (or not)."""
+    if absent:
+        return ""
+    fp = fingerprint if fingerprint is not None else IDENTITY["fingerprint"]
+    c = commit if commit is not None else IDENTITY["commit"]
+    if fp is None or c is None:
+        return ""
+    return f"seed corpus : source manifest {fp} from corpus commit {c}\n"
+
+
 def report(view: str = "ok", tier2_ran: bool = False, disagreed: int = 0,
-           through: int = 4) -> str:
+           through: int = 4, identity: str | None = None) -> str:
     """A report in the harness's words, from `ROWS`."""
-    lines = ["zqcbench: verify", "", "== the manifest: 6 rows, tier by tier",
+    if identity is None:
+        identity = identity_line()
+    lines = ["zqcbench: verify", ""]
+    if identity:
+        lines.append(identity.rstrip("\n"))
+    lines += ["", "== the manifest: 6 rows, tier by tier",
              "   row | tier | A+B+C | sel | here",
              "---+---+---+---+---"]
     ran = [0, 0]
@@ -267,17 +296,20 @@ def git_commit_corpus(corpus: pathlib.Path) -> str:
     return git("rev-parse", "HEAD")
 
 
-def make_corpus(base: pathlib.Path, artifact_bytes: bytes,
-                index_bytes: bytes) -> tuple[pathlib.Path, str]:
-    """A stand-in corpus repository: the provenance artifact and the anchor index at
-    `corpus/...`, committed; return the repo and its commit."""
+def make_corpus(base: pathlib.Path, manifest_bytes: bytes, artifact_bytes: bytes,
+                index_bytes: bytes) -> tuple[pathlib.Path, str, str]:
+    """A stand-in corpus repository: the runtime manifest (development source), the
+    provenance artifact and the anchor index at `corpus/...`, committed; return the
+    repo, its commit and the manifest digest."""
     corpus = base / f"corpus-repo-{len(list(base.glob('corpus-repo-*'))) if base.exists() else 0}"
     (corpus / "corpus" / "seed_generator").mkdir(parents=True)
     (corpus / "corpus" / "anchor_bundle").mkdir(parents=True)
+    (corpus / gen.MANIFEST_IN_CORPUS).write_bytes(manifest_bytes)
     (corpus / gen.PROVENANCE_IN_CORPUS).write_bytes(artifact_bytes)
     (corpus / gen.ANCHOR_INDEX_IN_CORPUS).write_bytes(index_bytes)
     subprocess.run(["git", "-C", str(corpus), "init", "-q"], check=True)
-    return corpus, git_commit_corpus(corpus)
+    commit = git_commit_corpus(corpus)
+    return corpus, commit, hashlib.sha256(manifest_bytes).hexdigest()
 
 
 def fold(texts=None, calls=None, threads=(1, 4), rows=None, dtypes=None):
@@ -347,7 +379,8 @@ class RegistryTest(unittest.TestCase):
 
     def test_a_row_twice_refuses(self):
         lines = report().splitlines()
-        lines.insert(6, lines[6])
+        at = next(i for i, line in enumerate(lines) if line.startswith("demo1/"))
+        lines.insert(at, lines[at])
         self.assertIn("twice", exits(self, gen.parse_seed_registry, "\n".join(lines)))
 
     def test_summary(self):
@@ -472,92 +505,109 @@ class CorpusTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         self.base = pathlib.Path(self.dir.name)
-        self.manifest_path = self.base / "harness" / "zqcbench_seed_manifest.json"
-        self.manifest_path.parent.mkdir(parents=True)
         self.registry = gen.parse_seed_registry(report())
         self.read()
 
     def read(self, manifest_changes=None, artifact_changes=None, commit=None,
-             readme=None, index_changes=None):
+             manifest_file_changes=None, index_changes=None):
         """Rewrite every input and read it as the generator does.
 
-        The manifest (with `manifest_changes`) is the harness's vendored file. The
-        artifact (with `artifact_changes`) and the index (with `index_changes`) are
-        committed into a fresh stand-in corpus whose commit the harness's vendored seed
-        README pins, unless `readme` gives other text; `commit` asks for another
-        commit id than the corpus's. A changed artifact is therefore the pinned
-        commit's own bytes, and the deeper checks -- binding, rows, anchor -- fire
-        past the pinned-bytes check.
+        The manifest (with `manifest_changes`), the artifact (with
+        `artifact_changes`) and the index (with `index_changes`) are committed into
+        a fresh stand-in corpus at one commit; `manifest_file_changes` rewrites the
+        manifest file the arguments name WITHOUT recommitting, so the pinned-bytes
+        check fires; `commit` asks for another commit id than the corpus's. A changed
+        artifact or manifest is therefore the pinned commit's own bytes, and the
+        deeper checks -- binding, rows, anchor -- fire past the pinned-bytes check.
         """
         data = copy.deepcopy(manifest_raw())
         if manifest_changes:
             manifest_changes(data["rows"])
-        self.manifest_path.write_text(json.dumps(data))
-        digest = hashlib.sha256(self.manifest_path.read_bytes()).hexdigest()
+        self.manifest_bytes = (json.dumps(data, indent=1) + "\n").encode()
+        digest = hashlib.sha256(self.manifest_bytes).hexdigest()
         artifact = provenance(digest)
         if artifact_changes:
             artifact_changes(artifact)
         index = anchor_index()
         if index_changes:
             index_changes(index)
-        self.corpus, self.commit = make_corpus(
-            self.base, json.dumps(artifact).encode(), json.dumps(index).encode())
+        self.corpus, self.commit, self.manifest_sha256 = make_corpus(
+            self.base, self.manifest_bytes, json.dumps(artifact).encode(),
+            json.dumps(index).encode())
+        self.manifest_path = self.corpus / gen.MANIFEST_IN_CORPUS
         self.provenance_path = self.corpus / gen.PROVENANCE_IN_CORPUS
+        if manifest_file_changes:
+            manifest_file_changes(self.manifest_path)
         self.args = argparse.Namespace(seed_corpus=str(self.corpus),
                                        seed_corpus_commit=self.commit,
-                                       seed_provenance=self.provenance_path)
-        if readme is not None:
-            (self.manifest_path.parent / "README.md").write_text(readme)
-        else:
-            (self.manifest_path.parent / "README.md").write_text(
-                f"vendored\nat commit `{self.commit}` (\"the seed package\")\n")
+                                       seed_provenance=self.provenance_path,
+                                       seed_manifest=self.manifest_path)
         by_name, systems = gen.read_seed_manifest(self.manifest_path)
         read_args = self.args if commit is None else argparse.Namespace(
             seed_corpus=str(self.corpus), seed_corpus_commit=commit,
-            seed_provenance=self.provenance_path)
-        return by_name, systems, gen.read_seed_provenance(read_args, self.manifest_path, by_name)
+            seed_provenance=self.provenance_path, seed_manifest=self.manifest_path)
+        return by_name, systems, *gen.read_seed_corpus(read_args)[2:]
 
     def check(self, registry, by_name, systems):
         gen.check_against_manifest(registry, by_name, systems, self.manifest_path)
 
     def test_agreeing(self):
-        by_name, systems, (artifact, index) = self.read()
+        by_name, systems, artifact, index, _msha = self.read()
         self.assertEqual(sorted(artifact["rows"]), sorted(by_name))
         self.assertEqual(index["total_bytes"], 6 << 20)
         self.check(self.registry, by_name, systems)
 
-    def test_a_file_that_is_not_the_pinned_commit_s_refuses(self):
+    def test_a_provenance_that_is_not_the_pinned_commit_s_refuses(self):
         self.read()
         self.provenance_path.write_text("{}")
-        self.assertIn("is not the provenance artifact of corpus commit", exits(
-            self, gen.read_seed_provenance, self.args, self.manifest_path,
-            gen.read_seed_manifest(self.manifest_path)[0]))
+        self.assertIn("is not the provenance of corpus commit", exits(
+            self, gen.read_seed_corpus, self.args))
 
-    def test_a_commit_that_has_no_artifact_refuses(self):
+    def test_a_manifest_that_is_not_the_pinned_commit_s_refuses(self):
+        self.read()
+        self.manifest_path.write_text("{}")
+        self.assertIn("is not the manifest of corpus commit", exits(
+            self, gen.read_seed_corpus, self.args))
+
+    def test_a_commit_that_has_no_corpus_files_refuses(self):
         self.read()
         other = argparse.Namespace(seed_corpus=str(self.corpus), seed_corpus_commit="1" * 40,
-                                   seed_provenance=self.provenance_path)
-        self.assertIn("failed", exits(self, gen.read_seed_provenance, other,
-                                      self.manifest_path,
-                                      gen.read_seed_manifest(self.manifest_path)[0]))
+                                   seed_provenance=self.provenance_path,
+                                   seed_manifest=self.manifest_path)
+        self.assertIn("failed", exits(self, gen.read_seed_corpus, other))
 
     def test_an_unpinned_commit_refuses(self):
         self.read()
         for commit in ("", "3ef447c", "z" * 40, None):
             args = argparse.Namespace(seed_corpus=str(self.corpus), seed_corpus_commit=commit,
-                                      seed_provenance=self.provenance_path)
-            self.assertIn("40-digit", exits(self, gen.read_seed_provenance, args,
-                                            self.manifest_path,
-                                            gen.read_seed_manifest(self.manifest_path)[0]))
+                                      seed_provenance=self.provenance_path,
+                                      seed_manifest=self.manifest_path)
+            self.assertIn("40-digit", exits(self, gen.read_seed_corpus, args))
 
-    def test_a_readme_of_another_commit_refuses(self):
-        self.assertIn("not the requested", exits(
-            self, self.read,
-            readme=f"vendored\nat commit `{'2' * 40}` (\"another\")\n"))
+    def test_a_nonpositive_extent_refuses_with_the_origin(self):
+        # The manifest is read from the pinned corpus bytes; a malformed extent is
+        # named with that origin (`corpus commit <sha>:<path>`), not a stale
+        # `{path}` placeholder that would raise NameError.  The zero-extent manifest
+        # is committed, so the pinned-bytes check passes and the parse fires.
+        data = copy.deepcopy(manifest_raw())
+        data["systems"]["demo1"]["extents"]["v"] = 0
+        manifest_bytes = (json.dumps(data, indent=1) + "\n").encode()
+        artifact = provenance(hashlib.sha256(manifest_bytes).hexdigest())
+        corpus, commit, _ = make_corpus(
+            self.base, manifest_bytes, json.dumps(artifact).encode(),
+            json.dumps(anchor_index()).encode())
+        args = argparse.Namespace(seed_corpus=str(corpus), seed_corpus_commit=commit,
+                                  seed_provenance=corpus / gen.PROVENANCE_IN_CORPUS,
+                                  seed_manifest=corpus / gen.MANIFEST_IN_CORPUS)
+        self.assertIn("not a positive number", exits(self, gen.read_seed_corpus, args))
 
-    def test_a_readme_without_a_commit_refuses(self):
-        self.assertIn("does not name the corpus commit", exits(
-            self, self.read, readme="vendored, unpinned\n"))
+    def test_a_missing_manifest_file_refuses(self):
+        self.read()
+        args = argparse.Namespace(seed_corpus=str(self.corpus),
+                                  seed_corpus_commit=self.commit,
+                                  seed_provenance=self.provenance_path,
+                                  seed_manifest=self.corpus / "elsewhere.json")
+        self.assertIn("does not exist", exits(self, gen.read_seed_corpus, args))
 
     def test_an_artifact_of_another_manifest_refuses(self):
         for artifact_changes, words in (
@@ -587,7 +637,7 @@ class CorpusTest(unittest.TestCase):
             self, self.read, manifest_changes=lambda rows: rows.pop()))
 
     def test_the_registry_against_the_manifest(self):
-        by_name, systems, _ = self.read()
+        by_name, systems, *_ = self.read()
         self.check(self.registry, by_name, systems)
         # A registry of another tier or another size is not the binary's own account.
         for line, words in (
@@ -605,15 +655,82 @@ class CorpusTest(unittest.TestCase):
         # What the corpus says of a row -- its scope, its recording, its calls -- is not
         # in the runtime registry: changing it cannot refuse the registry, which checks
         # names, tiers and derived sizes alone.
-        by_name, systems, _ = self.read()
+        by_name, systems, *_ = self.read()
         for artifact_changes in (
                 lambda a: a["rows"]["demo1/anchor.c64"].__setitem__("calls", 3),
                 lambda a: a["rows"]["demo1/anchor.c64"].__setitem__("scope_provenance",
                                                                     "declared"),
                 lambda a: a["rows"]["demo1/anchor.c64"]["recording"].__setitem__(
                     "status", "none")):
-            by_name, systems, _ = self.read(artifact_changes=artifact_changes)
+            by_name, systems, *_ = self.read(artifact_changes=artifact_changes)
             self.check(self.registry, by_name, systems)
+
+
+class IdentityTest(unittest.TestCase):
+    """The static-corpus identity the reports print, held to the pinned corpus."""
+
+    FP16 = "a" * 16
+    SHA = "a" * 16 + "b" * 48
+    COMMIT = "3" * 40
+
+    def test_agreeing(self):
+        reports = {1: report(identity=identity_line(self.FP16, self.COMMIT)),
+                   4: report(identity=identity_line(self.FP16, self.COMMIT))}
+        self.assertEqual(gen.check_report_identity(reports, self.COMMIT, self.SHA),
+                         (self.FP16, self.COMMIT))
+
+    def test_a_full_fingerprint_is_accepted(self):
+        reports = {1: report(identity=identity_line(self.SHA, self.COMMIT)),
+                   4: report(identity=identity_line(self.SHA, self.COMMIT))}
+        self.assertEqual(gen.check_report_identity(reports, self.COMMIT, self.SHA),
+                         (self.SHA, self.COMMIT))
+
+    def test_a_missing_line_refuses(self):
+        reports = {1: report(identity=""), 4: report(identity="")}
+        self.assertIn("identity lines (expected exactly one)", exits(
+            self, gen.check_report_identity, reports, self.COMMIT, self.SHA))
+
+    def test_a_wrong_commit_refuses(self):
+        reports = {1: report(identity=identity_line(self.FP16, "4" * 40)),
+                   4: report(identity=identity_line(self.FP16, "4" * 40))}
+        self.assertIn("not the pinned", exits(
+            self, gen.check_report_identity, reports, self.COMMIT, self.SHA))
+
+    def test_a_wrong_fingerprint_of_the_right_length_refuses_on_prefix(self):
+        reports = {1: report(identity=identity_line("b" * 16, self.COMMIT)),
+                   4: report(identity=identity_line("b" * 16, self.COMMIT))}
+        self.assertIn("not a prefix", exits(
+            self, gen.check_report_identity, reports, self.COMMIT, self.SHA))
+
+    def test_a_fingerprint_of_another_length_refuses(self):
+        for fp in (("a" * 1), ("a" * 15), ("a" * 17), ("a" * 63), ("a" * 65), ("a" * 64 + "b")):
+            reports = {1: report(identity=identity_line(fp, self.COMMIT)),
+                       4: report(identity=identity_line(fp, self.COMMIT))}
+            self.assertIn("not the 16-digit prefix the harness prints", exits(
+                self, gen.check_report_identity, reports, self.COMMIT, self.SHA), len(fp))
+
+    def test_a_full_64_digit_fingerprint_is_accepted(self):
+        reports = {1: report(identity=identity_line(self.SHA, self.COMMIT)),
+                   4: report(identity=identity_line(self.SHA, self.COMMIT))}
+        self.assertEqual(gen.check_report_identity(reports, self.COMMIT, self.SHA),
+                         (self.SHA, self.COMMIT))
+
+    def test_disagreeing_budgets_refuse(self):
+        reports = {1: report(identity=identity_line(self.FP16, self.COMMIT)),
+                   4: report(identity=identity_line(self.FP16, "4" * 40))}
+        self.assertIn("name different corpora", exits(
+            self, gen.check_report_identity, reports, self.COMMIT, self.SHA))
+
+    def test_two_lines_in_one_report_refuse(self):
+        doubled = (report(identity=identity_line(self.FP16, self.COMMIT))
+                   + identity_line(self.FP16, self.COMMIT))
+        reports = {1: doubled, 4: doubled}
+        self.assertIn("identity lines (expected exactly one)", exits(
+            self, gen.check_report_identity, reports, self.COMMIT, self.SHA))
+
+    def test_no_reports_refuses(self):
+        self.assertIn("no verify reports", exits(
+            self, gen.check_report_identity, {}, self.COMMIT, self.SHA))
 
 
 class BlindSpotsTest(unittest.TestCase):
@@ -737,18 +854,20 @@ class MainTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         base = pathlib.Path(self.dir.name)
-        (base / "report.txt").write_text(report())
         for t in (1, 4):
             (base / f"verify-{t}.csv").write_text(calls_csv(t))
-        self.manifest = base / "harness" / "zqcbench_seed_manifest.json"
-        self.manifest.parent.mkdir(parents=True, exist_ok=True)
-        self.manifest.write_text(json.dumps(manifest_raw()))
-        artifact = provenance(hashlib.sha256(self.manifest.read_bytes()).hexdigest())
-        self.corpus, self.commit = make_corpus(
-            base, json.dumps(artifact).encode(), json.dumps(anchor_index()).encode())
-        (self.manifest.parent / "README.md").write_text(
-            f"vendored\nat commit `{self.commit}` (\"the seed package\")\n")
+        self.manifest_bytes = (json.dumps(manifest_raw(), indent=1) + "\n").encode()
+        self.manifest_sha256 = hashlib.sha256(self.manifest_bytes).hexdigest()
+        artifact = provenance(self.manifest_sha256)
+        self.corpus, self.commit, self.manifest_sha256 = make_corpus(
+            base, self.manifest_bytes, json.dumps(artifact).encode(),
+            json.dumps(anchor_index()).encode())
+        self.manifest = self.corpus / gen.MANIFEST_IN_CORPUS
         self.provenance = self.corpus / gen.PROVENANCE_IN_CORPUS
+        # The stand-in binary reports the compiled-in corpus's identity, as the
+        # real one does: the fixture manifest's digest prefix and commit.
+        set_identity(self.manifest_sha256[:16], self.commit)
+        (base / "report.txt").write_text(report())
         self.binary = base / "zqcbench"
         self.binary.write_text(
             "#!/usr/bin/env python3\n"
@@ -766,6 +885,16 @@ class MainTest(unittest.TestCase):
                        "--seed-provenance", str(self.provenance),
                        "--seed-corpus", str(self.corpus),
                        "--seed-corpus-commit", self.commit]
+
+    def write_reports(self, reports: dict[int, str]) -> None:
+        """Point the stand-in binary at per-budget reports (identity negatives)."""
+        base = pathlib.Path(self.dir.name)
+        for t, text in reports.items():
+            (base / f"report-{t}.txt").write_text(text)
+        script = self.binary.read_text()
+        script = script.replace("here / 'report.txt'",
+                                "here / ('report-' + opts['--threads'] + '.txt')")
+        self.binary.write_text(script)
 
     def run_main(self, out, workdir):
         printed = io.StringIO()
@@ -795,10 +924,13 @@ class MainTest(unittest.TestCase):
                      "#   of tier 1 not run at either budget: 1 row(s) -- demo4/too.big "
                      f"(above --max-gib, A+B+C {SIZE['demo4/too.big']})"):
             self.assertIn(line, text)
-        # The corpus provenance is the input, at the pinned commit, recorded in the header.
+        # The corpus provenance and manifest are the inputs, at the pinned commit,
+        # recorded in the header with the checked static identity.
         self.assertIn("# Provenance: " + str(self.provenance) + f" (corpus commit {self.commit})"
                       "   Manifest: " + str(self.manifest), text)
         self.assertIn(f"# Corpus: {self.corpus} at commit {self.commit}", text)
+        self.assertIn("verify named this corpus's static identity (source manifest "
+                      "fingerprint and commit)", text)
         self.assertIn("verify --threads 4 --rows plan,tblis --dtype c64,f64 --max-gib 2 "
                       "--csv ", text)
         self.assertNotIn("anchor-bundle", text)
@@ -830,21 +962,39 @@ class MainTest(unittest.TestCase):
         # An artifact of another manifest is refused before any census runs.
         self.provenance.write_text(json.dumps(provenance("0" * 64)))
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertIn("is not the provenance artifact of corpus commit", exits(
+            self.assertIn("is not the provenance of corpus commit", exits(
                 self, gen.main, whole))
         self.assertFalse((base / "census" / "zqcbench-1t.report.txt").exists())
 
-    def test_a_corpus_of_another_revision_refuses(self):
+    def _identity_negative(self, reports: dict[int, str], words: str) -> None:
         base = pathlib.Path(self.dir.name)
         whole = ["--harness", HARNESS, "--binary", str(self.binary), "--revision", "0123",
                  "--out", str(base / "s.yaml"), "--workdir", str(base / "census"), *self.inputs]
-        # The harness's vendored seed README pins another corpus commit: the binary and
-        # the provenance are not of one corpus revision.
-        (self.manifest.parent / "README.md").write_text(
-            f"vendored\nat commit `{'2' * 40}` (\"another\")\n")
+        self.write_reports(reports)
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertIn("not the requested", exits(self, gen.main, whole))
-        self.assertFalse((base / "census" / "zqcbench-1t.report.txt").exists())
+            self.assertIn(words, exits(self, gen.main, whole))
+        self.assertFalse((base / "s.yaml").exists(),
+                         "a suite was written from an identity that does not hold")
+
+    def test_a_report_without_the_identity_line_refuses(self):
+        self._identity_negative({1: report(identity=""), 4: report(identity="")},
+                                "identity lines (expected exactly one)")
+
+    def test_a_report_of_another_commit_refuses(self):
+        wrong = identity_line(self.manifest_sha256[:16], "4" * 40)
+        self._identity_negative({1: report(identity=wrong), 4: report(identity=wrong)},
+                                "not the pinned")
+
+    def test_a_report_of_another_fingerprint_refuses(self):
+        wrong = identity_line("b" * 16, self.commit)
+        self._identity_negative({1: report(identity=wrong), 4: report(identity=wrong)},
+                                "not a prefix")
+
+    def test_disagreeing_reports_refuse(self):
+        self._identity_negative(
+            {1: report(identity=identity_line(self.manifest_sha256[:16], self.commit)),
+             4: report(identity=identity_line(self.manifest_sha256[:16], "4" * 40))},
+            "name different corpora")
 
     def test_a_failed_census_refuses(self):
         base = pathlib.Path(self.dir.name)

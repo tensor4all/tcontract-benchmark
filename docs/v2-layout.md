@@ -153,19 +153,25 @@ of the manifest (`row | tier | A+B+C | sel | here`) and whose `--csv` is the sta
 timing-v2 census of the requested grid. The generator runs it at each declared thread
 budget with `--max-gib 2` (a call above it is listed and not run), validates the
 registry and census CSV against the same cell grid, and checks the registry against
-the manifest the measured checkout vendors (`--seed-manifest`, the schema-2 runtime
-contract): every name and tier, and every row's A+B+C, which the generator derives
+the corpus's manifest (`--seed-manifest`, a development source the corpus repository
+keeps at `corpus/seed_generator/zqcbench_seed_manifest.json`; the harness owns no
+manifest artifact — its runtime contract is the generated `static_corpus.rs`,
+compiled in): every name and tier, and every row's A+B+C, which the generator derives
 from the row's equation, index domains and system extents as the corpus's `derive.py`
-derives them. The provenance evidence is NOT vendored in the harness: the corpus
-repository alone keeps it, and the generator reads it from `--seed-corpus` at the
-explicitly pinned `--seed-corpus-commit` (`--seed-provenance`), refusing a file whose
-bytes are not the pinned commit's `git show`, whose schema or `runtime_manifest`
-SHA-256 binding does not match the manifest, whose rows are not the manifest's, or
-whose corpus commit differs from the `at commit` line the harness's vendored seed
-README records. The delta-only artifact serializes no coverage: the declaration's
-counts are recomputed from the manifest, the artifact and the validated corpus anchor
-index (`corpus/anchor_bundle/index.json`, bound by schema and SHA-256 in the
-artifact's `anchor_bundle`). Every row runs on the seed generator, so no anchor
+derives them. Both the manifest and the provenance evidence are validated against
+`git show <commit>:...` at the explicit `--seed-corpus-commit` (`--seed-corpus`,
+`--seed-provenance`), a provenance whose schema or `runtime_manifest` SHA-256
+binding does not match the pinned manifest bytes is refused, as are rows that are not
+the manifest's; the harness seed README's own commit line is no part of this — the
+link is the census itself. Every standard `verify` report prints the compiled-in
+corpus's static identity (`seed corpus : source manifest <digest> from corpus commit
+<sha>`), and the generator requires every budget's report to agree and to equal the
+pinned corpus commit and the pinned manifest bytes' SHA-256 (a truncated fingerprint
+is accepted only as a prefix of that digest). The delta-only provenance serializes no
+coverage: the declaration's counts are recomputed from the manifest, the artifact and
+the validated corpus anchor index (`corpus/anchor_bundle/index.json`, bound by schema
+and SHA-256 in the artifact's `anchor_bundle`). Every row runs on the seed generator,
+so no anchor
 bundle is an input. The
 harness checkout is linked at a relative path so the header names the same paths on
 every host:

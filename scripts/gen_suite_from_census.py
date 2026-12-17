@@ -34,29 +34,34 @@ record them, so that the same binary's header is the same on every host:
         --harness zqcbench \
         --binary target/tcontract-rev/<rev12>/release/zqcbench \
         --revision "$(git -C extern/zqcbench-canonical-harness rev-parse HEAD)" \
-        --seed-manifest extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
+        --seed-manifest ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_manifest.json \
         --seed-provenance ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_provenance.json \
         --seed-corpus ../tcontract-qcbench-canonical-call \
         --seed-corpus-commit "$(git -C ../tcontract-qcbench-canonical-call rev-parse HEAD)" \
         --out benchmarks/suites-v2/zqcbench.yaml
 
 `extern/zqcbench-canonical-harness` is a link, made on the host, to the harness checkout the
-binary was built from (`extern/` is not tracked).  Its vendored manifest is the runtime contract
-the binary compiled in (schema 2: the rows, tensors, systems and the reference mesh).  The
-provenance evidence is NOT vendored there: the corpus repository alone keeps
-`corpus/seed_generator/zqcbench_seed_provenance.json`, and this script takes it from `--seed-corpus`
-at the explicitly pinned `--seed-corpus-commit` -- never from a floating checkout.  It refuses a
-provenance file whose bytes are not the pinned commit's (`git show <commit>:...`), whose schema or
-`runtime_manifest` SHA-256 binding does not match the manifest read, whose rows are not the
-manifest's, or whose corpus commit differs from the `at commit` line the harness's vendored seed
-README records; and it validates the provenance's anchor binding against
-`corpus/anchor_bundle/index.json` at the same commit before the suite reports files or bytes.  The
-registry the measured binary prints is now runtime-only (`row | tier | A+B+C | sel | here`): names,
-tiers and sizes are checked against the manifest, whose numbers this script derives from each row's
-equation, index domains and system extents as the corpus's `derive.py` derives them; scope,
-recording and calls are read from the pinned corpus provenance for the declaration's blind spots,
-not expected in the harness report.  The suite body does not depend on the host: it is read from
-those files, so two hosts' censuses of one revision emit one file.
+binary was built from (`extern/` is not tracked).  The harness owns NO manifest artifact: its
+runtime contract is fixed typed Rust (`benchmarks/src/seed/static_corpus.rs`), compiled in.  The
+corpus repository alone keeps the manifest and the provenance evidence
+(`corpus/seed_generator/{zqcbench_seed_manifest,zqcbench_seed_provenance}.json`), and this script
+takes both from `--seed-corpus` at the explicitly pinned `--seed-corpus-commit` -- never from a
+floating checkout, never from inside the harness.  It refuses either file whose bytes are not the
+pinned commit's (`git show <commit>:...`), a provenance whose schema or `runtime_manifest`
+SHA-256 binding does not match the pinned manifest's bytes, or whose rows are not the manifest's;
+and it validates the provenance's anchor binding against `corpus/anchor_bundle/index.json` at the
+same commit before the suite reports files or bytes.  The static link is checked against the
+census itself: every standard `verify` report prints its compiled-in corpus's identity
+(`seed corpus : source manifest <digest> from corpus commit <sha>`), and this script requires
+every budget's report to agree and to equal the pinned corpus commit and the SHA-256 of the
+pinned manifest's bytes (the fingerprint must be the harness's 16-digit prefix of that digest
+or the full digest — no other length).
+The registry the measured binary prints is runtime-only (`row | tier | A+B+C | sel | here`):
+names, tiers and sizes are checked against the manifest, whose numbers this script derives from
+each row's equation, index domains and system extents as the corpus's `derive.py` derives them;
+scope, recording and calls are read from the pinned corpus provenance for the declaration's blind
+spots, not expected in the harness report.  The suite body does not depend on the host: it is
+read from those files, so two hosts' censuses of one revision emit one file.
 
 The toolkit must be importable (it is pinned in `requirements.txt`); the declaration
 check is the same `campaign_toolkit.timing_evidence.expected_cells` the recorder and the
@@ -410,14 +415,17 @@ HARNESSES = {
                 "real type, end to end."
             ),
             source=(
-                "The rows are `benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json` "
-                "of the measured revision (`pins/tcontract-rs-v2.rev`), vendored from "
-                "`tcontract-qcbench`'s `corpus/seed_generator/` at the commit that package's "
-                "README pins; that corpus repository alone keeps the provenance evidence of "
-                "each row (scope provenance, recording, canonical call, the calls the route "
-                "makes of it), which this generator reads at the pinned corpus commit and "
-                "validates against the manifest's binding. What each row is of itself (tier, "
-                "A+B+C) is the registry `zqcbench verify` prints in the measured revision "
+                "The rows are the corpus's runtime manifest "
+                "(`corpus/seed_generator/zqcbench_seed_manifest.json` at the pinned corpus "
+                "commit, a development source), compiled into the harness as generated Rust "
+                "(`benchmarks/src/seed/static_corpus.rs`); that corpus repository alone "
+                "keeps the provenance evidence of each row (scope provenance, recording, "
+                "canonical call, the calls the route makes of it), which this generator "
+                "reads at the pinned corpus commit and validates against the manifest's "
+                "binding, and every standard `verify` report names the compiled-in "
+                "corpus's identity (`seed corpus : source manifest … from corpus commit …`), "
+                "checked here. What each row is of itself (tier, A+B+C) is the registry "
+                "`zqcbench verify` prints in the measured revision "
                 "(`row | tier | A+B+C | sel | here`, runtime-only), checked here against the "
                 "manifest by deriving every row's size from its equation, index domains and "
                 "system extents."
@@ -733,47 +741,191 @@ SEED_PROVENANCE_SCHEMA = "zqcbench-seed-provenance/1"
 ANCHOR_BUNDLE_SCHEMA = "zqcbench-anchor-bundle-index/1"
 # Where the corpus keeps the provenance evidence and the anchor index, relative to
 # the corpus repository root (`--seed-corpus`).
+MANIFEST_IN_CORPUS = "corpus/seed_generator/zqcbench_seed_manifest.json"
 PROVENANCE_IN_CORPUS = "corpus/seed_generator/zqcbench_seed_provenance.json"
 ANCHOR_INDEX_IN_CORPUS = "corpus/anchor_bundle/index.json"
 COMMIT = re.compile(r"[0-9a-f]{40}")
-README_COMMIT = re.compile(r"at commit `([0-9a-f]{40})`")
+HEX = re.compile(r"[0-9a-f]+")
+# What every standard `verify` report prints of its compiled-in corpus:
+# `seed corpus : source manifest <digest or prefix> from corpus commit <sha>`.
+SEED_CORPUS_LINE = re.compile(
+    r"^seed corpus : source manifest ([0-9a-f]+) from corpus commit ([0-9a-f]{40})\s*$",
+    re.M)
 BYTES_PER_ELEMENT = 16
 
 
-def read_seed_manifest(path):
-    """The vendored seed manifest of the measured checkout: its rows by `corpus/case`,
-    and the extent of every index domain, per reference system.
+def parse_seed_manifest(data, origin):
+    """The seed manifest's rows by `corpus/case`, and the extent of every index
+    domain, per reference system.
 
     Schema 2, the runtime contract: a row names its equation, index domains, tier,
     operands and realization, and stores no number; every size and GEMM side is
     derived from the equation, the domains and the system's extents
     (`derive_row_numbers`), as the harness derives them. What the evidence says of a
     row (scope provenance, recording, calls, the anchor record) is the corpus's
-    provenance artifact's, read by `read_seed_provenance`, never inferred from fields
+    provenance artifact's, read by `read_seed_corpus`, never inferred from fields
     the manifest does not carry.
     """
-    data = json.loads(pathlib.Path(path).read_text())
     if data.get("schema") != SEED_MANIFEST_SCHEMA:
-        sys.exit(f"ERROR: {path}: the manifest is schema {data.get('schema')!r}, not "
+        sys.exit(f"ERROR: {origin}: the manifest is schema {data.get('schema')!r}, not "
                  f"{SEED_MANIFEST_SCHEMA!r}; this reader reads the runtime contract "
                  f"without the evidence, and the evidence from the corpus's provenance "
                  f"artifact")
     rows = data["rows"]
     by_name = {f"{row['corpus']}/{row['case']}": row for row in rows}
     if len(by_name) != len(rows):
-        sys.exit(f"ERROR: {path}: a row is listed twice")
+        sys.exit(f"ERROR: {origin}: a row is listed twice")
     systems_raw = data["systems"]
     systems = {}
     for system, raw in systems_raw.items():
         extents = raw.get("extents") if isinstance(raw, dict) else None
         if not isinstance(extents, dict):
-            sys.exit(f"ERROR: {path}: system {system} states no extents")
+            sys.exit(f"ERROR: {origin}: system {system} states no extents")
         for domain, extent in extents.items():
             if not isinstance(extent, int) or extent <= 0:
-                sys.exit(f"ERROR: {path}: system {system} domain {domain} has extent "
+                sys.exit(f"ERROR: {origin}: system {system} domain {domain} has extent "
                          f"{extent!r}, not a positive number")
         systems[system] = extents
     return by_name, systems
+
+
+def read_seed_manifest(path):
+    """A seed-manifest file (of the corpus checkout), parsed and checked."""
+    return parse_seed_manifest(json.loads(pathlib.Path(path).read_text()), path)
+
+
+def pinned_source_bytes(corpus, commit, relpath):
+    """A corpus file's bytes at the pinned commit, straight from git objects."""
+    run = subprocess.run(["git", "-C", str(corpus), "show", f"{commit}:{relpath}"],
+                         capture_output=True, check=False)
+    if run.returncode != 0:
+        sys.exit(f"ERROR: git -C {corpus} show {commit}:{relpath} "
+                 f"failed:\n{run.stderr.decode(errors='replace').strip()}")
+    return run.stdout
+
+
+def read_seed_corpus(args):
+    """The corpus's manifest and provenance at the explicitly pinned commit, checked
+    every way the pair can be silently mismatched, plus the anchor index the
+    provenance binds, and the pinned manifest's SHA-256.
+
+    The harness owns NO manifest artifact: its runtime contract is the generated
+    `static_corpus.rs`, compiled in.  The manifest and the provenance are
+    development/evidence sources the corpus repository keeps; each file
+    `--seed-manifest`/`--seed-provenance` names is refused unless its bytes are
+    exactly `git show <commit>:...` of the pinned `--seed-corpus-commit`.  The
+    provenance's schema and its `runtime_manifest` SHA-256 binding must be the
+    pinned manifest's bytes'; its rows must be the manifest's.  The delta-only
+    artifact serializes no coverage; whatever the declaration reports is recomputed
+    (`seed_blind_spots`).  Its `anchor_bundle` binds only
+    `corpus/anchor_bundle/index.json` (schema and SHA-256), which is read at the
+    pinned commit.  Returns (manifest by name, systems, artifact, anchor index,
+    pinned manifest SHA-256).
+    """
+    commit = args.seed_corpus_commit
+    corpus = pathlib.Path(args.seed_corpus)
+    if not COMMIT.fullmatch(commit or ""):
+        sys.exit("ERROR: --seed-corpus-commit takes a full 40-digit commit id of the "
+                 "corpus repository; a floating checkout is not accepted")
+    if not (corpus / ".git").exists():
+        sys.exit(f"ERROR: no corpus repository at {corpus}; --seed-corpus names it")
+    manifest_blob = pinned_source_bytes(corpus, commit, MANIFEST_IN_CORPUS)
+    provenance_blob = pinned_source_bytes(corpus, commit, PROVENANCE_IN_CORPUS)
+    manifest_sha256 = hashlib.sha256(manifest_blob).hexdigest()
+    for what, given, blob, relpath in (
+            ("manifest", args.seed_manifest, manifest_blob, MANIFEST_IN_CORPUS),
+            ("provenance", args.seed_provenance, provenance_blob, PROVENANCE_IN_CORPUS)):
+        path = pathlib.Path(given)
+        if not path.is_file():
+            sys.exit(f"ERROR: --seed-{what} names {path}, which does not exist; the "
+                     f"corpus keeps it at {relpath}")
+        if path.read_bytes() != blob:
+            sys.exit(f"ERROR: {path} is not the {what} of corpus commit {commit}: its "
+                     f"bytes differ from `git show {commit}:{relpath}`; pin the commit "
+                     f"the file is of")
+    by_name, systems = parse_seed_manifest(json.loads(manifest_blob),
+                                           f"corpus commit {commit}:{MANIFEST_IN_CORPUS}")
+    artifact = json.loads(provenance_blob)
+    if artifact.get("schema") != SEED_PROVENANCE_SCHEMA:
+        sys.exit(f"ERROR: the provenance of corpus commit {commit} is schema "
+                 f"{artifact.get('schema')!r}, not {SEED_PROVENANCE_SCHEMA!r}")
+    binding = artifact["runtime_manifest"]
+    if binding.get("schema") != SEED_MANIFEST_SCHEMA or binding["sha256"] != manifest_sha256:
+        sys.exit(f"ERROR: the provenance of corpus commit {commit} is bound to manifest "
+                 f"schema {binding.get('schema')!r} with sha256 {binding['sha256']}, but "
+                 f"the pinned manifest bytes hash to {manifest_sha256}: the two files "
+                 f"are not of one build")
+    rows = artifact["rows"]
+    only_artifact = sorted(set(rows) - set(by_name))
+    only_manifest = sorted(set(by_name) - set(rows))
+    if only_artifact or only_manifest:
+        sys.exit(f"ERROR: the provenance artifact and the manifest of corpus commit "
+                 f"{commit} do not name the same rows: only in the artifact "
+                 f"{only_artifact[:5]}, only in the manifest {only_manifest[:5]}")
+    bundle = artifact["anchor_bundle"]
+    if sorted(bundle) != ["index", "index_sha256", "schema"]:
+        sys.exit(f"ERROR: the provenance artifact of corpus commit {commit}: the anchor "
+                 f"binding carries {sorted(bundle)}, not the index, its schema and its "
+                 f"SHA-256; this reader reads the delta-only artifact of the corpus "
+                 f"that owns the bundle")
+    index_path = corpus / ANCHOR_INDEX_IN_CORPUS
+    index = json.loads(index_path.read_text())
+    if index.get("schema") != bundle["schema"] or index.get("schema") != ANCHOR_BUNDLE_SCHEMA:
+        sys.exit(f"ERROR: {index_path} is schema {index.get('schema')!r}, and the artifact "
+                 f"binds schema {bundle['schema']!r}: the anchor binding does not hold")
+    index_digest = hashlib.sha256(index_path.read_bytes()).hexdigest()
+    if index_digest != bundle["index_sha256"]:
+        sys.exit(f"ERROR: {index_path} hashes to {index_digest}, not the "
+                 f"{bundle['index_sha256']} the provenance artifact binds: the anchor "
+                 f"bundle is not the one of corpus commit {commit}")
+    return by_name, systems, artifact, index, manifest_sha256
+
+
+def check_report_identity(reports, commit, manifest_sha256):
+    """The static-corpus identity the standard `verify` reports print: every
+    budget's report must carry `seed corpus : source manifest <digest> from corpus
+    commit <sha>`, all of them the same, the commit exactly the pinned corpus
+    commit, and the fingerprint exactly the harness's 16-digit prefix of the pinned
+    manifest's SHA-256 or that full 64-digit digest -- no other length (a truncated
+    fingerprint of another corpus would name a corpus this run does not measure).
+    The shared identity, on success.
+    """
+    if not reports:
+        sys.exit("ERROR: no verify reports to read the static corpus identity from")
+    identities = {}
+    for thread, text in sorted(reports.items()):
+        found = SEED_CORPUS_LINE.findall(text)
+        if len(found) != 1:
+            sys.exit(f"ERROR: the verify report at {thread}T prints {len(found)} "
+                     f"`seed corpus` identity lines (expected exactly one): the binary "
+                     f"does not name the corpus it compiles in, so the declaration "
+                     f"cannot bind the census to a corpus")
+        fingerprint, printed_commit = found[0]
+        identities[thread] = (fingerprint, printed_commit)
+    distinct = set(identities.values())
+    if len(distinct) != 1:
+        named = "; ".join(f"{t}T: manifest {fp} of {c}"
+                          for t, (fp, c) in sorted(identities.items()))
+        sys.exit(f"ERROR: the verify reports name different corpora ({named}); refusing "
+                 f"to emit a suite from censuses of two")
+    fingerprint, printed_commit = distinct.pop()
+    if printed_commit != commit:
+        sys.exit(f"ERROR: the binary compiles the corpus of commit {printed_commit}, not "
+                 f"the pinned {commit}: the binary and the corpus are not of one "
+                 f"revision")
+    if not HEX.fullmatch(fingerprint):
+        sys.exit(f"ERROR: the binary names the manifest fingerprint {fingerprint!r}, "
+                 f"which is not lowercase hex")
+    if len(fingerprint) not in (16, len(manifest_sha256)):
+        sys.exit(f"ERROR: the binary names the manifest fingerprint {fingerprint} "
+                 f"({len(fingerprint)} digits), not the 16-digit prefix the harness "
+                 f"prints or a full {len(manifest_sha256)}-digit SHA-256: the identity "
+                 f"is not one this reader accepts")
+    if not manifest_sha256.startswith(fingerprint):
+        sys.exit(f"ERROR: the binary names the manifest fingerprint {fingerprint}, which "
+                 f"is not a prefix of the pinned manifest's SHA-256 {manifest_sha256}: "
+                 f"the binary and the corpus are not of one manifest")
+    return fingerprint, printed_commit
 
 
 def derive_row_numbers(row, systems):
@@ -828,90 +980,6 @@ def derive_row_numbers(row, systems):
     footprint = sum(bytes_of.values())
     return dict(footprint=footprint,
                 m=side("M"), n=side("N"), k=side("K"), batch=side("B"))
-
-
-def corpus_commit_of(readme_path):
-    """The corpus commit the harness's vendored seed README pins (`at commit `...``)."""
-    text = pathlib.Path(readme_path).read_text()
-    found = README_COMMIT.search(text)
-    if not found:
-        sys.exit(f"ERROR: {readme_path}: the harness's vendored seed README does not "
-                 f"name the corpus commit it vendored the seed package at")
-    return found.group(1)
-
-
-def read_seed_provenance(args, manifest_path, manifest):
-    """The corpus's provenance artifact at the explicitly pinned commit, checked every
-    way the pair can be silently mismatched, and the anchor index it binds.
-
-    The artifact is the corpus repository's alone (`--seed-corpus`), never a vendored
-    copy in the harness: its bytes must be exactly `git show <commit>:...` of the
-    pinned `--seed-corpus-commit`; the harness's own vendored seed README must pin the
-    same commit (the binary and the corpus are of one revision); its schema and its
-    `runtime_manifest` SHA-256 binding must match the manifest read; its rows must be
-    the manifest's. The delta-only artifact serializes no coverage; whatever the
-    declaration reports is recomputed here (`seed_blind_spots`). Its `anchor_bundle`
-    binds only `corpus/anchor_bundle/index.json` (schema and SHA-256), which is read
-    at the pinned commit and returned with the artifact.
-    """
-    commit = args.seed_corpus_commit
-    corpus = pathlib.Path(args.seed_corpus)
-    if not COMMIT.fullmatch(commit or ""):
-        sys.exit("ERROR: --seed-corpus-commit takes a full 40-digit commit id of the "
-                 "corpus repository; a floating checkout is not accepted")
-    if not (corpus / ".git").exists():
-        sys.exit(f"ERROR: no corpus repository at {corpus}; --seed-corpus names it")
-    git = subprocess.run(["git", "-C", str(corpus), "show",
-                          f"{commit}:{PROVENANCE_IN_CORPUS}"],
-                         capture_output=True, check=False)
-    if git.returncode != 0:
-        sys.exit(f"ERROR: git -C {corpus} show {commit}:{PROVENANCE_IN_CORPUS} "
-                 f"failed:\n{git.stderr.decode(errors='replace').strip()}")
-    path = pathlib.Path(args.seed_provenance)
-    pinned = git.stdout
-    if path.read_bytes() != pinned:
-        sys.exit(f"ERROR: {path} is not the provenance artifact of corpus commit "
-                 f"{commit}: its bytes differ from `git show {commit}:"
-                 f"{PROVENANCE_IN_CORPUS}`; pin the commit the file is of")
-    artifact = json.loads(pinned)
-    if artifact.get("schema") != SEED_PROVENANCE_SCHEMA:
-        sys.exit(f"ERROR: {path}: the artifact is schema {artifact.get('schema')!r}, not "
-                 f"{SEED_PROVENANCE_SCHEMA!r}")
-    binding = artifact["runtime_manifest"]
-    digest = hashlib.sha256(pathlib.Path(manifest_path).read_bytes()).hexdigest()
-    if binding.get("schema") != SEED_MANIFEST_SCHEMA or binding["sha256"] != digest:
-        sys.exit(f"ERROR: {path}: the artifact is bound to manifest schema "
-                 f"{binding.get('schema')!r} with sha256 {binding['sha256']}, but {manifest_path} "
-                 f"is schema {SEED_MANIFEST_SCHEMA!r} with sha256 {digest}: the two files are "
-                 f"not of one build")
-    rows = artifact["rows"]
-    only_artifact = sorted(set(rows) - set(manifest))
-    only_manifest = sorted(set(manifest) - set(rows))
-    if only_artifact or only_manifest:
-        sys.exit(f"ERROR: the provenance artifact {path} and the manifest {manifest_path} do "
-                 f"not name the same rows: only in the artifact {only_artifact[:5]}, only in "
-                 f"the manifest {only_manifest[:5]}")
-    vendored_readme = pathlib.Path(manifest_path).parent / "README.md"
-    if corpus_commit_of(vendored_readme) != commit:
-        sys.exit(f"ERROR: {vendored_readme} pins corpus commit "
-                 f"{corpus_commit_of(vendored_readme)}, not the requested {commit}: the "
-                 f"binary and the provenance are not of one corpus revision")
-    bundle = artifact["anchor_bundle"]
-    if sorted(bundle) != ["index", "index_sha256", "schema"]:
-        sys.exit(f"ERROR: {path}: the anchor binding carries {sorted(bundle)}, not the "
-                 f"index, its schema and its SHA-256; this reader reads the delta-only "
-                 f"artifact of the corpus that owns the bundle")
-    index_path = corpus / ANCHOR_INDEX_IN_CORPUS
-    index = json.loads(index_path.read_text())
-    if index.get("schema") != bundle["schema"] or index.get("schema") != ANCHOR_BUNDLE_SCHEMA:
-        sys.exit(f"ERROR: {index_path} is schema {index.get('schema')!r}, and the artifact "
-                 f"binds schema {bundle['schema']!r}: the anchor binding does not hold")
-    index_digest = hashlib.sha256(index_path.read_bytes()).hexdigest()
-    if index_digest != bundle["index_sha256"]:
-        sys.exit(f"ERROR: {index_path} hashes to {index_digest}, not the "
-                 f"{bundle['index_sha256']} the provenance artifact binds: the anchor "
-                 f"bundle is not the one of corpus commit {commit}")
-    return artifact, index
 
 
 def harness_size(count):
@@ -1242,10 +1310,14 @@ def header_comment(harness, args, commands, families, dtypes, family_groups, thr
             f"# Provenance: {args.seed_provenance} (corpus commit {args.seed_corpus_commit})"
             f"   Manifest: {args.seed_manifest}",
             f"# Corpus: {args.seed_corpus} at commit {args.seed_corpus_commit}: the corpus "
-            f"repository alone keeps the provenance",
-            f"#   evidence and the anchor bundle; their bytes were validated against the "
-            f"pinned commit's git objects",
-            f"#   before this suite was written.",
+            f"repository alone keeps the manifest (a development source the harness compiles",
+            f"#   into static_corpus.rs rather than vendors), the provenance evidence and "
+            f"the anchor bundle; their",
+            f"#   bytes were validated against the pinned commit's git objects, and every "
+            f"budget's standard",
+            f"#   verify named this corpus's static identity (source manifest fingerprint "
+            f"and commit),",
+            f"#   which was checked, before this suite was written.",
             f"# Rows: {len(families)} of the manifest: {len(family_groups[group])} of tier 1, the "
             f"measured population (`{group}`);",
             f"#   {len(family_groups[held])} of tier 2 (`{held}`): declared, named by no population, "
@@ -1288,7 +1360,8 @@ def main(argv=None):
     ap.add_argument("--max-gib", type=float, default=2.0,
                     help="zqcbench: the census run's --max-gib (default: the harness's own, 2)")
     ap.add_argument("--seed-manifest", type=pathlib.Path,
-                    help="zqcbench: the vendored seed manifest of the measured checkout")
+                    help="zqcbench: the corpus's development-source manifest "
+                         "(corpus/seed_generator/zqcbench_seed_manifest.json)")
     ap.add_argument("--seed-provenance", type=pathlib.Path,
                     help="zqcbench: the corpus's provenance artifact "
                          "(corpus/seed_generator/zqcbench_seed_provenance.json)")
@@ -1316,32 +1389,36 @@ def main(argv=None):
         sys.exit(f"ERROR: {unknown} is not one of this harness's measurable engine rows {spec['rows']}")
     manifest = provenance = index = None
     systems = None
+    manifest_sha256 = None
     if seed:
-        if not args.seed_manifest:
-            sys.exit("ERROR: --harness zqcbench needs --seed-manifest: the vendored seed "
-                     "manifest of the measured checkout")
         for option, what in (
+                ("--seed-manifest", "the corpus's development-source manifest "
+                 "(corpus/seed_generator/zqcbench_seed_manifest.json), which the corpus "
+                 "repository alone keeps -- the harness compiles its static corpus in"),
                 ("--seed-provenance", "the corpus's provenance artifact "
                  "(corpus/seed_generator/zqcbench_seed_provenance.json), which the corpus "
                  "repository alone keeps"),
-                ("--seed-corpus", "the corpus repository the provenance is read from"),
+                ("--seed-corpus", "the corpus repository the manifest and the provenance "
+                 "are read from"),
                 ("--seed-corpus-commit", "the pinned 40-digit corpus commit")):
             if not getattr(args, option.replace("--seed-", "seed_").replace("-", "_")):
                 sys.exit(f"ERROR: --harness zqcbench needs {option}: {what}")
-        # The vendored files are read before any census runs: a manifest or an artifact
-        # that is not what the binary compiled in fails the run before a verify is spent.
-        manifest, systems = read_seed_manifest(args.seed_manifest)
-        provenance, index = read_seed_provenance(args, args.seed_manifest, manifest)
+        # The corpus files are read before any census runs: a manifest or an artifact
+        # that is not what the binary compiled in fails the run before a verify is
+        # spent.
+        manifest, systems, provenance, index, manifest_sha256 = read_seed_corpus(args)
 
     workdir = args.workdir or pathlib.Path("target/census") / spec["suite_id"]
     workdir.mkdir(parents=True, exist_ok=True)
     commands, rows = [], []
     registries, summaries, calls, tier2 = {}, {}, {}, []
+    reports = {}
     for thread in args.threads:
         if seed:
             cmd, report, calls_csv = run_seed_census(args.binary, args.harness, thread, args,
                                                      workdir)
             commands.append(cmd)
+            reports[thread] = report
             registries[thread] = parse_seed_registry(report)
             check_seed_registry(registries[thread], report)
             summaries[thread] = parse_seed_summary(report)
@@ -1354,6 +1431,11 @@ def main(argv=None):
     if seed:
         rows, tier2 = seed_census(args.harness, args, registries, summaries, calls)
         first = registries[args.threads[0]]
+        # The static-corpus identity, from the reports themselves: every budget's
+        # standard `verify` names the corpus it compiles in, and every budget must
+        # name the pinned commit and manifest this suite is declared from.
+        fingerprint, _ = check_report_identity(reports, args.seed_corpus_commit,
+                                               manifest_sha256)
         check_against_manifest(first, manifest, systems, args.seed_manifest)
         numbers = {name: derive_row_numbers(row, systems) for name, row in manifest.items()}
         blind = seed_blind_spots(args.harness, [r for r in first if r["tier"] == 1], tier2,
