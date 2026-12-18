@@ -4,6 +4,18 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-18 — the A–E pruning; the suite re-pins to a71a7803
+
+The subtractive pruning of the A–E scaffolding committed the harness at `a71a78039afde029646d21b9cadecc066d43cba1`:
+the development/oracle Python tools are back to their single owners at `benchmarks/scripts/`; the Rule 2A record
+reader stays single-owned in `tcontract-testkit::zqcbench` and reaches the bench only through a test-only
+`fixture` feature (a self dev-dependency), so no release build links the testkit; `seed/manifest.rs` is one
+cohesive module again, with `seed-gen` still lazy (the tensor registry builds no rows or row numbers) and the L2
+plan still transformed straight off the reference `SitePlan` (reference-cap and plan-only semantics unchanged);
+the A–E-only test and per-module inflation is deleted. The ZQCBench suite above is regenerated mechanically from
+that revision's untimed census — only the harness-path header lines move; the corpus (`3ef447c…`), the scientific
+declaration and the other suites' pins (`807183f…`) are unchanged.
+
 ## 2026-12-18 — the A–E harness structural cleanup; the suite re-pins to 87e9301a
 
 The harness branch's final structural commit (`87e9301af1217e8132f7df6b710fd295b5eec386`, on the clean base the
