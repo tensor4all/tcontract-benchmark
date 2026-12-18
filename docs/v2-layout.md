@@ -184,7 +184,7 @@ BENCH_FEATURES=tblis scripts/build_for_tprims_rev.sh extern/zqcbench-canonical-h
 python3 scripts/gen_suite_from_census.py --harness zqcbench \
     --binary target/tcontract-rev/<rev12>/release/zqcbench \
     --revision "$(git -C extern/zqcbench-canonical-harness rev-parse HEAD)" \
-    --seed-manifest extern/zqcbench-canonical-harness/benchmarks/benchmarks/zqcbench/seed/zqcbench_seed_manifest.json \
+    --seed-manifest ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_manifest.json \
     --seed-provenance ../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_provenance.json \
     --seed-corpus ../tcontract-qcbench-canonical-call \
     --seed-corpus-commit "$(git -C ../tcontract-qcbench-canonical-call rev-parse HEAD)" \

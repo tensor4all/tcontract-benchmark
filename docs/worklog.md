@@ -4,6 +4,34 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-18 — the harness CI/docs cleanup changes no runtime identity; the suite re-pins to 9436cb47
+
+The harness branch's final cleanup commit (`9436cb47455e5f6e94af3681119956dc37ea1a19`,
+on the clean base the committed suite was generated at, `d5e2c8d…`) touched CI and
+documentation only: CI drops the `py_compile` of `zqcbench_oracle_digests.py` (its unit
+test importlib-loads and executes the script, so the separate compile step checked
+nothing the test does not), adds no TBLIS or benchmark lane, and recomputes no oracle
+digests anywhere (the corpus+numpy `--check` stays local and in `g21`); the harness's
+seed README and provenance/worklog pages were condensed with superseded-reading notes.
+This repository's `docs/v2-layout.md` now points the generator example's
+`--seed-manifest` at the corpus manifest
+(`../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_manifest.json`)
+instead of the manifest the harness stopped vendoring.
+
+The suite was regenerated mechanically from that exact binary — release, `tblis`,
+built by `scripts/build_for_tprims_rev.sh` from the clean linked harness checkout
+(rev `9436cb47…`, dirty=false) — with the explicit corpus manifest/provenance/corpus/
+commit arguments. The standard capped `verify` at 1T and 4T exited 3 as expected with
+the same evidence the declaration states: 34 calls, 76 engine arms, 0 disagreements,
+29 selected calls not run, 252 census rows, and every budget naming the compiled-in
+corpus (`source manifest f8d35386…` from corpus commit `3ef447c…`). Two generations
+from the same binary are byte-identical, and the file differs from the committed one
+in three header lines only: the harness path/revision and the two census command
+lines. 70 families (63 + 7), 504 cells. `pins/tcontract-rs-v2.rev` is unchanged
+(`807183f…`); the three library suites are untouched. Historical entries below are
+evidence of their own revisions and stay as they are.
+
+
 ## 2026-12-17 — the campaign binds the census to the compiled-in corpus, not a harness file
 
 The harness (tcontract-rs `63c09995…`) stopped vendoring the runtime manifest entirely: its
