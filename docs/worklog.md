@@ -4,6 +4,28 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-18 — the A–E harness structural cleanup; the suite re-pins to 87e9301a
+
+The harness branch's final structural commit (`87e9301af1217e8132f7df6b710fd295b5eec386`, on the clean base the
+committed suite was generated at, `9436cb47…`) completed the A–E structural cleanup: development/oracle tools
+and the single Rule 2A record reader moved to `tcontract-testkit` (a dev-only dependency of `tcontract-bench`)
+with per-system parent-count completeness checking; a lazy tensor registry so `seed-gen` constructs no rows or
+row numbers; L2 plans derived from one reference `SitePlan` (reference cap/plan-only semantics unchanged);
+`benchmarks/src/seed/manifest.rs` split into six responsibility modules (`types`, `specs`, `construct`,
+`plan`, `realize`, `accept`) under `benchmarks/src/seed/manifest/`, with subject-owned tests moved to
+per-module `tests/*.rs` files, `include!("tests_realized.rs")` replaced with inlined constants, and all
+public re-exports preserved so `static_corpus.rs` and every caller compile without churn.  No runtime census,
+no `static_corpus.rs`, no scientific data changed.
+
+The suite was regenerated mechanically from that exact binary — release, `tblis`, built by
+`scripts/build_for_tprims_rev.sh` from the clean linked harness checkout (rev `87e9301a…`, dirty=false) —
+with the explicit corpus manifest/provenance/corpus/commit arguments.  Two generations from the same binary
+are byte-identical, and the file differs from the committed one in three header lines only: the harness
+path/revision and the two census command lines.  70 families (63 + 7), 504 cells.  The pin
+`pins/tcontract-rs-v2.rev` is unchanged (`807183f…`).  Historical entries below are evidence of their own
+revisions and stay as they are.
+
+
 ## 2026-12-18 — the harness CI/docs cleanup changes no runtime identity; the suite re-pins to 9436cb47
 
 The harness branch's final cleanup commit (`9436cb47455e5f6e94af3681119956dc37ea1a19`,
