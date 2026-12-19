@@ -4,6 +4,16 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-19 — the record-path simplification; the suite re-pins to cd41d6d6
+
+The follow-up pruning committed the harness at `cd41d6d6f7070f8aa206d32d84549990958a566c`: `seed-gen` now truly
+avoids full row construction (the tensor-only registry builds no rows and no row numbers), the duplicated
+record/mesh/kconserv adapters and the binary-side record shim are gone (one lib adapter, one testkit reader),
+the L2 test assertions are compacted without coverage loss, and the oracle tool keeps its explicit `--output`
+path because the campaign's g21 bridge invokes it with one. The ZQCBench suite above is regenerated mechanically
+from that revision's untimed census — only the harness-path header lines move; the corpus (`3ef447c…`), the
+scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
 ## 2026-12-18 — the A–E pruning; the suite re-pins to a71a7803
 
 The subtractive pruning of the A–E scaffolding committed the harness at `a71a78039afde029646d21b9cadecc066d43cba1`:
