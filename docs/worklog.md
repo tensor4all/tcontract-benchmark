@@ -4,6 +4,16 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-19 — the review fixes; the suite re-pins to b6e0029a
+
+The independent-review fixes committed the harness at `b6e0029ac976e5f01f6ae1a7b88444f4c73216f2`: A-side
+conjugation is implemented (each operand's declared view is carried per role into the engines, with alias-safe
+materialization), acceptance identity and digests are enforced rather than printed, planner and CLI failures
+propagate instead of passing silently, and the boundary arithmetic (extents, fixtures, kconserv modular math) is
+checked, with generated operand arrays moved rather than cloned. The ZQCBench suite above is regenerated
+mechanically from that revision's untimed census — only the harness-path header lines move; the corpus
+(`3ef447c…`), the scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
 ## 2026-12-19 — the record-path simplification; the suite re-pins to cd41d6d6
 
 The follow-up pruning committed the harness at `cd41d6d6f7070f8aa206d32d84549990958a566c`: `seed-gen` now truly
