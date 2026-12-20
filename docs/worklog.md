@@ -4,6 +4,16 @@ Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
 
+## 2026-12-20 — the second review fixes; the suite re-pins to 1bbf4394
+
+The second review's fixes committed the harness at `1bbf4394e001dc56299add505d7725461283a519`: the standard
+verify now covers A-side conjugation (the written-out comparison runs for A-conjugate rows too, so the census
+summary reads 34 calls and 78 engine arms), `seed-gen` checks its byte products against `--max-gib` without
+overflow, a failed engine keeps its own census note instead of a generic skip, and the stale runtime-manifest
+documentation is corrected. The ZQCBench suite above is regenerated mechanically from that revision's untimed
+census — the harness-path header lines move and the arms count becomes 78; the corpus (`3ef447c…`), the
+scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
 ## 2026-12-19 — the review fixes; the suite re-pins to b6e0029a
 
 The independent-review fixes committed the harness at `b6e0029ac976e5f01f6ae1a7b88444f4c73216f2`: A-side
