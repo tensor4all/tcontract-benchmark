@@ -1,4 +1,4 @@
 pyyaml>=6
 # The shared timing-v2 toolkit. This line is the one toolkit pin (CI and the publish
 # preflight read it).
--e git+https://github.com/tensor4all/campaign-toolkit@a6bdb989082d46cb2524d4571279837a33fa26ee#egg=campaign-toolkit
+-e git+https://github.com/tensor4all/campaign-toolkit@e5775dd9e7396d66515fabd85a89c5bb7f784397#egg=campaign-toolkit

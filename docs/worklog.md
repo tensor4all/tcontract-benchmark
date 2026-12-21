@@ -3,10 +3,12 @@
 Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
-## 2026-12-21 — prepare the ZQCBench L1 recording at 89a7abc7
+## 2026-12-21 — prepare the ZQCBench L1 recording at 76963cb9
 
-The recording uses tcontract-rs `89a7abc7dde89a01c9e64399bb76e65b4f87e5a5` and the toolkit merge
-`a6bdb989082d46cb2524d4571279837a33fa26ee` (campaign-toolkit#182). The measurement host is `ps`
+The recording uses tcontract-rs `76963cb932707376ca7acec4fb64b33767edb2e7` and the toolkit merge
+`e5775dd9e7396d66515fabd85a89c5bb7f784397` (campaign-toolkit#184). That revision descends from the
+originally requested `89a7abc7…` and adds the recorder-required boundary-protocol b1 support
+(tcontract-rs#279). The measurement host is `ps`
 (`10.120.17.142`), matching `epyc-9575f`; Slurm job 665 on the exclusive `bench` partition proved
 the declared 1T/4T CPU sets available, governor `performance`, and boost zero on every CPU. The
 normal boost-on/schedutil state is restored by the allocation epilog.
@@ -15,7 +17,7 @@ The release harnesses were built from a clean checkout with the declared feature
 the unchanged TBLIS v2.0-beta2 `skx` prefix at commit `b16a732939d8454021e0a0f0097cf1cc1dd3ab19`
 (BLIS `358e689cadd6757f564a2992cf46a2f7d6fa6bb0`, library SHA-256
 `a7ddb0fba1fcaf1d5b5661e2e3e9bdfaa6e718db48d692be4e1e98ce6dc09970`); its binary SHA-256 is
-`a51521e259e56a4829c540ca72a0be6ea3324e195a4bbfcc7670e766068f2049`. All four suite censuses were
+`edfaafc070e4d12b79e81f0be6fa3720ac604c5e970ad329f7340e11b72ccf6d`. All four suite censuses were
 regenerated at the measured revision. ZQCBench retains 70 families (63 tier 1 and 7 tier 2), 504
 cells, and 34 calls / 78 engine arms / 252 census rows per budget, with no disagreements. Every
 scientific suite body is byte-identical to `origin/main`; only harness revision/path headers moved.
