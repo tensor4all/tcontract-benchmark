@@ -3,6 +3,354 @@
 Design decisions, what was rejected, and what is still open. Measurements live
 in `result/`; this file holds the reasoning.
 
+
+## 2026-12-20 — the second review fixes; the suite re-pins to 1bbf4394
+
+The second review's fixes committed the harness at `1bbf4394e001dc56299add505d7725461283a519`: the standard
+verify now covers A-side conjugation (the written-out comparison runs for A-conjugate rows too, so the census
+summary reads 34 calls and 78 engine arms), `seed-gen` checks its byte products against `--max-gib` without
+overflow, a failed engine keeps its own census note instead of a generic skip, and the stale runtime-manifest
+documentation is corrected. The ZQCBench suite above is regenerated mechanically from that revision's untimed
+census — the harness-path header lines move and the arms count becomes 78; the corpus (`3ef447c…`), the
+scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
+## 2026-12-19 — the review fixes; the suite re-pins to b6e0029a
+
+The independent-review fixes committed the harness at `b6e0029ac976e5f01f6ae1a7b88444f4c73216f2`: A-side
+conjugation is implemented (each operand's declared view is carried per role into the engines, with alias-safe
+materialization), acceptance identity and digests are enforced rather than printed, planner and CLI failures
+propagate instead of passing silently, and the boundary arithmetic (extents, fixtures, kconserv modular math) is
+checked, with generated operand arrays moved rather than cloned. The ZQCBench suite above is regenerated
+mechanically from that revision's untimed census — only the harness-path header lines move; the corpus
+(`3ef447c…`), the scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
+## 2026-12-19 — the record-path simplification; the suite re-pins to cd41d6d6
+
+The follow-up pruning committed the harness at `cd41d6d6f7070f8aa206d32d84549990958a566c`: `seed-gen` now truly
+avoids full row construction (the tensor-only registry builds no rows and no row numbers), the duplicated
+record/mesh/kconserv adapters and the binary-side record shim are gone (one lib adapter, one testkit reader),
+the L2 test assertions are compacted without coverage loss, and the oracle tool keeps its explicit `--output`
+path because the campaign's g21 bridge invokes it with one. The ZQCBench suite above is regenerated mechanically
+from that revision's untimed census — only the harness-path header lines move; the corpus (`3ef447c…`), the
+scientific declaration and the other suites' pins (`807183f…`) are unchanged.
+
+## 2026-12-18 — the A–E pruning; the suite re-pins to a71a7803
+
+The subtractive pruning of the A–E scaffolding committed the harness at `a71a78039afde029646d21b9cadecc066d43cba1`:
+the development/oracle Python tools are back to their single owners at `benchmarks/scripts/`; the Rule 2A record
+reader stays single-owned in `tcontract-testkit::zqcbench` and reaches the bench only through a test-only
+`fixture` feature (a self dev-dependency), so no release build links the testkit; `seed/manifest.rs` is one
+cohesive module again, with `seed-gen` still lazy (the tensor registry builds no rows or row numbers) and the L2
+plan still transformed straight off the reference `SitePlan` (reference-cap and plan-only semantics unchanged);
+the A–E-only test and per-module inflation is deleted. The ZQCBench suite above is regenerated mechanically from
+that revision's untimed census — only the harness-path header lines move; the corpus (`3ef447c…`), the scientific
+declaration and the other suites' pins (`807183f…`) are unchanged.
+
+## 2026-12-18 — the A–E harness structural cleanup; the suite re-pins to 87e9301a
+
+The harness branch's final structural commit (`87e9301af1217e8132f7df6b710fd295b5eec386`, on the clean base the
+committed suite was generated at, `9436cb47…`) completed the A–E structural cleanup: development/oracle tools
+and the single Rule 2A record reader moved to `tcontract-testkit` (a dev-only dependency of `tcontract-bench`)
+with per-system parent-count completeness checking; a lazy tensor registry so `seed-gen` constructs no rows or
+row numbers; L2 plans derived from one reference `SitePlan` (reference cap/plan-only semantics unchanged);
+`benchmarks/src/seed/manifest.rs` split into six responsibility modules (`types`, `specs`, `construct`,
+`plan`, `realize`, `accept`) under `benchmarks/src/seed/manifest/`, with subject-owned tests moved to
+per-module `tests/*.rs` files, `include!("tests_realized.rs")` replaced with inlined constants, and all
+public re-exports preserved so `static_corpus.rs` and every caller compile without churn.  No runtime census,
+no `static_corpus.rs`, no scientific data changed.
+
+The suite was regenerated mechanically from that exact binary — release, `tblis`, built by
+`scripts/build_for_tprims_rev.sh` from the clean linked harness checkout (rev `87e9301a…`, dirty=false) —
+with the explicit corpus manifest/provenance/corpus/commit arguments.  Two generations from the same binary
+are byte-identical, and the file differs from the committed one in three header lines only: the harness
+path/revision and the two census command lines.  70 families (63 + 7), 504 cells.  The pin
+`pins/tcontract-rs-v2.rev` is unchanged (`807183f…`).  Historical entries below are evidence of their own
+revisions and stay as they are.
+
+
+## 2026-12-18 — the harness CI/docs cleanup changes no runtime identity; the suite re-pins to 9436cb47
+
+The harness branch's final cleanup commit (`9436cb47455e5f6e94af3681119956dc37ea1a19`,
+on the clean base the committed suite was generated at, `d5e2c8d…`) touched CI and
+documentation only: CI drops the `py_compile` of `zqcbench_oracle_digests.py` (its unit
+test importlib-loads and executes the script, so the separate compile step checked
+nothing the test does not), adds no TBLIS or benchmark lane, and recomputes no oracle
+digests anywhere (the corpus+numpy `--check` stays local and in `g21`); the harness's
+seed README and provenance/worklog pages were condensed with superseded-reading notes.
+This repository's `docs/v2-layout.md` now points the generator example's
+`--seed-manifest` at the corpus manifest
+(`../tcontract-qcbench-canonical-call/corpus/seed_generator/zqcbench_seed_manifest.json`)
+instead of the manifest the harness stopped vendoring.
+
+The suite was regenerated mechanically from that exact binary — release, `tblis`,
+built by `scripts/build_for_tprims_rev.sh` from the clean linked harness checkout
+(rev `9436cb47…`, dirty=false) — with the explicit corpus manifest/provenance/corpus/
+commit arguments. The standard capped `verify` at 1T and 4T exited 3 as expected with
+the same evidence the declaration states: 34 calls, 76 engine arms, 0 disagreements,
+29 selected calls not run, 252 census rows, and every budget naming the compiled-in
+corpus (`source manifest f8d35386…` from corpus commit `3ef447c…`). Two generations
+from the same binary are byte-identical, and the file differs from the committed one
+in three header lines only: the harness path/revision and the two census command
+lines. 70 families (63 + 7), 504 cells. `pins/tcontract-rs-v2.rev` is unchanged
+(`807183f…`); the three library suites are untouched. Historical entries below are
+evidence of their own revisions and stay as they are.
+
+
+## 2026-12-17 — the campaign binds the census to the compiled-in corpus, not a harness file
+
+The harness (tcontract-rs `63c09995…`) stopped vendoring the runtime manifest entirely: its
+runtime contract is `static_corpus.rs`, generated reviewed Rust compiled in, and every standard
+`verify` report prints the compiled-in corpus's identity (`seed corpus : source manifest
+<digest> from corpus commit <sha>`). The campaign generator followed:
+
+- `--seed-manifest` and `--seed-provenance` now name corpus development/evidence sources
+  (`corpus/seed_generator/zqcbench_seed_manifest.json` and `…_provenance.json`), both validated
+  byte for byte against `git show <commit>:...` at the explicit `--seed-corpus-commit`; a
+  provenance whose `runtime_manifest` binding does not match the pinned manifest bytes' SHA-256
+  is refused, as are rows that are not the manifest's. The harness seed README's `at commit`
+  check is gone — the harness vendors no manifest whose commit a README could pin.
+- The static link is the census itself: `check_report_identity` parses the `seed corpus` line
+  from every budget's report, requires exactly one per report, all budgets agreeing, the commit
+  exactly the pinned corpus commit, and the fingerprint a prefix of the pinned manifest bytes'
+  SHA-256 (the harness prints a 16-digit prefix; a full digest is accepted too). Negatives:
+  missing line, wrong commit, wrong fingerprint, disagreeing budgets — none silently dropped.
+- Everything else is unchanged and re-proven: five-column runtime registry parsing, rows/sizes/
+  GEMM derived from the corpus manifest, coverage and blind spots recomputed from the delta-only
+  provenance plus the pinned anchor index, exactly one suite, 70 families, 504 cells, 34 calls /
+  76 arms / 0 disagreements / 252 census rows per budget, and a byte-identical regeneration.
+
+`benchmarks/suites-v2/zqcbench.yaml` is regenerated at harness revision `63c09995…` with the
+explicit corpus arguments. The pin `pins/tcontract-rs-v2.rev` is unchanged. Historical entries
+below are evidence of their own revisions and stay as they are.
+## 2026-12-17 — the corpus alone keeps the provenance; the generator reads it at a pinned commit
+
+The corpus's delta-only provenance (`3ef447c1591ba60eec887eed10c4929e03554a04`,
+"corpus: keep only delta provenance evidence") removed the coverage block, the anchor
+summary and every derived row number from `zqcbench_seed_provenance.json`, and moved the
+binding of the executable Rule 2A contract into the runtime manifest
+(`momentum.record`). The harness (`tcontract-rs` `c1b22ac00b712b06b1bafe2e35595c9149fbdd27`)
+stopped vendoring the artifact entirely and its `verify` registry is runtime-only
+(`row | tier | A+B+C | sel | here`). The campaign generator followed:
+
+- `scripts/gen_suite_from_census.py --harness zqcbench` no longer reads a provenance copy
+  inside the harness. It takes the corpus repository (`--seed-corpus`), the corpus's
+  provenance file (`--seed-provenance`) and an explicit pinned commit
+  (`--seed-corpus-commit`, a full 40-digit id; a floating checkout is refused), and
+  validates: the file's bytes equal `git show <commit>:corpus/seed_generator/
+  zqcbench_seed_provenance.json`; the artifact's schema and its `runtime_manifest`
+  SHA-256 binding match the harness manifest read; its rows are the manifest's; and the
+  harness's vendored seed README pins the same corpus commit. The corpus commit and path
+  are recorded in the generated suite header.
+- The registry comparison checks names, tiers and derived sizes only: the size of every
+  row is derived from its equation, index domains and system extents in Python
+  (`derive_row_numbers`, the corpus `derive.py`'s definition) and must equal what the
+  binary printed. Scope provenance, recording status and outer calls are the corpus
+  evidence's; they are read from the pinned provenance for the declaration's blind spots
+  and are not expected in the harness report.
+- The delta-only artifact serializes no coverage and binds the anchor index alone
+  (schema and SHA-256). The generator recomputes every count it reports -- rows by scope
+  and recording, anchors by size and completeness, canonical-call selections and outer
+  momenta, retired sites -- from the manifest, the artifact's per-row evidence and the
+  validated `corpus/anchor_bundle/index.json` at the pinned commit. No duplicated
+  coverage was restored; every scientific blind spot is preserved (tier 2 with its
+  derived GEMM sides, scope basis status, `away_from_reference_extents: unverified`,
+  `unknown_fixed_representative` outer momenta, retired/unrecorded semantics, external
+  anchors, and the standing statement that no timing gate has been run on this
+  contract).
+
+The suite stays 70 families (63 + 7) and 504 cells. `benchmarks/suites-v2/zqcbench.yaml`
+is regenerated mechanically at the harness revision
+`c1b22ac00b712b06b1bafe2e35595c9149fbdd27` (the generator refuses to emit anything the
+standard capped `verify` at 1T/4T does not state identically: 34 calls, 76 engine arms,
+0 disagreements, 29 selected calls not run, 252 census rows). The pin
+`pins/tcontract-rs-v2.rev` is unchanged (`807183f…`, the three library campaigns); the
+zqcbench suite's own revision lives in its header. Historical entries below are evidence
+of their own revisions and stay as they are.
+
+## 2026-12-15 — complete replacement of ZQCBench by the seed corpus (author-level; nothing published)
+
+ZQCBench is one suite now, not an old/new migration. The active corpus is the 70 rows of the
+ZQCBench seed manifest: 63 tier-1 rows at their manifest reference extents and 7 tier-2 rows
+declared with their original footprints but never run. The old 105 fixed families are removed
+from active harness code, the generator and the campaign declaration. Old result pages and raw
+records remain immutable historical evidence only.
+
+The harness (`tcontract-rs` branch `zqcbench-replacement`) has one normal command pair:
+`zqcbench run` and `zqcbench verify`, both reading manifest rows directly. `run` times one
+canonical call per selected row through the requested engines; generation and anchor
+loading stay outside the timed region. `verify` checks the canonical call of selected rows,
+including recorded outputs, conjugate views and the documented rounding allowance, and writes
+the standard timing-v2 census CSV. Both accept the recorder contract (`--rows` engine rows,
+`--dtype c64,f64`, `--family` manifest rows, `--n 1 --batch 1`). Wrong-dtype cells are
+`skipped`; standard `verify` prints `all comparisons within tolerance` when no comparison
+failed. There is no `seed-run` or `seed-verify`. `seed-accept`, `seed-gate`, `seed-gen` and
+`seed-align` remain experimental tools beside the normal path.
+
+The campaign declares one ZQCBench suite, `benchmarks/suites-v2/zqcbench.yaml`: 70 families
+(63 in population `zqcbench`, 7 in the non-running `zqcbench-tier-2` group), four suites total
+with the other three harnesses, 504 declared cells. The former `zqcbench-seed.yaml` is
+removed. `scripts/gen_suite_from_census.py --harness zqcbench` reads the standard `verify`
+registry and timing-v2 census CSV of the requested grid and checks the manifest and census
+consistency. The `epyc-7763-hpc2` profile remains declared as development with boost-on
+recorded, and `campaign_toolkit.check_generated`, declarations and the pinned suite checks pass
+on the repository.
+
+**Verified so far.** The harness passes its unit tests, clippy, rustdoc, release build and the
+standard Python checks. The generator, suite declaration, campaign descriptors and generated
+result indices validate locally.
+
+**Canonical-call suite refresh (2026-12-15).** The harness was committed as
+`6d9cb0d93ef93498add174200d4c6a847015668a` after the canonical-call contract landed:
+121 tensors, 37 anchor-bundle files/159,054,256 bytes, one canonical call per row
+(40 site-less, 27 sole recorded, 3 lexicographically chosen; response.static q
+`unknown_fixed_representative`; three retired sites kept as provenance). The suite was
+regenerated from that binary with the new anchor bundle: still 70 families (63 tier 1 + 7
+tier 2) and 504 declared cells, but the standard capped verify now reports 34 calls/76
+engine arms/252 census rows per budget (was 37/84/252 on the previous 127-tensor/46-file
+manifest). The arm count is 76 because only four of the five conjugate-view rows conjugate
+B; the written-out-conjugate check adds eight arms. No new gate was run: this is suite
+generation and standard-verify evidence only. Earlier smoke/gate results remain tied to
+the previous 127-tensor/46-file manifest and binary.
+
+**License sync (2026-12-15).** The corpus was MIT-licensed at `41d5a13f…`
+(root `LICENSE`, copyright 2026 Ning-Yuan Chen, covering the seed generator,
+seed manifest, golden fixture, `call_realizations.json` and related seed
+data). The harness provenance was synced at
+`9c222473692f36e84ebcbc6d482b0de601e9b0cf`; the suite was regenerated from
+that exact binary, changing only the header's harness path and source
+revision. The seed data bytes are unchanged (manifest `b3c2e51e…`, golden
+`8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. No new gate was run.
+
+**Harness gate fix (2026-12-16).** The harness's complete local gate, run at
+`9c222473` with the anchor bundle set, failed twice: the featureless workspace
+clippy rejected three `Sized` label fields that are read only under `tblis`,
+and the anchor-bundle test still expected the retired `k1` site of
+`exchange.matrix`. Both were fixed and the 13-step gate passed on the tree
+committed as `2940bca0b86a763541f953213881ce2abe49dbe3`; the suite was
+regenerated from that exact binary, changing only the header's harness path
+and source revision. The seed data bytes are unchanged (manifest `b3c2e51e…`,
+golden `8493bb7c…`, call realizations `5ae146b6…`); 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. This is suite generation and
+standard-verify evidence only; no timing was run.
+
+**Corpus pull request head and recorded_kptij (2026-12-16).** The corpus pull
+request's head was rebased to `576d0783fa351fb7ea7a4fc6e3b8ac665b23d1fd`
+(canonical-call commit `b829954…`, MIT `400a8d1…`, the license covering the
+whole repository). Its manifest reads each canonical call's outer momentum
+off the recordings: 45 `not_applicable`, 14 `realization_metadata`, 7
+`recorded_site_tag`, 2 `recorded_kptij` (the GW `sigma.contract` and
+`sigma.green`: the recorder kept `kptij`, the tag is only a call number) and 2
+`unknown_fixed_representative` (`response.static` and the GW `screened.left`;
+no value is claimed). One anchor file was re-indexed
+(`complex_ri_ghf_gks_corpus__energy.trace__call__B.c128`, `d09dd103…`); the
+bundle is still 37 files/159,054,256 bytes. The harness was committed as
+`fdab8f4a7ea12e727002e64f42b6861f202ad454`: it gained `recorded_kptij` and
+derives every row's external momentum from its recording, keeping
+`response.static` and the GW `screened.left` required to be unknown. Its full
+13-step local gate passed on that exact tree against a fresh anchor bundle
+(`extern/zqcbench-canonical-anchor` now names it) and fresh reference vectors
+(357 windows of 119 tensors, 68 whole tensors, digests unchanged). The suite
+was regenerated from that exact binary and bundle, changing only the header's
+harness path and source revision. Seed data: manifest `40004c98…`, golden
+`8493bb7c…`, call realizations `5ae146b6…`; 70 families/504 cells, 34
+calls/76 arms/252 census rows per budget. This is suite generation and
+standard-verify evidence only; no timing was run.
+
+**Harness CI test fix (2026-12-16).** The harness pull request's `test
+(ubuntu-latest)` job (`cargo test --profile ci --workspace --no-fail-fast`, no
+TBLIS feature) failed at `fdab8f4a`: four zqcbench tests assumed the TBLIS
+engine was compiled, two of them hidden because a `die()` on `--rows
+plan,tblis` ended the test process (exit status 2) before its summary. The
+harness was committed as `041bda27228fd9d78630eb8b0be53b1697715117`, a
+test-only change: the synthetic gate fixture reports `plan` and `tblis`
+whatever is compiled, the engine-order count is derived from the engine list,
+and the two run tests take their rows from the binary's engines. On that tree
+the exact CI command passes (1094 passed, 0 failed, summary complete) and the
+full 13-step local gate passes (1098/55/69/397). The release binary is
+byte-identical to `fdab8f4a`'s (`9553df81…`); the suite was regenerated from
+it at the new revision, changing only the header's harness path and source
+revision. 70 families/504 cells, 34 calls/76 arms/252 census rows per budget.
+This is suite generation and standard-verify evidence only; no timing was
+run.
+
+**Semantic cleanup: schema 2, all-seeded (2026-12-16).** The harness's anchor runtime,
+its timing gate (`seed-gate`) and its output-placement experiment (`seed-align`) were
+removed. The frozen source of the removed gate and alignment code is tcontract-rs
+`041bda27228fd9d78630eb8b0be53b1697715117`, written against the anchor/schema-1
+contract; it is not copied into this repository. The corpus split the seed runtime
+contract from its evidence at `8841da21…`: the vendored manifest is schema 2 (rows,
+tensors, systems and the reference mesh, the k-point table derived from the mesh), and
+what the evidence says of a row -- scope provenance, recording, canonical call, outer
+momentum, the calls the route makes of it -- is the vendored provenance artifact, bound
+to the manifest by its SHA-256. Every row now runs on the seed generator; the recorded
+operands are external statistical evidence that no command loads. The harness was
+committed as `0fe1d4ead23efaa2938ae397ac0af92a4562acbc` (corpus pin in its seed README:
+`8841da21…`; manifest `ec3d59b7…`, provenance `0de7c0bb…`).
+
+`scripts/gen_suite_from_census.py` lost `--anchor-bundle` and `ZQCBENCH_ANCHOR_BUNDLE`.
+It reads the measured checkout's manifest (`--seed-manifest`) and provenance artifact
+(`--seed-provenance`), refuses an artifact that is not the evidence of that manifest
+(schema, SHA-256 binding, rows), takes a row's tier and size from the manifest and its
+calls, scope and recording from the artifact, and checks the registry against both before
+any census is spent. The declaration's blind spots state the all-seeded census, the
+external anchor evidence as the artifact counts it (13 rows by size, 12 with every
+operand recorded, 37 files outside git), the canonical-call selections (27 sole recorded
+site, 3 lexicographically smallest tag, 40 site-less) and outer momenta (45
+`not_applicable`, 14 `realization_metadata`, 7 `recorded_site_tag`, 2 `recorded_kptij`,
+2 `unknown_fixed_representative`), and that no timing gate has been run on this
+contract: the gate and alignment reports belong to `041bda27` and the contract it
+targeted. The one-buffer output policy is kept only as a fact of the standard runner
+(each arm of a `run` call writes into one buffer of the call's).
+
+The suite was regenerated mechanically from that exact binary (release, `tblis`,
+built by `scripts/build_for_tprims_rev.sh` from the clean harness checkout, with the
+TBLIS prefix and the FTZ preload of the earlier census runs; census at 1T then 4T,
+pinned through the harness's `pinned.sh`): still 70 families (63 of tier 1, 7 of
+tier 2) and 504 declared cells, with 34 calls/76 engine arms/252 census rows per budget
+(68 ok and 184 skipped cells: the other-dtype cells and the 29 calls above `--max-gib 2`)
+and 0 disagreements at both budgets. The suite's body is unchanged; its header, the
+workload description and source, and the blind spots changed. Suite SHA-256
+`2134a7db4ec5c65f9fa748c25e24504fdd48c9d6c593244a391d2e4ef6722961`. The generator's
+unit tests (30), `campaign_toolkit.declarations` for each of the four descriptors,
+`check_suite_declarations.py`, `validate_run.py` on every recorded run (11, 10, 2 and 1),
+`gen_index --check` for each campaign, `campaign-check-generated` for each campaign and
+`campaign-sync-pins --check` pass. This is suite generation and standard-verify evidence
+only; no timing was run, and no new timing gate exists. The
+earlier gate, placement and alignment reports remain evidence of the anchor/schema-1
+contract at the revisions they name, not of this one. `pins/tcontract-rs-v2.rev` stays
+`807183f57ce77622f0af197b8c4fa3dced9a84c5`; no result page, index or raw record changed.
+
+**Validated replacement smoke (previous 127-tensor/46-file manifest and binary).**
+Harness/library `5841f40a1f753a558163e12b221ffb36c5bc0069`,
+campaign `64329f36aa938a24a8e9f12474c81183a3e3a7ff` and toolkit
+`c554ac096ace6de17ce52dc7078b39333f5f5e89` ran on HPC2 job `14561219` on `cpu3-7`
+(`a128m512ue`, exclusive, Performance `srun`, observer CPUs `8-127`). The offline vendored build
+used the boost-on development host with local commits allowed. The measured binary SHA-256 is
+`7a26dea97f63b9a6463adaae5c9cc7358de4b780190f2555e56c8eb4ec7851b7`. Standard verify at 1T/4T
+with `--max-gib 2` wrote 252 census rows per budget, with no disagreements and all comparisons
+within tolerance; exit 3 was expected because capped rows were not run.
+
+The standard recorder covered exactly `pbc_r_ri_gdf_hf_corpus/exchange.matrix` and
+`pbc_r_ri_gdf_hf_corpus/coulomb.matrix` through plan/tblis at 1T/4T, with 2 reps, 2 complete
+process sets and 500 ms priming. Its 32 timing rows are 16 ok and 16 expected f64 skips; all six
+guards were idle before and after. The partial, unpublished record passed `validate_run` on HPC2
+and locally. Slurm marked the job `FAILED 1:0` only because the original post-record validation
+command passed the record directory instead of `record/run.yaml`; the recorder itself completed,
+the preserved record validates, and no timing was rerun for that invocation defect. Evidence is
+in `/hpc2hdd/home/ningyuanchen/t4a_bench/scratch/zqcbench-replacement/results/14561219/record`
+and locally in `tmp/zqc-replacement-smoke/attempts/14561219/`. The staging lessons are to keep
+Cargo on the private offline vendor configuration, export `TBLIS_ROOT` to its children, and
+pass `run.yaml` itself to post-record validation.
+
+**Remaining limits.** The timing gate's conditional verdict belongs to the binary and commit it
+names (`d3a102b5…`, `6dc9a12f`), not to later builds. It covers 15 anchor calls on one EPYC 7763
+node with turbo on; the other 51 tier-1 rows are not timing-gated. The output alignment class
+and one-buffer policy are reported gate evidence, not gate conditions. Away-from-reference L2
+timing is unverified; tier 2 has no named host; the corpus repository states no license; and
+the planned official recording still requires the publication/pin steps. No result page is
+published and no commit is pushed.
+
 ## 2026-11-22 — the pages say which granularity they measure
 
 The v1 pages carried a `prepare (µs)` column and the paragraph saying that the ratio compared a
@@ -277,6 +625,14 @@ recording a smoke run and noticing it was indistinguishable from the full one.
   page that did measure TBLIS keeps its column, because evidence is immutable.
   The harness keeps the feature, so a cell can declare it again. tenferro-rs
   retired its own TBLIS extension in the same week (tenferro-rs#2004).
+- **ZQCBench now uses the standard run/verify and recorder path.** The 70 rows of the
+  ZQCBench seed manifest are the only active corpus (`benchmarks/suites-v2/zqcbench.yaml`:
+  63 tier 1, 7 tier 2 not run). The gate's conditional verdict stands at the binary and
+  commit it named (`d3a102b5…`, `6dc9a12f`), not at later builds; the 51 tier-1 rows that
+  are not anchor rows are not timing-gated; away-from-reference L2 timing is unverified;
+  tier 2 has no host; the corpus repository states no license; and an HPC2 node's boost is
+  root-owned and on (so `epyc-7763-hpc2` is `development` until a fixed-frequency method
+  is agreed).
 
 ## A run discarded, and one rule tightened
 

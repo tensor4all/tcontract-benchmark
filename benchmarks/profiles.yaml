@@ -39,3 +39,29 @@ profiles:
     thread_rows:
       - {threads: 1, measured: "0", observer: "8-63,72-127"}
       - {threads: 4, measured: "0-3", observer: "8-63,72-127"}
+  # An HPC2 compute node (HKUST-GZ; partition `a128m512ue`, taken exclusively), read on the
+  # node itself: two sockets of 64 cores with no SMT (one thread per core), one 32 MiB L3 per
+  # 8-core CCX as CPUs 8k..8k+7, NUMA node 0 = CPUs 0-63 and node 1 = 64-127, driver
+  # `acpi-cpufreq`. The governor is Slurm's to set (`--cpu-freq=Performance`); CPU boost is on
+  # and its switch is root-owned, so a job cannot turn it off: a run here is recorded as
+  # boost-on (`FBENCH_ALLOW_BOOST=1`) and the role is `development` until an administrator
+  # fixes the frequency or the campaign decides on a fixed-frequency method.
+  - name: epyc-7763-hpc2
+    description: >-
+      AMD EPYC 7763 (Zen 3), 2 sockets, 64 physical cores and 128 CPUs with SMT off (one
+      thread per core), 32 MiB L3 per 8-core CCX, exposed as CPUs 8k..8k+7 (16 CCXs; NUMA
+      node 0 is CPUs 0-63, node 1 is CPUs 64-127), so a thread set must be stated together
+      with its L3 domain. A scheduler-managed cluster node; measuring needs an exclusive
+      allocation, and the governor is `performance` only while the job asks for it.
+    cpu: AMD EPYC 7763 64-Core Processor
+    logical_cpus: 128
+    l3: "32 MiB per 8-core CCX (CPUs 8k-8k+7), 16 CCXs; no SMT"
+    smt: {threads_per_core: 1, sibling_offset: 128}
+    role: development
+    record_numa: true
+    power:
+      cpufreq_boost: "0"
+      governor: performance
+    thread_rows:
+      - {threads: 1, measured: "0", observer: "8-127"}
+      - {threads: 4, measured: "0-3", observer: "8-127"}

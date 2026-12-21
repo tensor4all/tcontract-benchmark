@@ -29,7 +29,8 @@ rather than being implied by the other arm's page.
 | `tcbench` | `epyc-9575f` (optional) | - | - | - | - | - | missing | - |
 | `zqcbench` | `zen5-cpu` (optional) | - | - | - | - | - | missing | - |
 | `zqcbench` | `zen2-cpu` (optional) | - | - | - | - | - | missing | - |
-| `zqcbench` | `epyc-9575f` (optional) | - | `807183f57ce7` | - | 2026-11-17 | full | current | [result-v2/zqcbench/epyc-9575f/zqcbench/807183f57ce7-timing-v2.md](epyc-9575f/zqcbench/807183f57ce7-timing-v2.md) |
+| `zqcbench` | `epyc-9575f` (optional) | - | `807183f57ce7` | - | 2026-11-17 | declaration-changed | current | [result-v2/zqcbench/epyc-9575f/zqcbench/807183f57ce7-timing-v2.md](epyc-9575f/zqcbench/807183f57ce7-timing-v2.md) |
+| `zqcbench` | `epyc-7763-hpc2` (optional) | - | - | - | - | - | missing | - |
 
 `missing` is a normal cell, not an error: the campaign is not run on every
 profile for every commit. A cell is listed here only with a page measured at the

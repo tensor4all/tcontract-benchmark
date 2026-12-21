@@ -37,11 +37,10 @@ suites_dir: benchmarks/suites-v2
 data_dir: data/v2-results/zqcbench
 result_dir: result-v2/zqcbench
 
-# Engine row -> provider. `plan` is the measured library's own route; `ttgt` is the
-# OpenBLAS-backed transpose-transpose-GEMM-transpose baseline declared for the other
-# suites in this shared directory; `tblis` is the independent external reference,
-# linked from its own prefix and declared as an external provider below. `packed` is
-# not a row here: zqcbench's suite publishes `plan` and `tblis` only.
+# Engine row -> provider. `plan` is the measured library's own route; `tblis` is the
+# independent external reference, linked from its own prefix and declared as an
+# external provider below. `ttgt` remains in the shared descriptor vocabulary but no
+# zqcbench suite declares it.
 engines:
   plan: tprims
   ttgt: openblas
@@ -121,32 +120,33 @@ report:
   index_generator: python3 -m campaign_toolkit.gen_index
   setup_script: scripts/setup_v2_extern_deps.sh
   verify_note: |
-    Every row below passed `{binary} verify` on the same grid before timing: the
-    measured library's planner route and the forced-packed route are compared with each
-    other and with the TBLIS baseline on the same inputs, and a mismatch aborts the run
-    rather than publishing a number. This is a cross-provider check, not a
-    recomputation from a reference implementation. Times are milliseconds, the median
-    of the chronological calls per case and engine row; with more than one complete set
-    repeat the table shows the best repeat, and the A/A spread is reported at its foot.
-    The declared identity shape is the numeric sentinel `n = 1`: the extents are the
-    harness's fixed aspect-ratio classes and are reported beside the declared spec
-    rather than presented as geometry. The suite is c64 only; one family
-    (`ri-krgw/sigma.contract`) carries a batch index, so the table is not uniformly
-    unit-batch.
+    Every row below passed `{binary} verify` on the declared grid before timing: the
+    manifest rows were checked through the measured library's planner and the TBLIS
+    baseline on the same operands, with recorded outputs and conjugate views compared
+    where the manifest supplies them, and a mismatch aborts the run rather than
+    publishing a number. This is a cross-engine and recorded-output check, not a naive
+    recomputation of every contraction. Times are milliseconds, the median of the
+    chronological calls per case and engine row; with more than one complete set repeat
+    the table shows the best repeat, and the A/A spread is reported at its foot. The
+    declared identity shape is the numeric sentinel `n = 1`: per-row reference extents
+    come from the ZQCBench seed manifest and are reported beside the declared spec
+    rather than presented as geometry. Rows use c64, or f64 where every operand is a
+    float64 tensor of an exactly-real scope; cells of the other dtype are skipped. The
+    table is not uniformly unit-batch because some manifest rows carry k-point axes.
 
 # The landing page's per-case chart: one dot per case and engine row on a log time axis
 # (the corpus has no common size axis to draw a throughput curve against).
 figures:
   cases: [zqcbench]
 
-# Representative cases followed across pins: the ao^4 exchange kernel that binds the
-# whole-binary budget, and the largest single MAC count (the o^2 v^4 triples input).
+# Representative manifest rows followed across pins: a scalar-output row and a complex
+# tensor contraction, both on the seed generator's operands.
 trend:
   - suite: zqcbench
-    case: zqcbench:ov_03/somf.cpscf.exchange_response/n1/b1 c64
+    case: zqcbench:pbc_r_ri_gdf_hf_corpus/energy.coulomb/n1/b1 c64
     engines: [plan, tblis]
     threads: [1, 4]
   - suite: zqcbench
-    case: zqcbench:ov_03/krccsd.t2.vvvv/n1/b1 c64
+    case: zqcbench:pbc_r_ri_gdf_hf_corpus/coulomb.matrix/n1/b1 c64
     engines: [plan, tblis]
     threads: [1, 4]
