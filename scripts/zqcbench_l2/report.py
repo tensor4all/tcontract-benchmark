@@ -267,17 +267,22 @@ def build_report(
         override_reason=override_reason,
     )
 
-    # Index plan point declarations across manifests.
+    # Report IDs are unqualified; never combine data for an ID from multiple inputs.
     point_defs: dict[str, dict[str, Any]] = {}
-    for _, m in loaded:
-        plan_def = (m.get("plan") or {}).get("definition") or {}
-        for pt in plan_def.get("points") or ():
-            point_defs[pt["id"]] = pt
-
-    # Group invocations per point_id (and keep phase separation).
     point_invocations: dict[str, list[tuple[pathlib.Path, dict[str, Any]]]] = {}
+    point_runs: dict[str, pathlib.Path] = {}
     for run_dir, m in loaded:
-        for inv in m.get("invocations") or ():
+        plan_def = (m.get("plan") or {}).get("definition") or {}
+        declarations = {pt["id"]: pt for pt in plan_def.get("points") or ()}
+        invocations = m.get("invocations") or ()
+        for point_id in dict.fromkeys([*declarations, *(inv["point_id"] for inv in invocations)]):
+            if point_id in point_runs:
+                raise ReportError(
+                    f"point ID {point_id!r} appears in both {point_runs[point_id]} and {run_dir}"
+                )
+            point_runs[point_id] = run_dir
+        point_defs.update(declarations)
+        for inv in invocations:
             point_invocations.setdefault(inv["point_id"], []).append((run_dir, inv))
 
     # Aggregate execution status, evidence, and raw timing samples per point.
@@ -479,12 +484,25 @@ def build_report(
             "csv_warnings": sorted(set(csv_warnings)),
         })
 
-    # Count distinct successful points per (knob, family) for min_levels checks.
-    ok_levels_by_knob_family: dict[tuple[str, str], int] = {}
+    def level_value(point: dict[str, Any], knob: str) -> str | int | float | None:
+        if knob == "threads":
+            return point.get("threads")
+        if knob == "dtype":
+            return next(iter(point.get("engines", {}).values()), {}).get("dtype")
+        if knob in ("refusal", "guard"):
+            return point.get("max_gib")
+        return point.get("control")
+
+    summaries_by_id = {pt["point_id"]: pt for pt in points_summary}
+    ok_levels: dict[tuple[pathlib.Path, str, str], set[str | int | float | None]] = {}
     for pt_summary in points_summary:
         if pt_summary["execution_status"] == EXECUTION_STATUS_OK:
-            key = (pt_summary["knob"], pt_summary["family"])
-            ok_levels_by_knob_family[key] = ok_levels_by_knob_family.get(key, 0) + 1
+            pid = pt_summary["point_id"]
+            knob = pt_summary["knob"]
+            key = (point_runs[pid], knob, pt_summary["family"])
+            level = level_value(pt_summary, knob)
+            if level is not None or knob not in ("threads", "dtype", "guard", "refusal"):
+                ok_levels.setdefault(key, set()).add(level)
 
     # Compute same-session paired comparisons & verdicts.
     pairs_report: list[dict[str, Any]] = []
@@ -645,9 +663,8 @@ def build_report(
 
             # Quality Gate 1b: insufficient distinct levels.
             if min_levels is not None:
-                avail = ok_levels_by_knob_family.get((knob, pt_summary["family"]), 0)
-                if base_def.get("knob") != knob and base_status == EXECUTION_STATUS_OK:
-                    avail += 1
+                levels = ok_levels.get((point_runs[pt_id], knob, pt_summary["family"]), set())
+                avail = len(levels | {level_value(summaries_by_id[pair_id], knob)})
                 if avail < int(min_levels):
                     entry["verdict"] = VERDICT_UNINFORMATIVE
                     entry["verdict_reason"] = (
@@ -729,7 +746,7 @@ def build_report(
                         )
                         pairs_report.append(entry)
                         continue
-                elif t_ext and b_ext:
+                if t_ext and b_ext:
                     if t_ext != b_ext:
                         entry["verdict"] = VERDICT_UNINFORMATIVE
                         entry["verdict_reason"] = (
@@ -741,8 +758,8 @@ def build_report(
                 else:
                     entry["verdict"] = VERDICT_UNINFORMATIVE
                     entry["verdict_reason"] = (
-                        "layout footprint-equivalence gate not evaluable (missing footprint or "
-                        "extents evidence); refusing to pass gate silently"
+                        "layout extent-identity gate not evaluable (missing extents evidence); "
+                        "refusing to pass gate silently"
                     )
                     pairs_report.append(entry)
                     continue
