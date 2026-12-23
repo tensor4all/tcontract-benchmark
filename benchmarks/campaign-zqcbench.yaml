@@ -14,6 +14,9 @@ measured:
   extern_dir: extern/tcontract-rs-v2
   build_script: scripts/build_for_tprims_rev.sh
   binary: zqcbench
+  harness_args:
+    - "--max-gib"
+    - "48"
   # The variable names scripts/build_for_tprims_rev.sh writes. It is a plain build
   # script: the vendor arm (there is none here) reaches it through BENCH_VENDOR and
   # the suite's `features` through BENCH_FEATURES, both exported by the recorder.
