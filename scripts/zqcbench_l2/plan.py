@@ -42,7 +42,8 @@ VALID_EXPECT_OUTCOMES: frozenset[str] = frozenset({"run", "refuse"})
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _FAMILY_RE = re.compile(r"^[^\s/]+/[^\s/]+$")
-_CALL_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+_CALL_KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_EQUATION_RE = re.compile(r"^([A-Za-z]+),([A-Za-z]+)->([A-Za-z]*)$")
 
 _TOP_KEYS: frozenset[str] = frozenset({
     "schema",
@@ -77,6 +78,7 @@ _POINT_KEYS: frozenset[str] = frozenset({
     "tiers",
     "control",
     "base",
+    "equation",
     "threads",
     "call",
     "max_gib",
@@ -191,6 +193,7 @@ class DiagnosticPoint:
     question: str
     control: str | None = None
     base: str | None = None
+    equation: str | None = None
     call: dict[str, int] = field(default_factory=dict)
     pair_with: str | None = None
     engines: tuple[str, ...] = ("plan", "tblis")
@@ -220,6 +223,7 @@ class DiagnosticPoint:
             "tiers": list(self.tiers),
             "control": self.control,
             "base": self.base,
+            "equation": self.equation,
             "threads": self.threads,
             "call": dict(self.call),
             "max_gib": self.max_gib,
@@ -730,7 +734,7 @@ def validate_plan_data(
 
         base = raw_pt.get("base")
         if base is not None:
-            if not isinstance(base, str) or not base.strip() or "=" not in base:
+            if not isinstance(base, str) or "=" not in base:
                 errors.append(
                     f"{prefix}.base: must be a 'kind=value' string (e.g. 'scale=0.25'), "
                     f"got {base!r}"
@@ -738,6 +742,43 @@ def validate_plan_data(
                 base = None
             else:
                 base = base.strip()
+                b_kind, b_val = base.split("=", 1)
+                b_kind = b_kind.strip().lower()
+                b_val = b_val.strip()
+                valid_base = False
+                if b_kind in ("scale", "aspect"):
+                    try:
+                        fv = float(b_val)
+                        valid_base = b_val != "" and fv > 0.0 and fv == fv and fv != float("inf")
+                    except ValueError:
+                        valid_base = False
+                elif b_kind in ("work", "footprint"):
+                    valid_base = b_val.isdigit() and int(b_val) > 0
+                if not valid_base:
+                    errors.append(
+                        f"{prefix}.base: expected scale=F, work=N, footprint=N or aspect=R "
+                        f"with a positive value, got {base!r}"
+                    )
+                elif control is None or control.split("=", 1)[0].strip().lower() not in ("layout", "dtype"):
+                    errors.append(
+                        f"{prefix}.base: --base is only accepted with --control layout=... or "
+                        f"--control dtype=..., got control={control!r}"
+                    )
+        equation = raw_pt.get("equation")
+        if equation is not None:
+            if not isinstance(equation, str) or not _EQUATION_RE.match(equation.strip()):
+                errors.append(
+                    f"{prefix}.equation: expected binary label equation 'a...b,...->...', "
+                    f"got {equation!r}"
+                )
+                equation = None
+            else:
+                equation = equation.strip()
+                m_eq = _EQUATION_RE.match(equation)
+                ea, eb, ec = m_eq.group(1), m_eq.group(2), m_eq.group(3)
+                if len(set(ea)) != len(ea) or len(set(eb)) != len(eb) or len(set(ec)) != len(ec):
+                    errors.append(f"{prefix}.equation: duplicate label within one operand: {equation!r}")
+                    equation = None
 
         if "threads" in raw_pt:
             threads = _validate_positive_int(raw_pt["threads"], f"{prefix}.threads", errors)
@@ -897,6 +938,7 @@ def validate_plan_data(
                     tiers=tiers,
                     control=control,
                     base=base,
+                    equation=equation,
                     threads=threads,
                     call=call_map,
                     max_gib=max_gib,

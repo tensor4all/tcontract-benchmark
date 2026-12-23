@@ -270,10 +270,10 @@ def _infer_non_ok_status(text: str) -> str | None:
     low = text.lower()
     if "above --max-gib" in low or "above_cap" in low or "exceeds --max-gib" in low:
         return EXECUTION_STATUS_ABOVE_CAP
-    if "not_applicable" in low or "not applicable" in low:
-        return EXECUTION_STATUS_NOT_APPLICABLE
     if "unsolvable" in low or "cannot solve" in low or "no solution" in low:
         return EXECUTION_STATUS_UNSOLVABLE
+    if "not_applicable" in low or "not applicable" in low:
+        return EXECUTION_STATUS_NOT_APPLICABLE
     return None
 
 

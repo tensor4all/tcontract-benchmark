@@ -41,6 +41,7 @@ from .evidence import (
     read_timing_csv,
 )
 from .runner import (
+    _check_out_dir_not_v2_publication,
     EXECUTION_STATUS_OK,
     EXECUTION_STATUS_REFUSAL_MISMATCH,
     EXECUTION_STATUS_REFUSED_EXPECTED,
@@ -200,6 +201,34 @@ def _row_ms(row: TimingRow) -> float | None:
     if row.seconds is not None:
         return row.seconds * 1000.0
     return None
+
+
+def _reference_base_tag(equation: Any) -> str | None:
+    """Explicit tag of zqcbench's reference row-major `base_order` (fastest axis first).
+
+    Harness `base_order` uses positions `(len-1..0)` of each role's equation labels,
+    and `LayoutOrder::tag` prints `A=<labels>;B=<labels>;C=<labels>` (verified against
+    real CSV output `P,rPuv->ruv` -> `A=P;B=vuPr;C=vur`).
+    """
+    if not isinstance(equation, str) or "->" not in equation:
+        return None
+    lhs, c = equation.split("->", 1)
+    parts = lhs.split(",")
+    if len(parts) != 2:
+        return None
+    a, b = parts[0].strip(), parts[1].strip()
+    if not a or not b:
+        return None
+    return f"A={a[::-1]};B={b[::-1]};C={c.strip()[::-1]}"
+
+
+def _ev_flag(ev: dict[str, Any], key: str) -> bool:
+    val = ev.get(key)
+    if val is None and isinstance(ev.get("extra_fields"), dict):
+        val = ev["extra_fields"].get(key)
+    if isinstance(val, bool):
+        return val
+    return isinstance(val, str) and val.strip().lower() in ("1", "true", "yes")
 
 
 def _merge_evidence(ev_list: Sequence[L2Evidence]) -> dict[str, Any]:
@@ -523,24 +552,37 @@ def build_report(
                 pairs_report.append(entry)
                 continue
 
-            base_layout = base_ev.get("layout")
+            base_layout = base_ev.get("layout") or _reference_base_tag(base_def.get("equation"))
             target_layout = target_ev.get("layout")
-            if (
-                knob == "layout"
-                and base_layout
-                and target_layout
-                and base_layout == target_layout
-            ):
-                entry["verdict"] = VERDICT_UNINFORMATIVE
-                entry["verdict_reason"] = (
-                    f"layout variant resolved to identical layout tag as baseline ({target_layout})"
-                )
-                pairs_report.append(entry)
-                continue
+            is_ref_baseline = not base_ev.get("present") and base_def.get("control") is None
+            same_as_base = _ev_flag(target_ev, "same_as_base")
+
+            if knob == "layout":
+                if base_layout and target_layout and base_layout == target_layout:
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        f"duplicate layout: resolved layout tag identical to baseline ({target_layout})"
+                    )
+                    pairs_report.append(entry)
+                    continue
+                if is_ref_baseline and same_as_base:
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        "duplicate layout: harness reported same_as_base relative to reference layout"
+                    )
+                    pairs_report.append(entry)
+                    continue
+                if not (base_layout and target_layout):
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        "layout identity gate not evaluable (missing explicit layout tag; supply "
+                        "point equation for a reference baseline or pair with an explicit layout base)"
+                    )
+                    pairs_report.append(entry)
+                    continue
 
             # Quality Gate 1b: insufficient distinct levels.
             if min_levels is not None:
-                # Count successful points in this knob/family plus the paired baseline if distinct.
                 avail = ok_levels_by_knob_family.get((knob, pt_summary["family"]), 0)
                 if base_def.get("knob") != knob and base_status == EXECUTION_STATUS_OK:
                     avail += 1
@@ -553,19 +595,27 @@ def build_report(
                     pairs_report.append(entry)
                     continue
 
-            if (
-                knob in ("work", "footprint", "aspect")
-                and base_ev.get("realized_extents")
-                and target_ev.get("realized_extents")
-                and base_ev.get("realized_extents") == target_ev.get("realized_extents")
-            ):
-                entry["verdict"] = VERDICT_UNINFORMATIVE
-                entry["verdict_reason"] = (
-                    f"insufficient distinct levels: realized_extents identical to baseline "
-                    f"({target_ev.get('realized_extents')})"
-                )
-                pairs_report.append(entry)
-                continue
+            t_ext = target_ev.get("realized_extents")
+            b_ext = base_ev.get("realized_extents") or (
+                target_ev.get("reference_extents") if is_ref_baseline else None
+            )
+            if knob in ("work", "footprint", "aspect"):
+                if not (t_ext and b_ext):
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        "extent-identity gate not evaluable (missing realized_extents or "
+                        "reference_extents evidence); refusing to pass gate silently"
+                    )
+                    pairs_report.append(entry)
+                    continue
+                if t_ext == b_ext:
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        f"insufficient distinct levels: realized_extents identical to baseline "
+                        f"({t_ext})"
+                    )
+                    pairs_report.append(entry)
+                    continue
 
             if knob == "threads" and base_def.get("threads") == pt_summary.get("threads"):
                 entry["verdict"] = VERDICT_UNINFORMATIVE
@@ -606,13 +656,31 @@ def build_report(
                     continue
 
             base_fp = base_ev.get("footprint")
-            if knob == "layout" and base_fp and realized_fp and base_fp > 0:
-                pair_fp_err = abs(realized_fp - base_fp) / base_fp
-                if pair_fp_err > tol:
+            if knob == "layout":
+                if base_fp and realized_fp and base_fp > 0:
+                    pair_fp_err = abs(realized_fp - base_fp) / base_fp
+                    if pair_fp_err > tol:
+                        entry["verdict"] = VERDICT_UNINFORMATIVE
+                        entry["verdict_reason"] = (
+                            f"layout pair footprint mismatch {pair_fp_err:.2%} exceeds "
+                            f"tolerance {tol:.2%} ({base_fp} B vs {realized_fp} B)"
+                        )
+                        pairs_report.append(entry)
+                        continue
+                elif t_ext and b_ext:
+                    if t_ext != b_ext:
+                        entry["verdict"] = VERDICT_UNINFORMATIVE
+                        entry["verdict_reason"] = (
+                            f"layout pair realized extents differ from baseline extents "
+                            f"({t_ext} vs {b_ext}); layout-only footprint equivalence fails"
+                        )
+                        pairs_report.append(entry)
+                        continue
+                else:
                     entry["verdict"] = VERDICT_UNINFORMATIVE
                     entry["verdict_reason"] = (
-                        f"layout pair footprint mismatch {pair_fp_err:.2%} exceeds "
-                        f"tolerance {tol:.2%} ({base_fp} B vs {realized_fp} B)"
+                        "layout footprint-equivalence gate not evaluable (missing footprint or "
+                        "extents evidence); refusing to pass gate silently"
                     )
                     pairs_report.append(entry)
                     continue
@@ -883,6 +951,7 @@ def write_report_outputs(
 ) -> dict[str, pathlib.Path]:
     """Write `report.md`, `summary.json`, `summary.csv`, and `pairs.csv` to `out_dir`."""
     dest = pathlib.Path(out_dir)
+    _check_out_dir_not_v2_publication(dest)
     dest.mkdir(parents=True, exist_ok=True)
 
     md_path = dest / "report.md"

@@ -107,3 +107,7 @@ All tests use standard-library `unittest` with a temporary fake `zqcbench` scrip
 ```bash
 python3 -m unittest discover -s scripts -p 'test_zqcbench_l2_*.py'
 ```
+
+### Reference-baseline layout/extent identity inputs
+
+Non-control harness rows emit no `l2_evidence` (notes carry only `call=...; source=...; <engine notes>`). For `work`/`footprint`/`aspect` pairs the report checks `realized_extents` against the target's `reference_extents` when the baseline is a reference row; for `layout` pairs supply the row's optional `equation` field (e.g. `equation: "P,rPuv->ruv"`) on plan points (or pair with an explicit layout base point) so the reference `base_order` tag can be derived. Identity or footprint-equivalence gates that cannot be evaluated are marked `uninformative` with an explicit reason, never silently passed. Both runner output directories and `report --out-dir` refuse paths inside `result-v2/` or `data/v2-results/`.

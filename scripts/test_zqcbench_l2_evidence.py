@@ -257,3 +257,28 @@ class TestCsvReaders(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TestFreeTextDetailAndStatusOrder(unittest.TestCase):
+    def test_blocker_detail_with_semicolon_space_is_preserved(self) -> None:
+        raw = (
+            "l2_evidence=1; control=work; "
+            "reference_blocker_detail=A+B+C 1.2 GiB; 3 call site(s) stated, plan only: tier; "
+            "cap_policy=realized; planner_route_changed=true"
+        )
+        kv = parse_notes_kv(raw).kv
+        self.assertIn("1.2 GiB; 3 call site(s) stated", kv["reference_blocker_detail"])
+        self.assertEqual(kv["cap_policy"], "realized")
+        self.assertEqual(kv["planner_route_changed"], "true")
+
+    def test_unsolvable_precedes_not_applicable_in_status_inference(self) -> None:
+        from zqcbench_l2.runner import _infer_non_ok_status
+        self.assertEqual(
+            _infer_non_ok_status("NOT RUN: control not applicable or unsolvable"),
+            "unsolvable",
+        )
+        self.assertEqual(
+            _infer_non_ok_status("layout is not applicable here"),
+            "not_applicable",
+        )

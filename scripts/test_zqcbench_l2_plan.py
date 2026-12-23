@@ -237,3 +237,45 @@ class TestCommandGeneration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TestHarnessAlignedValidation(unittest.TestCase):
+    def _validate_points(self, pts: list[dict]) -> None:
+        d = sample_plan_dict()
+        d["points"] = pts
+        validate_plan_data(d)
+
+    def _point(self, **kw) -> dict:
+        p = {
+            "id": "p1", "knob": "layout", "family": "sim/row", "tiers": [1],
+            "threads": 1, "max_gib": 4.0, "expect": "run",
+            "control": "layout=reverse", "question": "q",
+        }
+        p.update(kw)
+        return p
+
+    def test_base_requires_layout_or_dtype_control_and_extent_kind(self) -> None:
+        with self.assertRaises(PlanValidationError):
+            self._validate_points([self._point(control="work=50000", base="scale=0.25")])
+        with self.assertRaises(PlanValidationError):
+            self._validate_points([self._point(base="layout=reverse")])
+        with self.assertRaises(PlanValidationError):
+            self._validate_points([self._point(base="scale=0")])
+        self._validate_points([self._point(base="scale=0.25")])
+        self._validate_points([self._point(control="dtype=c64", base="work=1000")])
+
+    def test_call_key_matches_harness_identifier_rule(self) -> None:
+        for bad in ("1bad", "a-b", "a.b"):
+            with self.assertRaises(PlanValidationError):
+                self._validate_points([self._point(call={bad: 0})])
+        self._validate_points([self._point(call={"ka_1": 0})])
+
+    def test_optional_equation_validated_and_carried(self) -> None:
+        d = sample_plan_dict()
+        d["points"][1]["equation"] = "P,rPuv->ruv"
+        plan = validate_plan_data(d)
+        to_dict = [p.to_dict() for p in plan.points if p.id == d["points"][1]["id"]][0]
+        self.assertEqual(to_dict["equation"], "P,rPuv->ruv")
+        with self.assertRaises(PlanValidationError):
+            self._validate_points([self._point(equation="bad")])

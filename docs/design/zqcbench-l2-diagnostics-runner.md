@@ -45,3 +45,9 @@ To avoid coupling this runner to unsettled enum names:
 - `report.py` refuses to mix `mode: mock` and `mode: real` runs.
 - Mock reports carry a top-level `MOCK / NOT MEASUREMENT EVIDENCE` banner in Markdown and `is_mock: true` in JSON.
 - Pairing across distinct `tcontract-rs` commits or binary SHA-256 hashes (including optional `--external-l1-baseline` manifests) is refused by default unless `--allow-cross-revision-override` and `--override-reason` are supplied, which stamps a visible override warning in the report.
+
+## Reference-baseline identity gates and output guards (2026-12-23 update)
+
+- `report` output (`write_report_outputs`) applies the same `result-v2/` and `data/v2-results/` path ban as execution (`ExecutionSafetyError`, CLI exit 2).
+- Reference rows without `--control` carry no `l2_evidence` fields. Extent-identity gates for `work`/`footprint`/`aspect` therefore compare target `realized_extents` with baseline `realized_extents` (control baseline) or target `reference_extents` (reference baseline). Layout identity compares explicit tags; for a reference baseline the tag comes from `base_ev.layout` or is derived from the point's optional `equation` via `A=<rev a>;B=<rev b>;C=<rev c>`. Non-evaluable identity or layout footprint-equivalence gates yield `uninformative`, not a pass.
+- `plan` validation aligns `--base` with the harness (`layout`/`dtype` controls only, extent kinds `scale`/`work`/`footprint`/`aspect` with positive values), restricts `call` keys to `[A-Za-z_][A-Za-z0-9_]*`, and parses `reference_blocker_detail` values that contain `"; "`.

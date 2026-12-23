@@ -208,7 +208,7 @@ def main():
         "planner_route_selected=packed",
         "planner_route_changed=false",
     ]
-    layout_tag = "base"
+    layout_tag = "A=P;B=vuPr;C=vur" if is_l2 else "base"
 
     if control == "work=50000":
         ms_by_engine = {{"plan": 8.0, "tblis": 7.5}}
@@ -225,7 +225,7 @@ def main():
     elif control == "layout=reverse":
         # Route changed from packed -> faer (uninformative for pure packing, but descriptive total effect).
         ms_by_engine = {{"plan": 14.0, "tblis": 17.0}}
-        layout_tag = "A=vPu;B=vPu;C=vu"
+        layout_tag = "A=P;B=rPuv;C=ruv"
         extra_ev = [
             "l2_evidence=1", "control=layout", "target=reverse",
             "cap_basis=operand_footprint_ABC", "diagnostic_basis=seeded_l2",
@@ -235,13 +235,14 @@ def main():
             "planner_route_changed=true",
         ]
     elif control == "layout=canonical":
-        # Duplicate / identical resolved layout -> uninformative.
+        # Resolves to reference base tag WITHOUT duplicate_of (tests real tag equality gate).
         ms_by_engine = {{"plan": 19.0, "tblis": 17.5}}
-        layout_tag = "base"
-        extra_ev.extend([
-            "control=layout", "target=canonical", "layout=base",
-            "duplicate_of=ref_coulomb_t1", "footprint=16384",
-        ])
+        layout_tag = "A=P;B=vuPr;C=vur"
+        extra_ev = [
+            "l2_evidence=1", "control=layout", "target=canonical",
+            "away_from_reference_extents=no", "footprint=16384",
+            "realized_extents=P:16,u:8,v:8", "planner_route_changed=false",
+        ]
     elif control == "layout=interleaved":
         ms_by_engine = {{"plan": 26.0, "tblis": 24.0}}
         layout_tag = "A=uPv;B=uPv;C=uv"
@@ -268,7 +269,13 @@ def main():
             ms_by_engine = {{"plan": 6.0, "tblis": 5.5}}
         else:
             ms_by_engine = {{"plan": 20.0, "tblis": 18.0}}
-        extra_ev = ["call=" + family, "source=seeded", "footprint=16384", "layout=base", "realized_extents=P:16,u:8,v:8"]
+        extra_ev = ["call=" + family, "source=seeded"]
+    # Real harness: non-control rows have no l2_evidence; control rows carry layout and reference_extents.
+    if is_l2 and control != "work=88888":
+        extra_ev = [x for x in extra_ev if not x.startswith("layout=")]
+        extra_ev.append("layout=" + layout_tag)
+        if not any(x.startswith("reference_extents=") for x in extra_ev):
+            extra_ev.append("reference_extents=P:16,u:8,v:8")
 
     notes_str = "; ".join(extra_ev) + "; avx512.c64.planar.16x6"
     timing_rows = []
@@ -488,13 +495,37 @@ def full_e2e_plan_dict() -> dict:
     }
 
 
+def _full_plan() -> dict:
+    plan = full_e2e_plan_dict()
+    for pt in plan["points"]:
+        if pt["family"] == "pbc_r_ri_gdf_hf_corpus/coulomb.matrix":
+            pt["equation"] = "P,rPuv->ruv"
+    plan["points"].extend([
+        {
+            "id": "work_same_extents", "knob": "work",
+            "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix", "tiers": [1],
+            "control": "work=77777", "threads": 1, "max_gib": 16.0, "expect": "run",
+            "pair_with": "ref_coulomb_t1", "equation": "P,rPuv->ruv",
+            "question": "Realized extents equal to reference must be uninformative.",
+        },
+        {
+            "id": "layout_interleaved_ok", "knob": "layout",
+            "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix", "tiers": [1],
+            "control": "layout=interleaved", "threads": 1, "max_gib": 16.0, "expect": "run",
+            "pair_with": "ref_coulomb_t1", "equation": "P,rPuv->ruv",
+            "question": "Same-route non-duplicate layout pair with equation passes identity gates.",
+        },
+    ])
+    return plan
+
+
 class TestSafetyBoundaries(unittest.TestCase):
     def test_refuses_without_execute_flag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             t = pathlib.Path(tmp)
             fake_bin = write_fake_binary(t / "zqcbench")
             plan_path = t / "plan.yaml"
-            plan_path.write_text(yaml.safe_dump(full_e2e_plan_dict()), encoding="utf-8")
+            plan_path.write_text(yaml.safe_dump(_full_plan()), encoding="utf-8")
             plan = load_plan(plan_path)
             with self.assertRaises(ExecutionSafetyError) as ctx:
                 execute_session(
@@ -514,7 +545,7 @@ class TestSafetyBoundaries(unittest.TestCase):
             t = pathlib.Path(tmp)
             fake_bin = write_fake_binary(t / "zqcbench")
             plan_path = t / "plan.yaml"
-            plan_path.write_text(yaml.safe_dump(full_e2e_plan_dict()), encoding="utf-8")
+            plan_path.write_text(yaml.safe_dump(_full_plan()), encoding="utf-8")
             plan = load_plan(plan_path)
 
             with self.assertRaises(ExecutionSafetyError) as ctx1:
@@ -551,7 +582,7 @@ class TestSafetyBoundaries(unittest.TestCase):
             t = pathlib.Path(tmp)
             fake_bin = write_fake_binary(t / "zqcbench")
             plan_path = t / "plan.yaml"
-            plan_path.write_text(yaml.safe_dump(full_e2e_plan_dict()), encoding="utf-8")
+            plan_path.write_text(yaml.safe_dump(_full_plan()), encoding="utf-8")
             plan = load_plan(plan_path)
             for forbidden in (t / "data" / "v2-results" / "zqcbench" / "x", t / "result-v2" / "x"):
                 with self.assertRaises(ExecutionSafetyError):
@@ -565,6 +596,33 @@ class TestSafetyBoundaries(unittest.TestCase):
                             mode="mock",
                         )
                     )
+
+    def test_report_output_refuses_v2_publication_paths(self) -> None:
+        from zqcbench_l2.report import write_report_outputs
+        from zqcbench_l2.runner import RunConfig, execute_session
+        from zqcbench_l2.plan import load_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            for forbidden in (t / "result-v2" / "x", t / "data" / "v2-results" / "x"):
+                with self.assertRaises(ExecutionSafetyError):
+                    write_report_outputs({}, forbidden)
+                self.assertFalse(forbidden.exists())
+            fake_bin = write_fake_binary(t / "zqcbench")
+            plan_path = t / "plan.yaml"
+            plan_path.write_text(yaml.safe_dump(_full_plan()), encoding="utf-8")
+            run_dir = t / "ok-run"
+            execute_session(RunConfig(
+                plan=load_plan(plan_path), binary=fake_bin, out_dir=run_dir,
+                phase="timing", execute=True, mode="mock",
+            ))
+            buf = io.StringIO()
+            with mock.patch("sys.stderr", buf):
+                rc = cli_main([
+                    "report", "--run-dir", str(run_dir),
+                    "--out-dir", str(t / "result-v2" / "out"),
+                ])
+            self.assertEqual(rc, 2)
+            self.assertIn("refusing to write", buf.getvalue())
 
 
 class TestMockEndToEndWorkflow(unittest.TestCase):
@@ -584,7 +642,7 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
             t = pathlib.Path(tmp)
             fake_bin = write_fake_binary(t / "zqcbench")
             plan_path = t / "plan.yaml"
-            plan_path.write_text(yaml.safe_dump(full_e2e_plan_dict()), encoding="utf-8")
+            plan_path.write_text(yaml.safe_dump(_full_plan()), encoding="utf-8")
             tblis_root, providers_json = self._setup_fake_tblis(t)
 
             precheck_out = t / "run-precheck"
@@ -673,6 +731,8 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
             self.assertIn("mismatch", pairs[("footprint_mismatch_gate", "plan")]["verdict_reason"])
             self.assertEqual(pairs[("layout_duplicate", "plan")]["verdict"], VERDICT_UNINFORMATIVE)
             self.assertIn("duplicate", pairs[("layout_duplicate", "plan")]["verdict_reason"])
+            self.assertEqual(pairs[("work_same_extents", "plan")]["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertEqual(pairs[("layout_interleaved_ok", "plan")]["verdict"], VERDICT_CONFIRMED)
 
             # Layout route change: pure packing verdict is uninformative, but descriptive total effect is present!
             route_pair = pairs[("layout_route_changed", "plan")]
@@ -699,6 +759,28 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
             with (report_out / "pairs.csv").open("r", encoding="utf-8") as fh:
                 p_rows = list(csv.DictReader(fh))
             self.assertTrue(len(p_rows) >= 6)
+
+    def test_layout_gate_uninformative_when_reference_tag_missing(self) -> None:
+        from zqcbench_l2.plan import load_plan
+        from zqcbench_l2.report import build_report
+        from zqcbench_l2.runner import RunConfig, execute_session
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            fake_bin = write_fake_binary(t / "zqcbench")
+            pd = _full_plan()
+            for pt in pd["points"]:
+                pt.pop("equation", None)
+            pp = t / "plan.yaml"
+            pp.write_text(yaml.safe_dump(pd), encoding="utf-8")
+            run_dir = t / "run"
+            execute_session(RunConfig(
+                plan=load_plan(pp), binary=fake_bin, out_dir=run_dir,
+                phase="timing", execute=True, mode="mock",
+            ))
+            rep = build_report([run_dir])
+            pairs = {(p["target_id"], p["engine"]): p for p in rep["pairs"]}
+            self.assertEqual(pairs[("layout_interleaved_ok", "plan")]["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertIn("not evaluable", pairs[("layout_interleaved_ok", "plan")]["verdict_reason"])
 
     def test_timeout_handling(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -831,6 +913,7 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
                         "knob": "reference",
                         "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
                         "tiers": [1],
+                        "equation": "P,rPuv->ruv",
                         "expect": {"outcome": "run", "intrinsic_dtype": "c64", "is_reference": True},
                         "question": "Reference baseline.",
                     },
@@ -873,6 +956,7 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
                         "expect": "run",
                         "pair_with": "ref_pt",
                         "allow_route_change_for_layout_packing": True,
+                        "equation": "P,rPuv->ruv",
                         "question": "Explicitly allowing route change permits confirmed verdict.",
                     },
                 ],

@@ -356,7 +356,10 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
     delimiters inside values such as `layout=a=uiPr;b=rPiv;c=vu`. Any segment
     without `=` or whose left side is not a clean identifier (e.g., an engine
     kernel summary string containing spaces) is kept in `free_tokens`.
-    The original `notes` string is always stored verbatim in `raw_notes`.
+    Continuation fragments of free-text fields (`reference_blocker_detail`,
+    `refusal_reason`) that themselves contain `"; "` are rejoined to that field;
+    other non-key segments stay in `free_tokens`. The original `notes` string is
+    always stored verbatim in `raw_notes`.
     """
     raw = notes or ""
     kv: dict[str, str] = {}
@@ -364,6 +367,7 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
     if not raw.strip():
         return ParsedNotes(raw_notes=raw, kv=kv, free_tokens=())
 
+    last_free_text_key: str | None = None
     for segment in raw.split("; "):
         token = segment.strip()
         if not token:
@@ -372,12 +376,14 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
             key, val = token.split("=", 1)
             key_s = key.strip()
             if _KEY_RE.match(key_s):
-                # Keep the first occurrence unless an explicit duplicate key
-                # appears later; later keys overwrite only if earlier was empty.
                 if key_s not in kv or kv[key_s] == "":
                     kv[key_s] = val.strip()
+                last_free_text_key = key_s if key_s in ("reference_blocker_detail", "refusal_reason") else None
                 continue
-        free_tokens.append(token)
+        if last_free_text_key is not None:
+            kv[last_free_text_key] = kv[last_free_text_key] + "; " + token
+        else:
+            free_tokens.append(token)
 
     return ParsedNotes(raw_notes=raw, kv=kv, free_tokens=tuple(free_tokens))
 
