@@ -1,0 +1,56 @@
+{
+  "pin": {
+    "TPRIMS_REV": "56abe0d754e399e1a91e343ea57bef6048788f25",
+    "TPRIMS_DIRTY": "false",
+    "TPRIMS_DIR": "/home/ningyuan/.kimi-code/worktrees/wd_tcontract-benchmark_52a7893db5db/1222-1425/target/tcontract-rs-56abe0d7",
+    "BIN_DIR": "/home/ningyuan/.kimi-code/worktrees/wd_tcontract-benchmark_52a7893db5db/1222-1425/target/tcontract-rev/56abe0d754e3/release",
+    "BUILD_FEATURES": "tblis"
+  },
+  "admission": {
+    "harness": {
+      "commit": "7a3a6e365380feab1096034f34a0d1acdfe9311f",
+      "dirty": false,
+      "outputs_dirty": false,
+      "excluded_outputs": [
+        "data/v2-results/zqcbench",
+        "result-v2/zqcbench"
+      ],
+      "excluded_sibling_outputs": [
+        "data/v2-results/per-shape",
+        "data/v2-results/qcbench",
+        "data/v2-results/tcbench",
+        "result-v2/per-shape",
+        "result-v2/qcbench",
+        "result-v2/tcbench"
+      ]
+    },
+    "toolkit": {
+      "commit": "fb9b11c9908df363edf9ab5ebd6a5d3a94ff6c01",
+      "dirty": false,
+      "measured_path": "/home/ningyuan/.kimi-code/worktrees/wd_tcontract-benchmark_52a7893db5db/1222-1425/target/campaign-toolkit-fb9b11c"
+    },
+    "argv": [
+      "scripts/v2/record_run.py",
+      "zqcbench",
+      "epyc-9575f",
+      "zqcbench",
+      "--external-provider-json",
+      "target/tblis-providers.json",
+      "--aa",
+      "2",
+      "--reps",
+      "5",
+      "--prime-ms",
+      "1500",
+      "--label",
+      "pub-20261223-zqcbench-56abe0d7"
+    ]
+  },
+  "binary": {
+    "path": "/home/ningyuan/.kimi-code/worktrees/wd_tcontract-benchmark_52a7893db5db/1222-1425/target/tcontract-rev/56abe0d754e3/release/zqcbench",
+    "sha256": "bdccfa90f91ea8e60dfbb1d98a7faf3e03532516fbc2c62da09f92e8dd5af09a"
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)\nrelease: 1.99.1\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Ubuntu 24.4.0 (noble) [64-bit]\n",
+  "env": {}
+}

@@ -6,15 +6,21 @@ this file is what the generator produces.
 Every page not selected for the index's Cells table, newest first and grouped by the
 revisions it measured. The current pages are in [INDEX.md](INDEX.md).
 
-- Reference revision (`pins/tcontract-rs-v2.rev`): `807183f57ce77622f0af197b8c4fa3dced9a84c5`
-- Newest recorded run: `2026-11-17T08:38:31.846124Z`
+- Reference revision (`pins/tcontract-rs-v2.rev`): `56abe0d754e399e1a91e343ea57bef6048788f25`
+- Newest recorded run: `2026-12-23T15:18:35.689633Z`
 - Every page below is one `(suite, hardware profile, revision, vendor arm)` and carries
   its commit, its hardware and the vendor library it linked itself.
 
 ## Older pages
 
+### `807183f57ce7`: version -
+
+| suite | profile | vendor | revision | version | date | coverage | status | page |
+|---|---|---|---|---|---|---|---|---|
+| `qcbench` | `epyc-9575f` | - | `807183f57ce7` | - | 2026-11-17 | full | stale | [result-v2/qcbench/epyc-9575f/qcbench/807183f57ce7-timing-v2.md](epyc-9575f/qcbench/807183f57ce7-timing-v2.md) |
+
 ### `a04544630144`: version -
 
 | suite | profile | vendor | revision | version | date | coverage | status | page |
 |---|---|---|---|---|---|---|---|---|
-| `qcbench` | `epyc-9575f` | - | `a04544630144` | - | 2026-11-14 | declaration-changed | 7 behind | [result-v2/qcbench/epyc-9575f/qcbench/a04544630144-timing-v2.md](epyc-9575f/qcbench/a04544630144-timing-v2.md) |
+| `qcbench` | `epyc-9575f` | - | `a04544630144` | - | 2026-11-14 | declaration-changed | stale | [result-v2/qcbench/epyc-9575f/qcbench/a04544630144-timing-v2.md](epyc-9575f/qcbench/a04544630144-timing-v2.md) |

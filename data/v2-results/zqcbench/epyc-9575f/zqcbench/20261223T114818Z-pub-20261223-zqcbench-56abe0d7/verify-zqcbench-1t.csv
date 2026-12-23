@@ -1,0 +1,221 @@
+regime,family,dtype,order,m,n,k,batch,row,threads,status,note
+zqcbench,pbc_r_ri_gdf_hf_corpus/exchange.matrix,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/exchange.matrix,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/exchange.matrix,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/exchange.matrix,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.aux_density,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.aux_density,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.aux_density,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.aux_density,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.matrix,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.matrix,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.matrix,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/coulomb.matrix,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/energy.coulomb,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/energy.coulomb,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gdf_hf_corpus/energy.coulomb,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gdf_hf_corpus/energy.coulomb,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vir_left,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vir_left,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vir_left,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vir_left,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vv_right,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vv_right,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vv_right,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vv_right,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_occ_left,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_occ_left,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_occ_left,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_occ_left,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vo_right,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vo_right,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vo_right,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_ri_ao2mo_corpus/df.mo_vo_right,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/response.static,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/response.static,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/response.static,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/response.static,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.coulomb,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.coulomb,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.coulomb,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.coulomb,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.sigma,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.sigma,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.sigma,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.sigma,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.screened,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.screened,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/bse.screened,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/bse.screened,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/screened.left,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/screened.left,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_bse_corpus/screened.left,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_bse_corpus/screened.left,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/screened.left,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/screened.left,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/screened.left,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/screened.left,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/sigma.contract,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/sigma.contract,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/sigma.contract,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/sigma.contract,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/sigma.green,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/sigma.green,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_r_ri_gw_corpus/sigma.green,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_r_ri_gw_corpus/sigma.green,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/energy.w,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/energy.w,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/energy.w,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/energy.w,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t1.svovv,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/t1.svovv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/t1.svovv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t1.svovv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t2.lvv,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/t2.lvv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/t2.lvv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t2.lvv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/wvovo.t1_virtual,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/wvovo.t1_virtual,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/wvovo.t1_virtual,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/wvovo.t1_virtual,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t2.occupied,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/t2.occupied,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/t2.occupied,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t2.occupied,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/lac.vovv,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/lac.vovv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/lac.vovv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/lac.vovv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t1.fov_theta,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/t1.fov_theta,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/t1.fov_theta,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/t1.fov_theta,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/tau.t1_outer,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_corpus/tau.t1_outer,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_corpus/tau.t1_outer,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_corpus/tau.t1_outer,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.connected.virtual,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.connected.virtual,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.connected.virtual,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.connected.virtual,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.connected.occupied,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.connected.occupied,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.connected.occupied,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.connected.occupied,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.disconnected,c64,,1,1,,1,plan,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.disconnected,c64,,1,1,,1,tblis,1,ok,
+zqcbench,pbc_rccsd_t_corpus/T.disconnected,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,pbc_rccsd_t_corpus/T.disconnected,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.metric,c64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.metric,c64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.metric,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.metric,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.matrix,c64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.matrix,c64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.matrix,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.matrix,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.occupied_transform,c64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.occupied_transform,c64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/exchange.occupied_transform,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/exchange.occupied_transform,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.aux_density,c64,,1,1,,1,plan,1,skipped,not the row's storage type (f64)
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.aux_density,c64,,1,1,,1,tblis,1,skipped,not the row's storage type (f64)
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.aux_density,f64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.aux_density,f64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.metric,c64,,1,1,,1,plan,1,skipped,not the row's storage type (f64)
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.metric,c64,,1,1,,1,tblis,1,skipped,not the row's storage type (f64)
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.metric,f64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/coulomb.metric,f64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/energy.trace,c64,,1,1,,1,plan,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/energy.trace,c64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_ri_ghf_gks_corpus/energy.trace,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,complex_ri_ghf_gks_corpus/energy.trace,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,complex_jk_response_corpus/response.coulomb.matrix,c64,,1,1,,1,plan,1,ok,
+zqcbench,complex_jk_response_corpus/response.coulomb.matrix,c64,,1,1,,1,tblis,1,ok,
+zqcbench,complex_jk_response_corpus/response.coulomb.matrix,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,complex_jk_response_corpus/response.coulomb.matrix,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.foo,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.foo,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.foo,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.foo,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_outer_o,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_outer_o,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_outer_o,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_outer_o,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t1.cd_outer,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t1.cd_outer,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t1.cd_outer,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t1.cd_outer,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.tprime_inner,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.tprime_inner,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.tprime_inner,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.tprime_inner,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/energy.tau_oovv,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/energy.tau_oovv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/energy.tau_oovv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/energy.tau_oovv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_inner_v,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_inner_v,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_inner_v,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/fae.cd_inner_v,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/ao.virtual_transform_e,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/ao.virtual_transform_e,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/ao.virtual_transform_e,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/ao.virtual_transform_e,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.ao_project_b,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.ao_project_b,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_ccsd_corpus/t2.ao_project_b,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_ccsd_corpus/t2.ao_project_b,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/i7.t1_oovv,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/i7.t1_oovv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/i7.t1_oovv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/i7.t1_oovv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t4,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t4,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t4,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t4,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.i7,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.i7,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.i7,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.i7,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.fvv,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.fvv,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.fvv,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.fvv,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.i3,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.i3,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.i3,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.i3,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.t2,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.t2,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.t2,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.t2,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/ao.t1_correction,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/ao.t1_correction,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/ao.t1_correction,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/ao.t1_correction,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t3,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t3,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t3,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t3,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.foo,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.foo,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.foo,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.foo,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.wovoo,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.wovoo,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.wovoo,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma2.wovoo,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t2,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t2,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t2,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/response.t2,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.wovvo,c64,,1,1,,1,plan,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.wovvo,c64,,1,1,,1,tblis,1,ok,
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.wovvo,f64,,1,1,,1,plan,1,skipped,not the row's storage type (c64)
+zqcbench,cd_x2camf_eom_ccsd_corpus/sigma1.wovvo,f64,,1,1,,1,tblis,1,skipped,not the row's storage type (c64)
