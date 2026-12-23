@@ -43,6 +43,7 @@ from zqcbench_l2.runner import (  # noqa: E402
     EXECUTION_STATUS_FAILED,
     EXECUTION_STATUS_OK,
     EXECUTION_STATUS_REFUSAL_MISMATCH,
+    EXECUTION_STATUS_REFUSED_BY_POLICY,
     EXECUTION_STATUS_REFUSED_EXPECTED,
     EXECUTION_STATUS_TIMEOUT,
     ExecutionSafetyError,
@@ -119,14 +120,47 @@ def main():
         return 0
 
     if family == "sim/above_cap_expected" and args.max_gib <= 0.1:
+        ev = (
+            f"l2_evidence=2; execution_status=above_cap; diagnostic_basis=whole_tensor; "
+            f"control=scale; target=1; base_control=none; reference_tier=1; "
+            f"reference_blocker=none; reference_blocker_detail=none; cap_policy=realized; "
+            f"max_gib={{args.max_gib}}; cap_basis=operand_footprint_ABC; layout=A=P;B=vuPr;C=vur; "
+            f"dtype=c64; value_source=seeded; layout_relation=base; "
+            f"away_from_reference_extents=no; reason=NOT RUN: above --max-gib ({{args.max_gib}} GiB)"
+        )
         sys.stdout.write(f"NOT RUN: {{family}}: above --max-gib ({{args.max_gib}} GiB)\\n")
+        sys.stdout.write(f"L2: {{family}}: {{ev}}\\n")
         if args.census_csv:
             write_rows(args.census_csv, CENSUS_COLS, [
                 {{
                     "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
                     "dtype": "c64", "m": "1", "n": "1", "batch": "1",
                     "row": e, "threads": str(args.threads),
-                    "status": "skipped", "note": "NOT RUN: above --max-gib",
+                    "status": "skipped", "note": ev,
+                }}
+                for e in engines
+            ])
+        return 3
+
+    if family == "sim/policy_refused_case":
+        ev = (
+            f"l2_evidence=2; execution_status=refused_by_policy; "
+            f"diagnostic_basis=abstract_equation_not_route_slice; "
+            f"control=scale; target=1; base_control=none; reference_tier=2; "
+            f"reference_blocker=plan_only; reference_blocker_detail=plan only (tier 2); "
+            f"cap_policy=realized; max_gib={{args.max_gib}}; cap_basis=operand_footprint_ABC; "
+            f"layout=A=P;B=vuPr;C=vur; dtype=c64; value_source=seeded; layout_relation=base; "
+            f"away_from_reference_extents=no; reason=plan-only diagnostic must leave reference extents; scale=1 refused"
+        )
+        sys.stdout.write(f"NOT RUN: {{family}}: plan-only diagnostic must leave reference extents\\n")
+        sys.stdout.write(f"L2: {{family}}: {{ev}}\\n")
+        if args.census_csv:
+            write_rows(args.census_csv, CENSUS_COLS, [
+                {{
+                    "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
+                    "dtype": "c64", "m": "1", "n": "1", "batch": "1",
+                    "row": e, "threads": str(args.threads),
+                    "status": "skipped", "note": ev,
                 }}
                 for e in engines
             ])
@@ -149,11 +183,18 @@ def main():
         census = []
         for e in engines:
             if e == "plan":
+                ev_ok = (
+                    "l2_evidence=2; execution_status=ok; diagnostic_basis=whole_tensor; "
+                    "control=work; target=50000; cap_basis=operand_footprint_ABC; "
+                    "value_source=seeded; layout_relation=base; away_from_reference_extents=yes; "
+                    "footprint=1024; planner_route_base=packed; planner_route_selected=packed; "
+                    "planner_route_changed=false"
+                )
                 timing.append({{
                     "case": f"{{family}}@l2={{control}}", "group": "sim", "dtype": "c64",
                     "engine": "plan", "threads": str(args.threads), "m": "1", "n": "1",
                     "macs": "1000", "seconds": "0.010", "spread": "0.005", "prepare_s": "0.0001",
-                    "gflops": "1.0", "notes": "l2_evidence=1; control=work; footprint=1024",
+                    "gflops": "1.0", "notes": f"call={{family}}; source=seeded; {{ev_ok}}",
                     "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
                     "batch": "1", "row": "plan", "status": "ok",
                     "total_ms": "10.0", "per_item_us": "10000.0", "samples_ms": "[10.0, 10.02]",
@@ -163,21 +204,25 @@ def main():
                     "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
                     "dtype": "c64", "m": "1", "n": "1", "batch": "1",
                     "row": "plan", "threads": str(args.threads), "status": "ok",
-                    "note": "l2_evidence=1; control=work",
+                    "note": ev_ok,
                 }})
             else:
+                ev_fail = (
+                    "l2_evidence=2; execution_status=failed; diagnostic_basis=whole_tensor; "
+                    "control=work; target=50000; reason=engine error: tblis mismatch"
+                )
                 timing.append({{
                     "case": f"{{family}}@l2={{control}}", "group": "sim", "dtype": "c64",
                     "engine": e, "threads": str(args.threads), "m": "1", "n": "1",
                     "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
                     "batch": "1", "row": e, "status": "skipped",
-                    "note": "engine error: tblis mismatch",
+                    "note": ev_fail,
                 }})
                 census.append({{
                     "regime": "zqcbench-l2", "family": f"{{family}}@l2={{control}}",
                     "dtype": "c64", "m": "1", "n": "1", "batch": "1",
                     "row": e, "threads": str(args.threads), "status": "skipped",
-                    "note": "engine error: tblis mismatch",
+                    "note": ev_fail,
                 }})
         if args.csv:
             write_rows(args.csv, TIMING_COLS, timing)
@@ -185,7 +230,7 @@ def main():
             write_rows(args.census_csv, CENSUS_COLS, census)
         return 0
 
-    # Normal reference or L2 control scenarios.
+    # Normal reference or L2 control scenarios (real `l2_evidence=2` field shape).
     is_l2 = bool(control)
     regime = "zqcbench-l2" if is_l2 else "zqcbench"
     cell_id = f"{{family}}@l2={{control}}" if is_l2 else family
@@ -193,91 +238,120 @@ def main():
     if control == "dtype=c64":
         intrinsic = "c64"
 
-    # Choose synthetic timings + l2_evidence per scenario.
+    # Choose synthetic timings + l2_evidence=2 per scenario.
     ms_by_engine = {{"plan": 20.0, "tblis": 18.0}}
     spread_val = 0.004
-    extra_ev = [
-        "l2_evidence=1",
-        f"cap_basis=operand_footprint_ABC",
-        "cap_policy=realized",
-        f"max_gib={{args.max_gib}}",
-        "diagnostic_basis=seeded_l2",
-        "away_from_reference_extents=unverified" if is_l2 else "away_from_reference_extents=no",
-        "value_source=seeded",
-        "planner_route_base=packed",
-        "planner_route_selected=packed",
-        "planner_route_changed=false",
-    ]
     layout_tag = "A=P;B=vuPr;C=vur" if is_l2 else "base"
+    layout_rel = "base"
+    away_val = "yes" if is_l2 else "no"
+    plan_route = ("packed", "packed", "false")
+    diag_basis = "whole_tensor"
+    ev_ver = "2"
+    extra_kv = []
 
     if control == "work=50000":
         ms_by_engine = {{"plan": 8.0, "tblis": 7.5}}
-        extra_ev.extend(["control=work", "target=50000", "realized_extents=P:8,u:4,v:4", "footprint=4096", "mac=50000"])
+        extra_kv = ["control=work", "target=50000", "realized_extents=P:8,u:4,v:4", "footprint=4096", "mac=50000"]
     elif control == "work=99999":
         # Noise-floor / unresolved case: within 0.3% of 20.0 ms while spread is 2%.
         ms_by_engine = {{"plan": 20.05, "tblis": 18.04}}
         spread_val = 0.02
-        extra_ev.extend(["control=work", "target=99999", "realized_extents=P:15,u:8,v:8", "footprint=16384", "mac=99999"])
+        extra_kv = ["control=work", "target=99999", "realized_extents=P:15,u:8,v:8", "footprint=16384", "mac=99999"]
+    elif control == "work=11111":
+        # Legacy v1 evidence row: runner must reject (requires l2_evidence=2).
+        ev_ver = "1"
+        away_val = "unverified"
+        ms_by_engine = {{"plan": 10.0, "tblis": 9.5}}
+        extra_kv = ["control=work", "target=11111", "realized_extents=P:8,u:4,v:4", "footprint=4096", "mac=11111"]
     elif control == "footprint=10000":
         # Footprint mismatch > 1% (realized 12000 vs requested 10000 -> 20% mismatch -> uninformative).
         ms_by_engine = {{"plan": 12.0, "tblis": 11.0}}
-        extra_ev.extend(["control=footprint", "target=10000", "realized_extents=P:10,u:5,v:5", "footprint=12000", "mac=60000"])
+        extra_kv = ["control=footprint", "target=10000", "realized_extents=P:10,u:5,v:5", "footprint=12000", "mac=60000"]
     elif control == "layout=reverse":
-        # Route changed from packed -> faer (uninformative for pure packing, but descriptive total effect).
+        # Route changed from packed -> faer on `plan` (`tblis` gets not_applicable).
         ms_by_engine = {{"plan": 14.0, "tblis": 17.0}}
         layout_tag = "A=P;B=rPuv;C=ruv"
-        extra_ev = [
-            "l2_evidence=1", "control=layout", "target=reverse",
-            "cap_basis=operand_footprint_ABC", "diagnostic_basis=seeded_l2",
-            "away_from_reference_extents=no", f"layout={{layout_tag}}",
-            "footprint=16384", "realized_extents=P:16,u:8,v:8",
-            "planner_route_base=packed", "planner_route_selected=faer",
-            "planner_route_changed=true",
-        ]
+        layout_rel = "distinct"
+        away_val = "no"
+        plan_route = ("packed", "faer", "true")
+        extra_kv = ["control=layout", "target=reverse", "realized_extents=P:16,u:8,v:8", "footprint=16384"]
     elif control == "layout=canonical":
-        # Resolves to reference base tag WITHOUT duplicate_of (tests real tag equality gate).
+        # Resolves to reference base tag with v2 `layout_relation=same_as_base`.
         ms_by_engine = {{"plan": 19.0, "tblis": 17.5}}
         layout_tag = "A=P;B=vuPr;C=vur"
-        extra_ev = [
-            "l2_evidence=1", "control=layout", "target=canonical",
-            "away_from_reference_extents=no", "footprint=16384",
-            "realized_extents=P:16,u:8,v:8", "planner_route_changed=false",
-        ]
+        layout_rel = "same_as_base"
+        away_val = "no"
+        extra_kv = ["control=layout", "target=canonical", "realized_extents=P:16,u:8,v:8", "footprint=16384"]
+    elif control == "layout=grouped:0":
+        # Equivalent to an earlier non-base preset (`duplicate_of:reverse`).
+        ms_by_engine = {{"plan": 13.5, "tblis": 12.5}}
+        layout_tag = "A=P;B=rPuv;C=ruv"
+        layout_rel = "duplicate_of:reverse"
+        away_val = "no"
+        extra_kv = ["control=layout", "target=grouped:0", "realized_extents=P:16,u:8,v:8", "footprint=16384"]
     elif control == "layout=interleaved":
         ms_by_engine = {{"plan": 26.0, "tblis": 24.0}}
         layout_tag = "A=uPv;B=uPv;C=uv"
-        extra_ev.extend([
-            "control=layout", "target=interleaved", f"layout={{layout_tag}}",
-            "footprint=16384", "realized_extents=P:16,u:8,v:8",
-        ])
+        layout_rel = "distinct"
+        away_val = "no"
+        extra_kv = ["control=layout", "target=interleaved", "realized_extents=P:16,u:8,v:8", "footprint=16384"]
+    elif control == "dtype=f64":
+        ms_by_engine = {{"plan": 11.0, "tblis": 10.5}}
+        layout_rel = "base"
+        away_val = "no"
+        extra_kv = ["control=dtype", "target=f64", "realized_extents=P:16,u:8,v:8", "footprint=8192"]
     elif control == "work=77777":
         # Identical realized_extents as reference -> insufficient distinct levels.
         ms_by_engine = {{"plan": 10.0, "tblis": 9.0}}
-        extra_ev.extend([
-            "control=work", "target=77777", "realized_extents=P:16,u:8,v:8",
-            "footprint=16384", "mac=77777",
-        ])
+        away_val = "no"
+        extra_kv = ["control=work", "target=77777", "realized_extents=P:16,u:8,v:8", "footprint=16384", "mac=77777"]
     elif control == "work=88888":
         # Missing @l2= / zqcbench-l2 identity bug.
         regime = "zqcbench"
         cell_id = family
         ms_by_engine = {{"plan": 10.0, "tblis": 9.0}}
-        extra_ev = ["call=" + family, "source=seeded"]
     elif not is_l2:
-        # Reference baseline
+        # Reference baseline (real harness: non-control rows have NO l2_evidence).
         if args.threads == 4:
             ms_by_engine = {{"plan": 6.0, "tblis": 5.5}}
         else:
             ms_by_engine = {{"plan": 20.0, "tblis": 18.0}}
-        extra_ev = ["call=" + family, "source=seeded"]
-    # Real harness: non-control rows have no l2_evidence; control rows carry layout and reference_extents.
-    if is_l2 and control != "work=88888":
-        extra_ev = [x for x in extra_ev if not x.startswith("layout=")]
-        extra_ev.append("layout=" + layout_tag)
-        if not any(x.startswith("reference_extents=") for x in extra_ev):
-            extra_ev.append("reference_extents=P:16,u:8,v:8")
 
-    notes_str = "; ".join(extra_ev) + "; avx512.c64.planar.16x6"
+    def build_l2_core(status_str):
+        fields = [
+            f"l2_evidence={{ev_ver}}",
+            f"execution_status={{status_str}}",
+            f"diagnostic_basis={{diag_basis}}",
+            *extra_kv,
+            "base_control=" + (args.base or "none"),
+            "reference_tier=" + str(args.tiers),
+            "reference_blocker=none",
+            "reference_blocker_detail=none",
+            "cap_policy=realized",
+            f"max_gib={{args.max_gib}}",
+            "cap_basis=operand_footprint_ABC",
+            f"layout={{layout_tag}}",
+            f"dtype={{intrinsic}}",
+            "value_source=seeded",
+            f"layout_relation={{layout_rel}}",
+            "reference_extents=P:16,u:8,v:8",
+            f"away_from_reference_extents={{away_val}}",
+        ]
+        return "; ".join(fields)
+
+    def route_note(eng_name):
+        if eng_name == "plan":
+            return (
+                f"planner_route_base={{plan_route[0]}}; "
+                f"planner_route_selected={{plan_route[1]}}; "
+                f"planner_route_changed={{plan_route[2]}}"
+            )
+        return (
+            "planner_route_base=not_applicable; "
+            "planner_route_selected=not_applicable; "
+            "planner_route_changed=not_applicable"
+        )
+
     timing_rows = []
     census_rows = []
 
@@ -286,6 +360,14 @@ def main():
             if dt == intrinsic:
                 ms = ms_by_engine.get(eng, 15.0)
                 samples = [round(ms * (1.0 - spread_val / 2.0), 4), ms, round(ms * (1.0 + spread_val / 2.0), 4)]
+                if is_l2 and control != "work=88888":
+                    core = build_l2_core("ok")
+                    rn = route_note(eng)
+                    row_notes = f"call={{family}}; source=seeded; {{core}}; {{rn}}; avx512.c64.planar.16x6"
+                    census_note = f"{{core}}; {{rn}}"
+                else:
+                    row_notes = f"call={{family}}; source=seeded; avx512.c64.planar.16x6"
+                    census_note = ""
                 timing_rows.append({{
                     "case": cell_id, "group": family.split("/")[0], "dtype": dt,
                     "engine": eng, "threads": str(args.threads),
@@ -293,7 +375,7 @@ def main():
                     "seconds": f"{{ms / 1000.0:.6f}}", "spread": f"{{spread_val:.4f}}",
                     "prepare_s": "0.000100", "gflops": "50.0",
                     "regular_a": "1.0", "regular_b": "1.0",
-                    "notes": notes_str, "regime": regime, "family": cell_id,
+                    "notes": row_notes, "regime": regime, "family": cell_id,
                     "order": "", "batch": "1", "row": eng, "status": "ok", "note": "",
                     "total_ms": f"{{ms:.6f}}", "per_item_us": f"{{ms * 1000.0:.3f}}",
                     "samples_ms": json.dumps(samples),
@@ -305,10 +387,18 @@ def main():
                     "regime": regime, "family": cell_id, "dtype": dt, "order": "",
                     "m": "1", "n": "1", "k": "", "batch": "1", "row": eng,
                     "threads": str(args.threads), "status": "ok",
-                    "note": "; ".join(extra_ev) if is_l2 else "",
+                    "note": census_note,
                 }})
             else:
-                skip_note = f"not the row's storage type ({{intrinsic}})"
+                if control.startswith("dtype="):
+                    skip_reason = f"not the dtype control's target ({{intrinsic}})"
+                else:
+                    skip_reason = f"not the row's storage type ({{intrinsic}})"
+                skip_note = (
+                    f"{{build_l2_core('not_applicable')}}; reason={{skip_reason}}"
+                    if (is_l2 and control != "work=88888")
+                    else skip_reason
+                )
                 timing_rows.append({{
                     "case": cell_id, "group": family.split("/")[0], "dtype": dt,
                     "engine": eng, "threads": str(args.threads),
@@ -988,6 +1078,152 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
             self.assertIn("min_levels=3", pairs[("min_levels_not_met", "plan")]["verdict_reason"])
             self.assertEqual(pairs[("layout_route_allowed", "plan")]["verdict"], VERDICT_CONFIRMED)
             self.assertIsNotNone(pairs[("layout_route_allowed", "plan")]["layout_plus_route_effect"])
+
+    def test_v2_layout_relation_refused_by_policy_dtype_and_v1_rejection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            fake_bin = write_fake_binary(t / "zqcbench")
+            plan_dict = {
+                "schema": PLAN_SCHEMA,
+                "name": "v2-contract-test",
+                "defaults": {
+                    "passes": 1,
+                    "engines": ["plan", "tblis"],
+                    "threads": 1,
+                    "max_gib": 16.0,
+                },
+                "points": [
+                    {
+                        "id": "ref_pt",
+                        "knob": "reference",
+                        "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
+                        "tiers": [1],
+                        "equation": "P,rPuv->ruv",
+                        "expect": {"outcome": "run", "intrinsic_dtype": "c64", "is_reference": True},
+                        "question": "Reference baseline.",
+                    },
+                    {
+                        "id": "layout_same_base",
+                        "knob": "layout",
+                        "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
+                        "tiers": [1],
+                        "control": "layout=canonical",
+                        "equation": "P,rPuv->ruv",
+                        "expect": "run",
+                        "pair_with": "ref_pt",
+                        "question": "layout_relation=same_as_base must be uninformative.",
+                    },
+                    {
+                        "id": "layout_dup_preset",
+                        "knob": "layout",
+                        "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
+                        "tiers": [1],
+                        "control": "layout=grouped:0",
+                        "equation": "P,rPuv->ruv",
+                        "expect": "run",
+                        "pair_with": "ref_pt",
+                        "question": "layout_relation=duplicate_of:reverse must be uninformative but keep timing.",
+                    },
+                    {
+                        "id": "policy_refused_unexpected_run",
+                        "knob": "scale",
+                        "family": "sim/policy_refused_case",
+                        "tiers": [2],
+                        "control": "scale=1",
+                        "expect": "run",
+                        "question": "Explicit refused_by_policy must not be downgraded to failed.",
+                    },
+                    {
+                        "id": "policy_refused_expected",
+                        "knob": "refusal",
+                        "family": "sim/policy_refused_case",
+                        "tiers": [2],
+                        "control": "scale=1",
+                        "expect": {
+                            "outcome": "refuse",
+                            "exit_codes": [3],
+                            "reason_contains": ["refused_by_policy", "leave reference extents"],
+                        },
+                        "question": "Expected policy refusal at exit 3 is confirmed.",
+                    },
+                    {
+                        "id": "dtype_f64_control",
+                        "knob": "dtype",
+                        "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
+                        "tiers": [1],
+                        "control": "dtype=f64",
+                        "expect": "run",
+                        "pair_with": "ref_pt",
+                        "question": "Other-dtype skip note 'not the dtype control's target' must succeed.",
+                    },
+                    {
+                        "id": "legacy_v1_rejected",
+                        "knob": "work",
+                        "family": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
+                        "tiers": [1],
+                        "control": "work=11111",
+                        "expect": "run",
+                        "question": "Legacy l2_evidence=1 must be rejected by v2 runner.",
+                    },
+                ],
+            }
+            plan_path = t / "plan.yaml"
+            plan_path.write_text(yaml.safe_dump(plan_dict), encoding="utf-8")
+            run_out = t / "run-v2"
+            manifest = execute_session(
+                RunConfig(
+                    plan=load_plan(plan_path),
+                    binary=fake_bin,
+                    out_dir=run_out,
+                    phase="timing",
+                    execute=True,
+                    mode="mock",
+                )
+            )
+            by_pt = {inv["point_id"]: inv for inv in manifest["invocations"]}
+            self.assertEqual(
+                by_pt["policy_refused_unexpected_run"]["execution_status"],
+                EXECUTION_STATUS_REFUSED_BY_POLICY,
+            )
+            self.assertEqual(
+                by_pt["policy_refused_unexpected_run"]["harness_execution_status"],
+                "refused_by_policy",
+            )
+            self.assertEqual(by_pt["policy_refused_unexpected_run"]["csv_statuses"], ["skipped"])
+            self.assertEqual(
+                by_pt["policy_refused_expected"]["execution_status"],
+                EXECUTION_STATUS_REFUSED_EXPECTED,
+            )
+            self.assertEqual(
+                by_pt["policy_refused_expected"]["harness_execution_status"],
+                "refused_by_policy",
+            )
+            self.assertEqual(by_pt["dtype_f64_control"]["execution_status"], EXECUTION_STATUS_OK)
+            self.assertEqual(by_pt["legacy_v1_rejected"]["execution_status"], EXECUTION_STATUS_FAILED)
+            self.assertTrue(
+                any("requires l2_evidence=2" in r for r in by_pt["legacy_v1_rejected"]["status_reasons"])
+            )
+
+            rep = build_report([run_out])
+            pts = {p["point_id"]: p for p in rep["points"]}
+            pairs = {(p["target_id"], p["engine"]): p for p in rep["pairs"]}
+
+            # `same_as_base` -> uninformative with explicit layout_relation reason.
+            self.assertEqual(pairs[("layout_same_base", "plan")]["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertIn("layout_relation=same_as_base", pairs[("layout_same_base", "plan")]["verdict_reason"])
+
+            # `duplicate_of:reverse` -> uninformative naming preset, but descriptive timing retained!
+            self.assertEqual(pairs[("layout_dup_preset", "plan")]["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertIn("duplicate_of:reverse", pairs[("layout_dup_preset", "plan")]["verdict_reason"])
+            self.assertIn("plan", pts["layout_dup_preset"]["engines"])
+            self.assertEqual(pts["layout_dup_preset"]["evidence"]["layout_relation"], "duplicate_of:reverse")
+
+            # `dtype_f64_control` succeeded cleanly across both engines.
+            self.assertEqual(pairs[("dtype_f64_control", "plan")]["verdict"], VERDICT_CONFIRMED)
+            self.assertEqual(pairs[("dtype_f64_control", "tblis")]["verdict"], VERDICT_CONFIRMED)
+
+            # Policy refusal did not enter timing stats.
+            self.assertEqual(pts["policy_refused_unexpected_run"]["engines"], {})
 
 
 if __name__ == "__main__":

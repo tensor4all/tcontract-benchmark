@@ -32,7 +32,11 @@ from .evidence import (
     CensusRow,
     CsvDiagnostics,
     CsvFormatError,
+    EXPECTED_EVIDENCE_VERSION,
+    HARNESS_EXECUTION_STATUSES,
+    L2Evidence,
     TimingRow,
+    adapt_l2_evidence,
     read_census_csv,
     read_timing_csv,
 )
@@ -50,6 +54,7 @@ STRIPPED_THREAD_ENV_VARS: tuple[str, ...] = (
 EXECUTION_STATUS_OK = "ok"
 EXECUTION_STATUS_REFUSED_EXPECTED = "refused_expected"
 EXECUTION_STATUS_REFUSAL_MISMATCH = "refusal_mismatch"
+EXECUTION_STATUS_REFUSED_BY_POLICY = "refused_by_policy"
 EXECUTION_STATUS_ABOVE_CAP = "above_cap"
 EXECUTION_STATUS_NOT_APPLICABLE = "not_applicable"
 EXECUTION_STATUS_UNSOLVABLE = "unsolvable"
@@ -267,7 +272,10 @@ def _prepare_child_env(
 
 
 def _infer_non_ok_status(text: str) -> str | None:
+    """Fallback status inference used ONLY when no explicit `execution_status=` is present."""
     low = text.lower()
+    if "refused_by_policy" in low or "plan only" in low or "tier 2" in low:
+        return EXECUTION_STATUS_REFUSED_BY_POLICY
     if "above --max-gib" in low or "above_cap" in low or "exceeds --max-gib" in low:
         return EXECUTION_STATUS_ABOVE_CAP
     if "unsolvable" in low or "cannot solve" in low or "no solution" in low:
@@ -279,11 +287,80 @@ def _infer_non_ok_status(text: str) -> str | None:
 
 def _is_expected_dtype_skip(note: str) -> bool:
     low = (note or "").lower()
-    return "not the row's storage type" in low or "wrong dtype" in low
+    return (
+        "not the row's storage type" in low
+        or "not the dtype control's target" in low
+        or "wrong dtype" in low
+    )
 
 
 def _has_l2_identity(case_id: str, family: str, regime: str) -> bool:
     return "@l2=" in case_id or "@l2=" in family or regime == "zqcbench-l2"
+
+
+def _extract_harness_evidence(
+    timing_rows: Sequence[TimingRow] | None,
+    census_rows: Sequence[CensusRow] | None,
+    stdout_text: str,
+) -> tuple[str | None, dict[str, Any], list[str]]:
+    """Extract explicit `l2_evidence=2` `execution_status`, representative evidence, and CSV statuses.
+
+    Prefer rows from the `plan` engine (whose `planner_route_*` fields are not
+    `not_applicable`) and skip pure other-dtype skips when another row carries
+    the real status. Falls back to `L2:` / `l2_evidence=` lines printed on stdout
+    when no CSV row carried evidence.
+    """
+    csv_statuses: set[str] = set()
+    candidates: list[tuple[int, L2Evidence]] = []
+
+    for r in timing_rows or ():
+        if r.status:
+            csv_statuses.add(r.status)
+        if r.evidence.present:
+            is_dtype_skip = r.status != "ok" and _is_expected_dtype_skip(r.note)
+            if is_dtype_skip:
+                candidates.append((9, r.evidence))
+            else:
+                prio = 0 if (r.status == "ok" and r.effective_engine == "plan") else (
+                    1 if r.status == "ok" else (2 if r.effective_engine == "plan" else 3)
+                )
+                candidates.append((prio, r.evidence))
+
+    for cr in census_rows or ():
+        if cr.status:
+            csv_statuses.add(cr.status)
+        if cr.evidence.present:
+            is_dtype_skip = cr.status != "ok" and _is_expected_dtype_skip(cr.note)
+            if is_dtype_skip:
+                candidates.append((10, cr.evidence))
+            else:
+                prio = 4 if (cr.status == "ok" and cr.row == "plan") else (
+                    5 if cr.status == "ok" else (6 if cr.row == "plan" else 7)
+                )
+                candidates.append((prio, cr.evidence))
+
+    for line in (stdout_text or "").splitlines():
+        stripped = line.strip()
+        if "l2_evidence=" not in stripped:
+            continue
+        idx = stripped.find("l2_evidence=")
+        ev = adapt_l2_evidence(stripped[idx:])
+        if ev.present:
+            candidates.append((8, ev))
+
+    if not candidates:
+        return None, {}, sorted(csv_statuses)
+
+    candidates.sort(key=lambda item: item[0])
+    chosen = candidates[0][1]
+    explicit_status: str | None = None
+    for _, ev in candidates:
+        st = (ev.execution_status or "").strip().lower()
+        if st in HARNESS_EXECUTION_STATUSES:
+            explicit_status = st
+            break
+
+    return explicit_status, chosen.to_dict(), sorted(csv_statuses)
 
 
 def classify_invocation(
@@ -298,17 +375,30 @@ def classify_invocation(
     census_rows: Sequence[CensusRow] | None,
     csv_error: str | None,
 ) -> tuple[str, list[str], dict[str, Any]]:
-    """Classify one invocation into an `execution_status` and concrete reasons.
+    """Classify one invocation into a runner `execution_status` and concrete reasons.
 
-    Strictly separates `execution_status` from diagnostic `verdict`.
+    Strictly separates `execution_status` from diagnostic `verdict`. When
+    `l2_evidence=2` emits an explicit `execution_status` (`ok`, `not_applicable`,
+    `unsolvable`, `above_cap`, `refused_by_policy`, `failed`), that status takes
+    precedence over free-text inference while preserving raw CSV `status`
+    (`ok`/`skipped`) separately in `evidence_summary["csv_statuses"]`.
     """
     reasons: list[str] = []
-    evidence_summary: dict[str, Any] = {}
+    harness_status, base_ev_summary, csv_statuses = _extract_harness_evidence(
+        timing_rows, census_rows, stdout_text
+    )
+    evidence_summary: dict[str, Any] = dict(base_ev_summary)
+    evidence_summary["harness_execution_status"] = harness_status
+    evidence_summary["csv_statuses"] = csv_statuses
 
     if timed_out:
         return EXECUTION_STATUS_TIMEOUT, ["process timed out"], evidence_summary
 
     all_notes = [stdout_text, stderr_text]
+    if harness_status:
+        all_notes.append(f"execution_status={harness_status}")
+    if evidence_summary.get("reason"):
+        all_notes.append(str(evidence_summary["reason"]))
     if census_rows:
         all_notes.extend(r.note for r in census_rows if r.note)
     if timing_rows:
@@ -337,11 +427,11 @@ def classify_invocation(
                     f"expected refusal reason substring {substr!r} not found in stdout/stderr/census"
                 )
         if not reasons:
-            return (
-                EXECUTION_STATUS_REFUSED_EXPECTED,
-                [f"refused as expected (exit={exit_code})"],
-                evidence_summary,
-            )
+            detail = f"refused as expected (exit={exit_code}"
+            if harness_status:
+                detail += f", harness_execution_status={harness_status}"
+            detail += ")"
+            return EXECUTION_STATUS_REFUSED_EXPECTED, [detail], evidence_summary
         return EXECUTION_STATUS_REFUSAL_MISMATCH, reasons, evidence_summary
 
     # expect.outcome == "run"
@@ -349,6 +439,15 @@ def classify_invocation(
         return EXECUTION_STATUS_FAILED, [f"CSV parse error: {csv_error}"], evidence_summary
 
     if exit_code != 0:
+        if harness_status and harness_status != EXECUTION_STATUS_OK:
+            status = harness_status
+            reasons.append(
+                f"non-zero exit code {exit_code} with explicit harness execution_status={harness_status}"
+            )
+            if evidence_summary.get("reason"):
+                reasons.append(f"reason: {evidence_summary['reason']}")
+            return status, reasons, evidence_summary
+
         inferred = _infer_non_ok_status(combined_text)
         status = inferred or EXECUTION_STATUS_FAILED
         reasons.append(f"non-zero exit code {exit_code} (expected 0)")
@@ -359,26 +458,29 @@ def classify_invocation(
     # Exit code 0: inspect rows strictly.
     if phase == "timing":
         if timing_rows is None:
-            inferred = _infer_non_ok_status(combined_text)
-            status = inferred or EXECUTION_STATUS_FAILED
             reasons.append("exit code 0 but timing CSV was not created")
-            return status, reasons, evidence_summary
+            if harness_status and harness_status != EXECUTION_STATUS_OK:
+                reasons.append(f"harness execution_status={harness_status}")
+            return EXECUTION_STATUS_FAILED, reasons, evidence_summary
         rows = list(timing_rows)
         ok_rows = [r for r in rows if r.status == "ok"]
         if not ok_rows:
-            inferred = _infer_non_ok_status(combined_text)
-            status = inferred or EXECUTION_STATUS_FAILED
             reasons.append("exit code 0 but timing CSV contains 0 ok rows")
-            return status, reasons, evidence_summary
+            if harness_status and harness_status != EXECUTION_STATUS_OK:
+                reasons.append(f"harness execution_status={harness_status}")
+            return EXECUTION_STATUS_FAILED, reasons, evidence_summary
 
         # Check explicit non-ok execution_status reported inside l2_evidence.
         for r in ok_rows:
             ev_st = (r.evidence.execution_status or "").strip().lower()
             if ev_st and ev_st != "ok":
+                ev_out = r.evidence.to_dict()
+                ev_out["harness_execution_status"] = ev_st
+                ev_out["csv_statuses"] = csv_statuses
                 return (
                     ev_st,
                     [f"row {r.effective_case}/{r.effective_engine} reported execution_status={ev_st}"],
-                    r.evidence.to_dict(),
+                    ev_out,
                 )
 
         # Intrinsic dtype check.
@@ -436,7 +538,7 @@ def classify_invocation(
                         f"unexpected census skip reason on dtype={cr.dtype!r} engine={cr.row!r}: {cr.note!r}"
                     )
 
-        # Verify diagnostic identity and numeric sample presence on every ok row.
+        # Verify diagnostic identity, v2 contract version, and numeric samples on every ok row.
         for r in ok_rows:
             is_l2 = _has_l2_identity(r.case, r.family, r.regime)
             if point.is_control_diagnostic:
@@ -448,6 +550,11 @@ def classify_invocation(
                 if not r.evidence.present:
                     reasons.append(
                         f"control point row missing l2_evidence in notes (engine={r.effective_engine!r})"
+                    )
+                elif r.evidence.evidence_version != EXPECTED_EVIDENCE_VERSION:
+                    reasons.append(
+                        f"control point row emitted l2_evidence={r.evidence.evidence_version!r} "
+                        f"(requires l2_evidence={EXPECTED_EVIDENCE_VERSION}; engine={r.effective_engine!r})"
                     )
             elif point.expect.is_reference and is_l2:
                 reasons.append(
@@ -467,6 +574,10 @@ def classify_invocation(
         # Capture representative evidence summary (prefer `plan` engine if present).
         rep_row = next((r for r in ok_rows if r.effective_engine == "plan"), ok_rows[0])
         evidence_summary = rep_row.evidence.to_dict()
+        evidence_summary["harness_execution_status"] = (
+            rep_row.evidence.execution_status or harness_status
+        )
+        evidence_summary["csv_statuses"] = csv_statuses
         evidence_summary["intrinsic_dtype"] = intrinsic_dtype
         evidence_summary["ok_engines"] = sorted({r.effective_engine for r in ok_rows})
 
@@ -478,10 +589,22 @@ def classify_invocation(
     c_rows = list(census_rows or ())
     ok_c = [r for r in c_rows if r.status == "ok"]
     if not ok_c:
-        inferred = _infer_non_ok_status(combined_text)
-        status = inferred or EXECUTION_STATUS_FAILED
         reasons.append("exit code 0 but verify census CSV contains 0 ok rows")
-        return status, reasons, evidence_summary
+        if harness_status and harness_status != EXECUTION_STATUS_OK:
+            reasons.append(f"harness execution_status={harness_status}")
+        return EXECUTION_STATUS_FAILED, reasons, evidence_summary
+
+    for cr in ok_c:
+        ev_st = (cr.evidence.execution_status or "").strip().lower()
+        if ev_st and ev_st != "ok":
+            ev_out = cr.evidence.to_dict()
+            ev_out["harness_execution_status"] = ev_st
+            ev_out["csv_statuses"] = csv_statuses
+            return (
+                ev_st,
+                [f"verify row {cr.family}/{cr.row} reported execution_status={ev_st}"],
+                ev_out,
+            )
 
     ok_dtypes = sorted({r.dtype for r in ok_c if r.dtype})
     if point.expect.intrinsic_dtype is not None:
@@ -519,11 +642,21 @@ def classify_invocation(
 
     for cr in ok_c:
         is_l2 = _has_l2_identity(cr.family, cr.family, cr.regime)
-        if point.is_control_diagnostic and not is_l2:
-            reasons.append(
-                f"control verify row missing '@l2=' or regime 'zqcbench-l2' "
-                f"(family={cr.family!r}, regime={cr.regime!r})"
-            )
+        if point.is_control_diagnostic:
+            if not is_l2:
+                reasons.append(
+                    f"control verify row missing '@l2=' or regime 'zqcbench-l2' "
+                    f"(family={cr.family!r}, regime={cr.regime!r})"
+                )
+            if not cr.evidence.present:
+                reasons.append(
+                    f"control verify row missing l2_evidence in census note (engine={cr.row!r})"
+                )
+            elif cr.evidence.evidence_version != EXPECTED_EVIDENCE_VERSION:
+                reasons.append(
+                    f"control verify row emitted l2_evidence={cr.evidence.evidence_version!r} "
+                    f"(requires l2_evidence={EXPECTED_EVIDENCE_VERSION}; engine={cr.row!r})"
+                )
         elif point.expect.is_reference and is_l2:
             reasons.append(
                 f"reference verify row unexpectedly marked as L2 diagnostic "
@@ -532,6 +665,10 @@ def classify_invocation(
 
     rep_c = next((r for r in ok_c if r.row == "plan"), ok_c[0])
     evidence_summary = rep_c.evidence.to_dict()
+    evidence_summary["harness_execution_status"] = (
+        rep_c.evidence.execution_status or harness_status
+    )
+    evidence_summary["csv_statuses"] = csv_statuses
     evidence_summary["intrinsic_dtype"] = intrinsic_dtype
     evidence_summary["ok_engines"] = sorted({r.row for r in ok_c})
 
@@ -703,6 +840,8 @@ def execute_session(cfg: RunConfig) -> dict[str, Any]:
             if cmd.guard_log_path and pathlib.Path(cmd.guard_log_path).is_file()
             else None,
             "execution_status": exec_status,
+            "harness_execution_status": ev_summary.get("harness_execution_status"),
+            "csv_statuses": ev_summary.get("csv_statuses", []),
             "status_reasons": status_reasons,
             "csv_diagnostics": csv_diags,
             "evidence_summary": ev_summary,
@@ -744,6 +883,8 @@ def execute_session(cfg: RunConfig) -> dict[str, Any]:
             "schema": cfg.plan.schema,
             "source_path": cfg.plan.source_path,
             "source_sha256": cfg.plan.source_sha256,
+            "seed_manifest_path": cfg.plan.seed_manifest_path,
+            "seed_manifest_sha256": cfg.plan.seed_manifest_sha256,
             "copy_path": plan_copy_name,
             "definition": cfg.plan.to_dict(),
         },

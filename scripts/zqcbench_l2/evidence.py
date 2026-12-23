@@ -105,11 +105,32 @@ REQUIRED_CENSUS_COLUMNS: frozenset[str] = frozenset({
 
 _KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
+# Merged `tcontract-rs` `815b8b75` (`l2_evidence=2`) contract constants.
+EXPECTED_EVIDENCE_VERSION = "2"
+HARNESS_EXECUTION_STATUSES: frozenset[str] = frozenset({
+    "ok",
+    "not_applicable",
+    "unsolvable",
+    "above_cap",
+    "refused_by_policy",
+    "failed",
+})
+VALID_DIAGNOSTIC_BASES: frozenset[str] = frozenset({
+    "whole_tensor",
+    "route_slice",
+    "abstract_equation_not_route_slice",
+    "reference_declaration",
+})
+VALID_AWAY_VALUES: frozenset[str] = frozenset({"yes", "no", "unavailable"})
+LAYOUT_RELATION_DUPLICATE_PREFIX = "duplicate_of:"
+
 # Centralized adapter mapping: normalized attribute -> ordered candidate raw keys
 # (earlier keys take precedence when multiple aliases appear in the same note).
-# Covers both current `tcontract-rs` keys and planned L2 cleanup PR keys.
+# Targets merged `tcontract-rs` `815b8b75` (`l2_evidence=2`) keys.
 ADAPTER_KEY_MAP: dict[str, tuple[str, ...]] = {
     "evidence_version": ("l2_evidence",),
+    "execution_status": ("execution_status",),
+    "diagnostic_basis": ("diagnostic_basis",),
     "control": ("control",),
     "target": ("target", "effective_target"),
     "base_control": ("base_control", "base"),
@@ -117,10 +138,10 @@ ADAPTER_KEY_MAP: dict[str, tuple[str, ...]] = {
     "reference_blocker": ("reference_blocker",),
     "reference_blocker_detail": ("reference_blocker_detail",),
     "cap_policy": ("cap_policy",),
-    "cap_basis": ("cap_basis",),
-    "diagnostic_basis": ("diagnostic_basis",),
     "max_gib": ("max_gib",),
+    "cap_basis": ("cap_basis",),
     "layout": ("resolved_layout", "layout"),
+    "layout_relation": ("layout_relation",),
     "dtype": ("dtype",),
     "value_source": ("value_source", "source"),
     "reference_extents": ("reference_extents",),
@@ -140,8 +161,8 @@ ADAPTER_KEY_MAP: dict[str, tuple[str, ...]] = {
     "planner_route_base": ("planner_route_base",),
     "planner_route_selected": ("planner_route_selected",),
     "planner_route_changed": ("planner_route_changed",),
-    "execution_status": ("execution_status",),
     "duplicate_of": ("duplicate_of", "layout_duplicate_of"),
+    "reason": ("reason",),
     "refusal_reason": ("refusal_reason",),
     "call_name": ("call",),
 }
@@ -210,6 +231,7 @@ class L2Evidence:
     diagnostic_basis: str | None = None
     max_gib: float | None = None
     layout: str | None = None
+    layout_relation: str | None = None
     dtype: str | None = None
     value_source: str | None = None
     reference_extents: str | None = None
@@ -231,10 +253,32 @@ class L2Evidence:
     planner_route_changed: bool | None = None
     execution_status: str | None = None
     duplicate_of: str | None = None
+    reason: str | None = None
     refusal_reason: str | None = None
     call_name: str | None = None
     extra_fields: dict[str, str] = field(default_factory=dict)
     free_tokens: tuple[str, ...] = ()
+
+    @property
+    def duplicate_target(self) -> str | None:
+        """Preset name duplicated by this layout, derived from `layout_relation=duplicate_of:<preset>`."""
+        if self.layout_relation and self.layout_relation.startswith(
+            LAYOUT_RELATION_DUPLICATE_PREFIX
+        ):
+            target = self.layout_relation[len(LAYOUT_RELATION_DUPLICATE_PREFIX):].strip()
+            if target:
+                return target
+        return self.duplicate_of
+
+    @property
+    def is_same_as_base(self) -> bool:
+        """True when `layout_relation=same_as_base` (equivalent to reference base order)."""
+        return self.layout_relation == "same_as_base"
+
+    @property
+    def is_v2(self) -> bool:
+        """True when this evidence payload explicitly declares `l2_evidence=2`."""
+        return self.evidence_version == EXPECTED_EVIDENCE_VERSION
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -251,6 +295,7 @@ class L2Evidence:
             "diagnostic_basis": self.diagnostic_basis,
             "max_gib": self.max_gib,
             "layout": self.layout,
+            "layout_relation": self.layout_relation,
             "dtype": self.dtype,
             "value_source": self.value_source,
             "reference_extents": self.reference_extents,
@@ -271,7 +316,9 @@ class L2Evidence:
             "planner_route_selected": self.planner_route_selected,
             "planner_route_changed": self.planner_route_changed,
             "execution_status": self.execution_status,
-            "duplicate_of": self.duplicate_of,
+            "duplicate_of": self.duplicate_target,
+            "duplicate_target": self.duplicate_target,
+            "reason": self.reason,
             "refusal_reason": self.refusal_reason,
             "call_name": self.call_name,
             "extra_fields": dict(self.extra_fields),
@@ -357,9 +404,12 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
     without `=` or whose left side is not a clean identifier (e.g., an engine
     kernel summary string containing spaces) is kept in `free_tokens`.
     Continuation fragments of free-text fields (`reference_blocker_detail`,
-    `refusal_reason`) that themselves contain `"; "` are rejoined to that field;
-    other non-key segments stay in `free_tokens`. The original `notes` string is
-    always stored verbatim in `raw_notes`.
+    `refusal_reason`) that themselves contain `"; "` are rejoined to that field.
+    In `l2_evidence=2`, `reason=` is always the terminal field of a skipped note,
+    so once `reason=` starts, every remaining `"; "` segment is preserved
+    verbatim as part of `reason` (even if it contains `=`). Other non-key
+    segments stay in `free_tokens`. The original `notes` string is always stored
+    verbatim in `raw_notes`.
     """
     raw = notes or ""
     kv: dict[str, str] = {}
@@ -368,9 +418,13 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
         return ParsedNotes(raw_notes=raw, kv=kv, free_tokens=())
 
     last_free_text_key: str | None = None
+    in_terminal_reason = False
     for segment in raw.split("; "):
         token = segment.strip()
         if not token:
+            continue
+        if in_terminal_reason:
+            kv["reason"] = kv["reason"] + "; " + token
             continue
         if "=" in token:
             key, val = token.split("=", 1)
@@ -378,7 +432,13 @@ def parse_notes_kv(notes: str) -> ParsedNotes:
             if _KEY_RE.match(key_s):
                 if key_s not in kv or kv[key_s] == "":
                     kv[key_s] = val.strip()
-                last_free_text_key = key_s if key_s in ("reference_blocker_detail", "refusal_reason") else None
+                if key_s == "reason":
+                    in_terminal_reason = True
+                    last_free_text_key = None
+                elif key_s in ("reference_blocker_detail", "refusal_reason"):
+                    last_free_text_key = key_s
+                else:
+                    last_free_text_key = None
                 continue
         if last_free_text_key is not None:
             kv[last_free_text_key] = kv[last_free_text_key] + "; " + token
@@ -475,6 +535,7 @@ def adapt_l2_evidence(notes: str) -> L2Evidence:
         diagnostic_basis=extracted["diagnostic_basis"],
         max_gib=_parse_float(extracted["max_gib"]),
         layout=extracted["layout"],
+        layout_relation=extracted["layout_relation"],
         dtype=extracted["dtype"],
         value_source=extracted["value_source"],
         reference_extents=extracted["reference_extents"],
@@ -496,6 +557,7 @@ def adapt_l2_evidence(notes: str) -> L2Evidence:
         planner_route_changed=_parse_bool(extracted["planner_route_changed"]),
         execution_status=extracted["execution_status"],
         duplicate_of=extracted["duplicate_of"],
+        reason=extracted["reason"],
         refusal_reason=extracted["refusal_reason"],
         call_name=extracted["call_name"],
         extra_fields=extra_fields,

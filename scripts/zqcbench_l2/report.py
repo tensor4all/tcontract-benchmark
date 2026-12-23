@@ -35,6 +35,8 @@ import yaml
 
 from . import CAP_BASIS, REPORT_SCHEMA, RUN_SCHEMA
 from .evidence import (
+    EXPECTED_EVIDENCE_VERSION,
+    LAYOUT_RELATION_DUPLICATE_PREFIX,
     L2Evidence,
     TimingRow,
     extract_target_mismatch_rel,
@@ -231,12 +233,18 @@ def _ev_flag(ev: dict[str, Any], key: str) -> bool:
     return isinstance(val, str) and val.strip().lower() in ("1", "true", "yes")
 
 
-def _merge_evidence(ev_list: Sequence[L2Evidence]) -> dict[str, Any]:
-    if not ev_list:
+def _merge_evidence(ev_by_engine: Sequence[tuple[str, L2Evidence]]) -> dict[str, Any]:
+    if not ev_by_engine:
         return {}
-    # Prefer the first entry with l2_evidence present (typically `plan` row).
-    chosen = next((e for e in ev_list if e.present), ev_list[0])
-    return chosen.to_dict()
+    # Prefer `plan` engine's evidence (its `planner_route_*` fields are real
+    # signatures rather than `not_applicable`), falling back to first present.
+    for eng, ev in ev_by_engine:
+        if eng == "plan" and ev.present:
+            return ev.to_dict()
+    for _, ev in ev_by_engine:
+        if ev.present:
+            return ev.to_dict()
+    return ev_by_engine[0][1].to_dict()
 
 
 def build_report(
@@ -276,6 +284,7 @@ def build_report(
     points_summary: list[dict[str, Any]] = []
     # (point_id, engine) -> aggregated timing dict (only from `ok` timing passes)
     timing_index: dict[tuple[str, str], dict[str, Any]] = {}
+    engine_evidence_index: dict[tuple[str, str], dict[str, Any]] = {}
     point_status_index: dict[str, str] = {}
     point_evidence_index: dict[str, dict[str, Any]] = {}
     refusal_checks: list[dict[str, Any]] = []
@@ -348,7 +357,7 @@ def build_report(
 
         # Read raw timing CSVs ONLY for `ok` timing invocations.
         per_engine_passes: dict[str, list[dict[str, Any]]] = {}
-        evidences: list[L2Evidence] = []
+        evidences: list[tuple[str, L2Evidence]] = []
         csv_warnings: list[str] = []
 
         for run_dir, inv in timing_invs:
@@ -366,8 +375,10 @@ def build_report(
                 ms = _row_ms(row)
                 if ms is None:
                     continue
-                evidences.append(row.evidence)
                 eng = row.effective_engine
+                evidences.append((eng, row.evidence))
+                if (pt_id, eng) not in engine_evidence_index and row.evidence.present:
+                    engine_evidence_index[(pt_id, eng)] = row.evidence.to_dict()
                 per_engine_passes.setdefault(eng, []).append({
                     "pass_index": inv.get("pass_index"),
                     "dtype": row.dtype,
@@ -393,6 +404,19 @@ def build_report(
                 {},
             )
         point_evidence_index[pt_id] = ev_dict
+
+        harness_statuses = sorted({
+            str(inv["harness_execution_status"])
+            for _, inv in active_invs
+            if inv.get("harness_execution_status")
+        })
+        if not harness_statuses and ev_dict.get("execution_status"):
+            harness_statuses = [str(ev_dict["execution_status"])]
+        csv_statuses_seen = sorted({
+            str(st)
+            for _, inv in active_invs
+            for st in (inv.get("csv_statuses") or ())
+        })
 
         engines_agg: dict[str, dict[str, Any]] = {}
         for eng, passes in sorted(per_engine_passes.items()):
@@ -441,6 +465,10 @@ def build_report(
             "pair_with": pt_def.get("pair_with"),
             "question": pt_def.get("question", ""),
             "execution_status": point_exec_status,
+            "harness_execution_status": harness_statuses[0] if len(harness_statuses) == 1 else (
+                ",".join(harness_statuses) if harness_statuses else None
+            ),
+            "csv_statuses": csv_statuses_seen,
             "status_reasons": status_reasons,
             "passes_attempted": len(timing_invs),
             "passes_ok": sum(
@@ -544,20 +572,61 @@ def build_report(
             entry["speedup_vs_baseline"] = speedup
             entry["combined_spread"] = combined_spread
 
-            # Quality Gate 1: duplicate / identical resolved layout.
-            dup_of = target_ev.get("duplicate_of")
-            if dup_of:
+            # Quality Gate 0: require `l2_evidence=2` on control points (never guess mixed v1 semantics).
+            if pt_def.get("control") is not None:
+                ev_ver = target_ev.get("evidence_version")
+                if ev_ver != EXPECTED_EVIDENCE_VERSION:
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        f"unsupported l2_evidence version {ev_ver!r} "
+                        f"(requires l2_evidence={EXPECTED_EVIDENCE_VERSION})"
+                    )
+                    pairs_report.append(entry)
+                    continue
+
+            # Quality Gate 1: layout_relation / duplicate / identical resolved layout.
+            layout_rel = target_ev.get("layout_relation")
+            dup_target = target_ev.get("duplicate_target") or target_ev.get("duplicate_of")
+            if layout_rel and layout_rel.startswith(LAYOUT_RELATION_DUPLICATE_PREFIX):
+                preset_name = layout_rel[len(LAYOUT_RELATION_DUPLICATE_PREFIX):].strip() or dup_target
                 entry["verdict"] = VERDICT_UNINFORMATIVE
-                entry["verdict_reason"] = f"duplicate diagnostic point (duplicate_of={dup_of})"
+                entry["verdict_reason"] = (
+                    f"duplicate layout: harness reported layout_relation={layout_rel} "
+                    f"(equivalent to earlier preset {preset_name!r}; not independent layout evidence, "
+                    "descriptive timing retained)"
+                )
+                pairs_report.append(entry)
+                continue
+            if dup_target:
+                entry["verdict"] = VERDICT_UNINFORMATIVE
+                entry["verdict_reason"] = f"duplicate diagnostic point (duplicate_of={dup_target})"
                 pairs_report.append(entry)
                 continue
 
             base_layout = base_ev.get("layout") or _reference_base_tag(base_def.get("equation"))
             target_layout = target_ev.get("layout")
             is_ref_baseline = not base_ev.get("present") and base_def.get("control") is None
-            same_as_base = _ev_flag(target_ev, "same_as_base")
+            is_base_layout_baseline = is_ref_baseline or base_ev.get("layout_relation") == "base"
+            same_as_base = (
+                layout_rel == "same_as_base" or _ev_flag(target_ev, "same_as_base")
+            )
 
             if knob == "layout":
+                if layout_rel == "unavailable":
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        "layout identity gate failed: harness reported layout_relation=unavailable"
+                    )
+                    pairs_report.append(entry)
+                    continue
+                if is_base_layout_baseline and same_as_base:
+                    entry["verdict"] = VERDICT_UNINFORMATIVE
+                    entry["verdict_reason"] = (
+                        "duplicate layout: harness reported layout_relation=same_as_base "
+                        "relative to reference base layout"
+                    )
+                    pairs_report.append(entry)
+                    continue
                 if base_layout and target_layout and base_layout == target_layout:
                     entry["verdict"] = VERDICT_UNINFORMATIVE
                     entry["verdict_reason"] = (
@@ -565,18 +634,11 @@ def build_report(
                     )
                     pairs_report.append(entry)
                     continue
-                if is_ref_baseline and same_as_base:
-                    entry["verdict"] = VERDICT_UNINFORMATIVE
-                    entry["verdict_reason"] = (
-                        "duplicate layout: harness reported same_as_base relative to reference layout"
-                    )
-                    pairs_report.append(entry)
-                    continue
                 if not (base_layout and target_layout):
                     entry["verdict"] = VERDICT_UNINFORMATIVE
                     entry["verdict_reason"] = (
                         "layout identity gate not evaluable (missing explicit layout tag; supply "
-                        "point equation for a reference baseline or pair with an explicit layout base)"
+                        "point equation / --seed-manifest for a reference baseline or pair with an explicit layout base)"
                     )
                     pairs_report.append(entry)
                     continue
@@ -685,11 +747,14 @@ def build_report(
                     pairs_report.append(entry)
                     continue
 
-            # Quality Gate 3: layout planner route change.
-            route_base = target_ev.get("planner_route_base")
-            route_sel = target_ev.get("planner_route_selected")
-            route_changed = target_ev.get("planner_route_changed")
-            if route_changed is None and route_base and route_sel:
+            # Quality Gate 3: layout planner route change (per-engine; ignore `not_applicable`).
+            eng_ev = engine_evidence_index.get((pt_id, eng)) or target_ev
+            route_base = eng_ev.get("planner_route_base")
+            route_sel = eng_ev.get("planner_route_selected")
+            route_changed = eng_ev.get("planner_route_changed")
+            if route_base == "not_applicable" or route_sel == "not_applicable":
+                route_changed = False
+            elif route_changed is None and route_base and route_sel:
                 route_changed = route_base != route_sel
 
             if knob == "layout" and route_changed:
@@ -855,10 +920,12 @@ def render_markdown(report: dict[str, Any]) -> str:
 
     # Per-point execution & l2_evidence summary
     lines.extend([
-        "## Point Execution & `l2_evidence` Summary",
+        "## Point Execution & `l2_evidence=2` Summary",
         "",
-        "| Point ID | Knob | Family | T | `execution_status` | `away_from_reference_extents` | `diagnostic_basis` | `cap_basis` / `cap_policy` | Realized footprint (B) | Route (`base->sel`) | `duplicate_of` |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "(`away_from_reference_extents`: `yes` = differs from reference extents, `no` = equal, `unavailable` = no comparable plan.)",
+        "",
+        "| Point ID | Knob | Family | T | Runner `execution_status` | Harness `execution_status` | `away_from_reference_extents` | `diagnostic_basis` | `value_source` | `cap_basis` / `cap_policy` | Realized footprint (B) | Route (`base->sel`) | `layout_relation` |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ])
     for pt in report.get("points") or ():
         ev = pt.get("evidence") or {}
@@ -870,11 +937,13 @@ def render_markdown(report: dict[str, Any]) -> str:
                 route_str += " (changed)"
         fp = ev.get("footprint")
         fp_str = str(fp) if fp is not None else "—"
+        rel_str = ev.get("layout_relation") or ev.get("duplicate_of") or "—"
+        h_st = pt.get("harness_execution_status") or ev.get("execution_status") or "—"
         lines.append(
             f"| `{pt['point_id']}` | `{pt['knob']}` | `{pt['family']}` | {pt['threads']} | "
-            f"`{pt['execution_status']}` | `{ev.get('away_from_reference_extents') or '—'}` | "
-            f"`{ev.get('diagnostic_basis') or '—'}` | `{cap_str}` | {fp_str} | "
-            f"`{route_str}` | `{ev.get('duplicate_of') or '—'}` |"
+            f"`{pt['execution_status']}` | `{h_st}` | `{ev.get('away_from_reference_extents') or '—'}` | "
+            f"`{ev.get('diagnostic_basis') or '—'}` | `{ev.get('value_source') or '—'}` | `{cap_str}` | {fp_str} | "
+            f"`{route_str}` | `{rel_str}` |"
         )
     lines.append("")
 
@@ -970,6 +1039,8 @@ def write_report_outputs(
         "family",
         "threads",
         "execution_status",
+        "harness_execution_status",
+        "csv_statuses",
         "engine",
         "dtype",
         "passes_ok",
@@ -984,11 +1055,13 @@ def write_report_outputs(
         "macs",
         "away_from_reference_extents",
         "diagnostic_basis",
+        "value_source",
         "cap_basis",
         "footprint",
         "planner_route_base",
         "planner_route_selected",
         "planner_route_changed",
+        "layout_relation",
         "duplicate_of",
         "samples_ms_json",
     ]
@@ -998,6 +1071,8 @@ def write_report_outputs(
         for pt in report.get("points") or ():
             ev = pt.get("evidence") or {}
             engines = pt.get("engines") or {}
+            h_st = pt.get("harness_execution_status") or ev.get("execution_status") or ""
+            csv_st = ",".join(pt.get("csv_statuses") or ())
             if not engines:
                 writer.writerow({
                     "mode": report["mode"],
@@ -1006,6 +1081,8 @@ def write_report_outputs(
                     "family": pt["family"],
                     "threads": pt["threads"],
                     "execution_status": pt["execution_status"],
+                    "harness_execution_status": h_st,
+                    "csv_statuses": csv_st,
                     "engine": "",
                     "dtype": "",
                     "passes_ok": 0,
@@ -1020,6 +1097,7 @@ def write_report_outputs(
                     "macs": "",
                     "away_from_reference_extents": ev.get("away_from_reference_extents") or "",
                     "diagnostic_basis": ev.get("diagnostic_basis") or "",
+                    "value_source": ev.get("value_source") or "",
                     "cap_basis": ev.get("cap_basis") or pt.get("cap_basis") or "",
                     "footprint": ev.get("footprint") if ev.get("footprint") is not None else "",
                     "planner_route_base": ev.get("planner_route_base") or "",
@@ -1027,6 +1105,7 @@ def write_report_outputs(
                     "planner_route_changed": ev.get("planner_route_changed")
                     if ev.get("planner_route_changed") is not None
                     else "",
+                    "layout_relation": ev.get("layout_relation") or "",
                     "duplicate_of": ev.get("duplicate_of") or "",
                     "samples_ms_json": "[]",
                 })
@@ -1039,6 +1118,8 @@ def write_report_outputs(
                     "family": pt["family"],
                     "threads": m["threads"],
                     "execution_status": pt["execution_status"],
+                    "harness_execution_status": h_st,
+                    "csv_statuses": csv_st,
                     "engine": eng,
                     "dtype": m["dtype"],
                     "passes_ok": m["passes_ok"],
@@ -1053,6 +1134,7 @@ def write_report_outputs(
                     "macs": m["macs"] if m["macs"] is not None else "",
                     "away_from_reference_extents": ev.get("away_from_reference_extents") or "",
                     "diagnostic_basis": ev.get("diagnostic_basis") or "",
+                    "value_source": ev.get("value_source") or "",
                     "cap_basis": ev.get("cap_basis") or pt.get("cap_basis") or "",
                     "footprint": ev.get("footprint") if ev.get("footprint") is not None else "",
                     "planner_route_base": ev.get("planner_route_base") or "",
@@ -1060,6 +1142,7 @@ def write_report_outputs(
                     "planner_route_changed": ev.get("planner_route_changed")
                     if ev.get("planner_route_changed") is not None
                     else "",
+                    "layout_relation": ev.get("layout_relation") or "",
                     "duplicate_of": ev.get("duplicate_of") or "",
                     "samples_ms_json": json.dumps(m["samples_ms_by_pass"]),
                 })

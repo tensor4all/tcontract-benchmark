@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import json
 import pathlib
 import re
 import shlex
@@ -259,6 +260,8 @@ class DiagnosticPlan:
     points: tuple[DiagnosticPoint, ...]
     source_path: str | None = None
     source_sha256: str | None = None
+    seed_manifest_path: str | None = None
+    seed_manifest_sha256: str | None = None
 
     def point_by_id(self, point_id: str) -> DiagnosticPoint:
         for pt in self.points:
@@ -276,6 +279,8 @@ class DiagnosticPlan:
             "points": [pt.to_dict() for pt in self.points],
             "source_path": self.source_path,
             "source_sha256": self.source_sha256,
+            "seed_manifest_path": self.seed_manifest_path,
+            "seed_manifest_sha256": self.seed_manifest_sha256,
         }
 
 
@@ -643,11 +648,64 @@ def _validate_defaults(raw: Any, errors: list[str]) -> PlanDefaults:
     )
 
 
+def load_seed_manifest_equations(
+    path: pathlib.Path | str,
+) -> tuple[dict[str, str], str]:
+    """Read `{corpus/case: equation}` from a pinned `zqcbench_seed_manifest.json`.
+
+    Pure stdlib helper used to auto-populate missing plan point `equation` fields
+    and cross-check hand-typed equations without adding runtime dependencies.
+    """
+    manifest_path = pathlib.Path(path)
+    if not manifest_path.is_file():
+        raise PlanValidationError([f"seed manifest file does not exist: {manifest_path}"])
+    raw_bytes = manifest_path.read_bytes()
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    try:
+        doc = json.loads(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise PlanValidationError(
+            [f"failed to parse seed manifest JSON {manifest_path}: {exc}"]
+        ) from exc
+    if not isinstance(doc, Mapping) or not isinstance(doc.get("rows"), list):
+        raise PlanValidationError(
+            [f"seed manifest {manifest_path}: expected JSON object with a 'rows' list"]
+        )
+    equations: dict[str, str] = {}
+    errors: list[str] = []
+    for idx, row in enumerate(doc["rows"]):
+        if not isinstance(row, Mapping):
+            errors.append(f"seed manifest rows[{idx}]: expected object")
+            continue
+        corpus = row.get("corpus")
+        case = row.get("case")
+        eq = row.get("equation")
+        if not (isinstance(corpus, str) and corpus and isinstance(case, str) and case):
+            errors.append(f"seed manifest rows[{idx}]: missing non-empty 'corpus'/'case'")
+            continue
+        if not isinstance(eq, str) or not _EQUATION_RE.match(eq.strip()):
+            errors.append(
+                f"seed manifest rows[{idx}] ({corpus}/{case}): invalid equation {eq!r}"
+            )
+            continue
+        family = f"{corpus}/{case}"
+        if family in equations:
+            errors.append(f"seed manifest rows[{idx}]: duplicate family {family!r}")
+            continue
+        equations[family] = eq.strip()
+    if errors:
+        raise PlanValidationError(errors)
+    return equations, digest
+
+
 def validate_plan_data(
     data: Any,
     *,
     source_path: str | None = None,
     source_sha256: str | None = None,
+    seed_manifest_equations: Mapping[str, str] | None = None,
+    seed_manifest_path: str | None = None,
+    seed_manifest_sha256: str | None = None,
 ) -> DiagnosticPlan:
     """Validate an already-parsed plan dictionary against `zqcbench-l2-plan/v1`."""
     errors: list[str] = []
@@ -779,6 +837,20 @@ def validate_plan_data(
                 if len(set(ea)) != len(ea) or len(set(eb)) != len(eb) or len(set(ec)) != len(ec):
                     errors.append(f"{prefix}.equation: duplicate label within one operand: {equation!r}")
                     equation = None
+
+        if seed_manifest_equations is not None and family:
+            manifest_eq = seed_manifest_equations.get(family)
+            if manifest_eq is None:
+                errors.append(
+                    f"{prefix}.family: {family!r} not found in seed manifest"
+                )
+            elif equation is None:
+                equation = manifest_eq
+            elif equation != manifest_eq:
+                errors.append(
+                    f"{prefix}.equation: {equation!r} does not match seed manifest equation "
+                    f"{manifest_eq!r} for family {family!r}"
+                )
 
         if "threads" in raw_pt:
             threads = _validate_positive_int(raw_pt["threads"], f"{prefix}.threads", errors)
@@ -981,11 +1053,23 @@ def validate_plan_data(
         points=tuple(points),
         source_path=source_path,
         source_sha256=source_sha256,
+        seed_manifest_path=seed_manifest_path,
+        seed_manifest_sha256=seed_manifest_sha256,
     )
 
 
-def load_plan(path: pathlib.Path | str) -> DiagnosticPlan:
-    """Load and strictly validate a `zqcbench-l2-plan/v1` YAML file."""
+def load_plan(
+    path: pathlib.Path | str,
+    *,
+    seed_manifest: pathlib.Path | str | None = None,
+) -> DiagnosticPlan:
+    """Load and strictly validate a `zqcbench-l2-plan/v1` YAML file.
+
+    When `seed_manifest` (`zqcbench_seed_manifest.json`) is supplied, missing
+    point `equation` fields are filled from the manifest by `corpus/case`, and
+    any hand-written `equation` that disagrees with the manifest raises
+    `PlanValidationError`.
+    """
     plan_path = pathlib.Path(path)
     if not plan_path.exists():
         raise PlanValidationError([f"plan file does not exist: {plan_path}"])
@@ -995,7 +1079,20 @@ def load_plan(path: pathlib.Path | str) -> DiagnosticPlan:
         data = yaml.safe_load(raw_bytes.decode("utf-8"))
     except (UnicodeDecodeError, yaml.YAMLError) as exc:
         raise PlanValidationError([f"failed to parse YAML {plan_path}: {exc}"]) from exc
-    return validate_plan_data(data, source_path=str(plan_path), source_sha256=digest)
+    manifest_eqs: dict[str, str] | None = None
+    manifest_sha: str | None = None
+    manifest_path_str: str | None = None
+    if seed_manifest is not None:
+        manifest_eqs, manifest_sha = load_seed_manifest_equations(seed_manifest)
+        manifest_path_str = str(seed_manifest)
+    return validate_plan_data(
+        data,
+        source_path=str(plan_path),
+        source_sha256=digest,
+        seed_manifest_equations=manifest_eqs,
+        seed_manifest_path=manifest_path_str,
+        seed_manifest_sha256=manifest_sha,
+    )
 
 
 def _format_number(val: float) -> str:

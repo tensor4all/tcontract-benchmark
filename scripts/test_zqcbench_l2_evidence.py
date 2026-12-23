@@ -17,7 +17,9 @@ if str(ROOT / "scripts") not in sys.path:
 
 from zqcbench_l2.evidence import (  # noqa: E402
     EXPECTED_CENSUS_COLUMNS,
+    EXPECTED_EVIDENCE_VERSION,
     EXPECTED_TIMING_COLUMNS,
+    HARNESS_EXECUTION_STATUSES,
     CsvFormatError,
     adapt_l2_evidence,
     extract_target_mismatch_rel,
@@ -47,16 +49,19 @@ class TestNotesAndAdapter(unittest.TestCase):
             ("avx512.c64.planar.16x6 16x6 BA 128x256x768 policy=auto align=false",),
         )
 
-    def test_parameterized_current_and_planned_adapter_keys(self) -> None:
+    def test_parameterized_v2_and_legacy_adapter_keys(self) -> None:
         cases = [
             (
-                "current_tcontract_rs_keys",
+                "v2_whole_tensor_work_ok",
                 (
                     "call=pbc_r_ri_gdf_hf_corpus/coulomb.matrix; source=seeded; "
-                    "l2_evidence=1; control=work; target=59606; base_control=none; "
-                    "reference_tier=1; reference_blocker=none; "
-                    "cap_policy=realized; max_gib=48; layout=base; dtype=c64; "
-                    "value_source=seeded; away_from_reference_extents=unverified; "
+                    "l2_evidence=2; execution_status=ok; diagnostic_basis=whole_tensor; "
+                    "control=work; target=59606; base_control=none; "
+                    "reference_tier=1; reference_blocker=none; reference_blocker_detail=none; "
+                    "cap_policy=realized; max_gib=48; cap_basis=operand_footprint_ABC; "
+                    "layout=A=P;B=vuPr;C=vur; dtype=c64; value_source=seeded; "
+                    "layout_relation=base; reference_extents=P:168,r:27,u:58,v:58; "
+                    "reference_c64_footprint=245577984; away_from_reference_extents=yes; "
                     "requested_extents=P:10,u:4,v:4; target_difference=rel=0.004; "
                     "realized_extents=P:10,u:4,v:4; mac=59840; footprint=4096; peak=4096; "
                     "intensity=14.609; planner_route_base=packed; "
@@ -64,46 +69,101 @@ class TestNotesAndAdapter(unittest.TestCase):
                 ),
                 {
                     "present": True,
-                    "evidence_version": "1",
+                    "is_v2": True,
+                    "evidence_version": EXPECTED_EVIDENCE_VERSION,
+                    "execution_status": "ok",
+                    "diagnostic_basis": "whole_tensor",
                     "control": "work",
                     "target": "59606",
                     "cap_policy": "realized",
-                    "cap_basis": None,
-                    "away_from_reference_extents": "unverified",
+                    "cap_basis": "operand_footprint_ABC",
+                    "value_source": "seeded",
+                    "layout_relation": "base",
+                    "duplicate_target": None,
+                    "is_same_as_base": False,
+                    "away_from_reference_extents": "yes",
                     "planner_route_base": "packed",
                     "planner_route_selected": "packed",
                     "planner_route_changed": False,
                     "mac": 59840,
                     "footprint": 4096,
-                    "duplicate_of": None,
-                    "execution_status": None,
                     "mismatch_rel": 0.004,
                 },
             ),
             (
-                "planned_cleanup_pr_keys",
+                "v2_layout_duplicate_of_preset",
                 (
-                    "l2_evidence=1; control=layout; effective_target=reverse; "
-                    "cap_basis=operand_footprint_ABC; diagnostic_basis=tier2_scaled; "
-                    "execution_status=ok; duplicate_of=layout_base; "
-                    "resolved_layout=A=vPu;B=vPu;C=vu; footprint_mismatch_rel=0.015; "
-                    "planner_route_base=packed; planner_route_selected=packed; "
-                    "planner_route_changed=false; future_extra_flag=experimental_v2"
+                    "l2_evidence=2; execution_status=ok; diagnostic_basis=whole_tensor; "
+                    "control=layout; target=grouped:0; base_control=none; "
+                    "cap_policy=realized; max_gib=48; cap_basis=operand_footprint_ABC; "
+                    "layout=A=P;B=rPuv;C=ruv; dtype=c64; value_source=seeded; "
+                    "layout_relation=duplicate_of:reverse; away_from_reference_extents=no; "
+                    "planner_route_base=not_applicable; planner_route_selected=not_applicable; "
+                    "planner_route_changed=not_applicable; future_extra_flag=experimental_v2"
                 ),
                 {
                     "present": True,
-                    "evidence_version": "1",
-                    "control": "layout",
-                    "target": "reverse",
-                    "cap_policy": None,
-                    "cap_basis": "operand_footprint_ABC",
-                    "diagnostic_basis": "tier2_scaled",
-                    "layout": "A=vPu;B=vPu;C=vu",
+                    "is_v2": True,
+                    "evidence_version": "2",
                     "execution_status": "ok",
-                    "duplicate_of": "layout_base",
-                    "planner_route_changed": False,
-                    "mismatch_rel": 0.015,
+                    "control": "layout",
+                    "target": "grouped:0",
+                    "layout_relation": "duplicate_of:reverse",
+                    "duplicate_target": "reverse",
+                    "is_same_as_base": False,
+                    "away_from_reference_extents": "no",
+                    "planner_route_base": "not_applicable",
+                    "planner_route_changed": None,
                     "extra_key": ("future_extra_flag", "experimental_v2"),
+                },
+            ),
+            (
+                "v2_layout_same_as_base",
+                (
+                    "l2_evidence=2; execution_status=ok; diagnostic_basis=whole_tensor; "
+                    "control=layout; target=canonical; layout=A=P;B=vuPr;C=vur; "
+                    "layout_relation=same_as_base; value_source=seeded; "
+                    "away_from_reference_extents=no"
+                ),
+                {
+                    "present": True,
+                    "is_v2": True,
+                    "layout_relation": "same_as_base",
+                    "is_same_as_base": True,
+                    "duplicate_target": None,
+                },
+            ),
+            (
+                "v2_refused_by_policy_with_terminal_reason",
+                (
+                    "l2_evidence=2; execution_status=refused_by_policy; "
+                    "diagnostic_basis=abstract_equation_not_route_slice; "
+                    "control=scale; target=1; reference_tier=2; "
+                    "cap_basis=operand_footprint_ABC; layout_relation=unavailable; "
+                    "away_from_reference_extents=unavailable; "
+                    "reason=plan-only diagnostic must leave reference extents; scale=1 refused"
+                ),
+                {
+                    "present": True,
+                    "is_v2": True,
+                    "execution_status": "refused_by_policy",
+                    "diagnostic_basis": "abstract_equation_not_route_slice",
+                    "layout_relation": "unavailable",
+                    "away_from_reference_extents": "unavailable",
+                    "reason": "plan-only diagnostic must leave reference extents; scale=1 refused",
+                },
+            ),
+            (
+                "legacy_v1_detected_as_non_v2",
+                (
+                    "l2_evidence=1; control=work; target=59606; cap_policy=realized; "
+                    "away_from_reference_extents=unverified"
+                ),
+                {
+                    "present": True,
+                    "is_v2": False,
+                    "evidence_version": "1",
+                    "away_from_reference_extents": "unverified",
                 },
             ),
             (
@@ -111,6 +171,7 @@ class TestNotesAndAdapter(unittest.TestCase):
                 "call=pbc_r_ri_gdf_hf_corpus/coulomb.matrix; source=seeded; avx512.c64.planar",
                 {
                     "present": False,
+                    "is_v2": False,
                     "control": None,
                     "value_source": "seeded",
                     "call_name": "pbc_r_ri_gdf_hf_corpus/coulomb.matrix",
@@ -163,10 +224,12 @@ class TestCsvReaders(unittest.TestCase):
                 "regular_a": "1.0",
                 "regular_b": "1.0",
                 "notes": (
-                    "call=pbc_r_ri_gdf_hf_corpus/exchange.matrix; l2_evidence=1; "
-                    "control=layout; layout=a=uiPr;b=rPiv;c=vu; "
-                    "realized_extents=P:16,i:4,r:8,u:4,v:4; footprint=8192; "
-                    "planner_route_base=packed; planner_route_selected=packed; "
+                    "call=pbc_r_ri_gdf_hf_corpus/exchange.matrix; source=seeded; l2_evidence=2; "
+                    "execution_status=ok; diagnostic_basis=whole_tensor; "
+                    "control=layout; layout=a=uiPr;b=rPiv;c=vu; layout_relation=distinct; "
+                    "value_source=seeded; cap_basis=operand_footprint_ABC; "
+                    "away_from_reference_extents=no; realized_extents=P:16,i:4,r:8,u:4,v:4; "
+                    "footprint=8192; planner_route_base=packed; planner_route_selected=packed; "
                     "planner_route_changed=false"
                 ),
                 "regime": "zqcbench-l2",
@@ -245,7 +308,7 @@ class TestCsvReaders(unittest.TestCase):
                 "plan",
                 "1",
                 "ok",
-                "l2_evidence=1; control=work; target=100",
+                "l2_evidence=2; execution_status=ok; control=work; target=100",
             ]
             self._write_csv(p, list(EXPECTED_CENSUS_COLUMNS), [row])
             rows, diag = read_census_csv(p)
@@ -255,15 +318,10 @@ class TestCsvReaders(unittest.TestCase):
             self.assertEqual(rows[0].evidence.control, "work")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
 class TestFreeTextDetailAndStatusOrder(unittest.TestCase):
     def test_blocker_detail_with_semicolon_space_is_preserved(self) -> None:
         raw = (
-            "l2_evidence=1; control=work; "
+            "l2_evidence=2; execution_status=refused_by_policy; control=work; "
             "reference_blocker_detail=A+B+C 1.2 GiB; 3 call site(s) stated, plan only: tier; "
             "cap_policy=realized; planner_route_changed=true"
         )
@@ -271,6 +329,31 @@ class TestFreeTextDetailAndStatusOrder(unittest.TestCase):
         self.assertIn("1.2 GiB; 3 call site(s) stated", kv["reference_blocker_detail"])
         self.assertEqual(kv["cap_policy"], "realized")
         self.assertEqual(kv["planner_route_changed"], "true")
+
+    def test_terminal_reason_preserves_semicolon_space_and_equals(self) -> None:
+        raw = (
+            "l2_evidence=2; execution_status=unsolvable; control=work; target=0; "
+            "reason=cannot solve work=0; below minimum extent=1; check bounds"
+        )
+        ev = adapt_l2_evidence(raw)
+        self.assertEqual(ev.execution_status, "unsolvable")
+        self.assertEqual(
+            ev.reason,
+            "cannot solve work=0; below minimum extent=1; check bounds",
+        )
+
+    def test_all_harness_execution_statuses_recognized(self) -> None:
+        for st in (
+            "ok",
+            "not_applicable",
+            "unsolvable",
+            "above_cap",
+            "refused_by_policy",
+            "failed",
+        ):
+            self.assertIn(st, HARNESS_EXECUTION_STATUSES)
+            ev = adapt_l2_evidence(f"l2_evidence=2; execution_status={st}; control=work")
+            self.assertEqual(ev.execution_status, st)
 
     def test_unsolvable_precedes_not_applicable_in_status_inference(self) -> None:
         from zqcbench_l2.runner import _infer_non_ok_status
@@ -282,3 +365,11 @@ class TestFreeTextDetailAndStatusOrder(unittest.TestCase):
             _infer_non_ok_status("layout is not applicable here"),
             "not_applicable",
         )
+        self.assertEqual(
+            _infer_non_ok_status("NOT RUN: plan only (tier 2)"),
+            "refused_by_policy",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

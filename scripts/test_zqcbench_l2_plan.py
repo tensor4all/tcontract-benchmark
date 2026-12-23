@@ -235,11 +235,6 @@ class TestCommandGeneration(unittest.TestCase):
                 self.assertIn("--engines", item["zqcbench_argv"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
 class TestHarnessAlignedValidation(unittest.TestCase):
     def _validate_points(self, pts: list[dict]) -> None:
         d = sample_plan_dict()
@@ -279,3 +274,70 @@ class TestHarnessAlignedValidation(unittest.TestCase):
         self.assertEqual(to_dict["equation"], "P,rPuv->ruv")
         with self.assertRaises(PlanValidationError):
             self._validate_points([self._point(equation="bad")])
+
+    def test_seed_manifest_autofills_and_cross_checks_equations(self) -> None:
+        manifest_doc = {
+            "schema": "zqcbench-seed-manifest/2",
+            "rows": [
+                {
+                    "corpus": "pbc_r_ri_gdf_hf_corpus",
+                    "case": "coulomb.matrix",
+                    "equation": "P,rPuv->ruv",
+                },
+                {
+                    "corpus": "pbc_rccsd_corpus",
+                    "case": "t2.vvvv",
+                    "equation": "ijcd,abcd->ijab",
+                },
+                {
+                    "corpus": "pbc_rccsd_corpus",
+                    "case": "energy.w",
+                    "equation": "ijab,ijab->",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            manifest_path = t / "zqcbench_seed_manifest.json"
+            manifest_path.write_text(json.dumps(manifest_doc), encoding="utf-8")
+
+            # Auto-fill missing equations cleanly.
+            plan_path = t / "plan.yaml"
+            plan_path.write_text(yaml.safe_dump(sample_plan_dict()), encoding="utf-8")
+            loaded = load_plan(plan_path, seed_manifest=manifest_path)
+            self.assertEqual(loaded.point_by_id("ref_coulomb_t1").equation, "P,rPuv->ruv")
+            self.assertEqual(loaded.point_by_id("t2_layout_rev_t4").equation, "ijcd,abcd->ijab")
+            self.assertEqual(loaded.point_by_id("guard_above_cap").equation, "ijab,ijab->")
+            self.assertIsNotNone(loaded.seed_manifest_sha256)
+
+            # Matching explicit equation succeeds.
+            d_ok = sample_plan_dict()
+            d_ok["points"][0]["equation"] = "P,rPuv->ruv"
+            p_ok = t / "plan_ok.yaml"
+            p_ok.write_text(yaml.safe_dump(d_ok), encoding="utf-8")
+            self.assertEqual(
+                load_plan(p_ok, seed_manifest=manifest_path).point_by_id("ref_coulomb_t1").equation,
+                "P,rPuv->ruv",
+            )
+
+            # Mismatched explicit equation raises PlanValidationError.
+            d_bad = sample_plan_dict()
+            d_bad["points"][0]["equation"] = "rPiu,rPiv->uv"
+            p_bad = t / "plan_bad.yaml"
+            p_bad.write_text(yaml.safe_dump(d_bad), encoding="utf-8")
+            with self.assertRaises(PlanValidationError) as ctx:
+                load_plan(p_bad, seed_manifest=manifest_path)
+            self.assertIn("does not match seed manifest equation", str(ctx.exception))
+
+            # Unknown family not in manifest raises PlanValidationError.
+            d_unknown = sample_plan_dict()
+            d_unknown["points"][0]["family"] = "unknown_corpus/missing_case"
+            p_unk = t / "plan_unk.yaml"
+            p_unk.write_text(yaml.safe_dump(d_unknown), encoding="utf-8")
+            with self.assertRaises(PlanValidationError) as ctx2:
+                load_plan(p_unk, seed_manifest=manifest_path)
+            self.assertIn("not found in seed manifest", str(ctx2.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

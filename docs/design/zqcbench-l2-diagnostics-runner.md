@@ -9,15 +9,14 @@ This tool (`scripts/zqcbench_l2/`) is strictly **diagnostic-only**:
 - **Zero overlap with timing-v2 publication**: It does not invoke `scripts/v2/record_run.py`, `publish_report.py`, `publish.sh`, or `gen_index.py`; does not read or modify `benchmarks/suites-v2/zqcbench.yaml`, `benchmarks/campaign-*.yaml`, `benchmarks/profiles.yaml`, `pins/`, `data/v2-results/`, or `result-v2/`.
 - **Distinct from candidate scoring**: Verdicts (`confirmed`, `unresolved`, `uninformative`) judge whether a control mechanism validly discriminates its declared dimension, not whether an algorithm candidate achieved a speedup.
 
-## Decoupling From the Parallel `tcontract-rs` L2 Cleanup PR
+## Contract Alignment With Merged `tcontract-rs` `815b8b75` (`l2_evidence=2`)
 
-The `tcontract-rs` harness is concurrently refining L2 `--control` semantics (plan-only abstract work, Tier-2 reference layout, layout deduplication, operand footprint guard, `value_source`/`away` consistency, non-zero exit on empty diagnostics, and separation of `execution_status` vs verdict).
+The upstream L2 cleanup PR (`tensor4all/tcontract-rs#285`, merged at `815b8b75b3990090d2570221c7cd4bbc87b15c99`) finalized the **`l2_evidence=2`** contract (documented in `tcontract-rs` `docs/design/zqcbench-l2-controls.md`). Per that specification, this runner **requires `l2_evidence=2`** on control points and refuses legacy `l2_evidence=1` rows instead of guessing mixed semantics.
 
-To avoid coupling this runner to unsettled enum names:
-
-1. **Loose `key=value` notes parser** (`scripts/zqcbench_l2/evidence.py`): splits `notes` on `"; "` (preserving bare `;` inside values such as `layout=a=uiPr;b=rPiv;c=vu`) and partitions each token on the first `"="`. Unrecognized keys are retained in `extra_fields`, non-`k=v` kernel summaries in `free_tokens`, and the verbatim `raw_notes` string is always preserved.
-2. **Centralized adapter map** (`ADAPTER_KEY_MAP` in `evidence.py`): maps both current `tcontract-rs` keys (`cap_policy`, `away_from_reference_extents`, `planner_route_*`, `target_difference`, ...) and planned keys (`cap_basis`, `diagnostic_basis`, `execution_status`, `duplicate_of`, `resolved_layout`, `footprint_mismatch_rel`) into a single normalized `L2Evidence` dataclass. Reconciling final upstream key names requires editing only `ADAPTER_KEY_MAP`.
+1. **Loose `key=value` notes parser** (`scripts/zqcbench_l2/evidence.py`): splits `notes` on `"; "` (preserving bare `;` inside values such as `layout=a=uiPr;b=rPiv;c=vu`) and partitions each token on the first `"="`. Continuation fragments of `reference_blocker_detail` and `refusal_reason` are rejoined, and once the terminal `reason=` key begins on a skipped note, every remaining `"; "` segment is retained verbatim inside `reason` (even if it contains `=`). Unrecognized keys stay in `extra_fields`, non-`k=v` kernel summaries in `free_tokens`, and `raw_notes` is preserved verbatim.
+2. **Centralized adapter map** (`ADAPTER_KEY_MAP` in `evidence.py`): maps `l2_evidence=2` fields (`execution_status`, `diagnostic_basis`, `cap_basis=operand_footprint_ABC`, `cap_policy`, `value_source=seeded`, `layout`, `layout_relation`, `away_from_reference_extents=yes|no|unavailable`, `reference_extents`, `realized_extents`, `footprint`, `mac`, `planner_route_*`, terminal `reason`) into one normalized `L2Evidence` dataclass. `duplicate_target` is derived directly from `layout_relation=duplicate_of:<preset>`.
 3. **Standard-library `csv` parsing**: consumes the canonical 33-column timing CSV header and 12-column census CSV header without reordering them, while emitting explicit `CsvDiagnostics` for missing, extra, or reordered columns.
+4. **Optional `--seed-manifest` equation helper** (`plan.py`): loads `{corpus/case: equation}` from a pinned `zqcbench_seed_manifest.json` using stdlib `json`, auto-fills missing point `equation` fields, and raises `PlanValidationError` if a hand-typed `equation` disagrees with the manifest or if a `family` is absent. Mock plans remain runnable without `--seed-manifest`.
 
 ## Execution & Safety Model
 
@@ -32,13 +31,31 @@ To avoid coupling this runner to unsettled enum names:
 
 ## Separation of `execution_status` and `verdict`
 
-- **`execution_status`** (classified per invocation in `runner.py`): `ok`, `refused_expected`, `refusal_mismatch`, `above_cap`, `not_applicable`, `unsolvable`, `timeout`, `failed`.
-  - For `expect: run`, exit code `0` with `0` `ok` rows or missing requested engines/L2 diagnostic tags (`@l2=` / `zqcbench-l2`) is classified as `failed` and excluded from timing aggregation.
-  - For `expect: refuse`, expected exit code set and reason substrings are checked against stdout, stderr, and census notes; mismatches raise `refusal_mismatch` alerts.
+### Runner session status vs. harness `execution_status` (`l2_evidence=2`)
+
+The runner always stores raw CSV `status` values (`ok`/`skipped`) in `csv_statuses` and the explicit harness `l2_evidence=2` `execution_status` in `harness_execution_status`, prioritizing the explicit harness value over free-text fallback:
+
+| Plan `expect` | Harness exit / `l2_evidence=2` `execution_status` | Runner `execution_status` | Enters timing stats? |
+|---|---|---|---|
+| `run` | Exit `0`, all requested engines `ok`, `l2_evidence=2`, `execution_status=ok` | `ok` | Yes |
+| `run` | Exit non-zero (`3` incomplete / `1` failed) with explicit `refused_by_policy` | `refused_by_policy` | No |
+| `run` | Exit non-zero with explicit `above_cap` / `not_applicable` / `unsolvable` / `failed` | Same explicit status | No |
+| `run` | Exit `0` with `0` `ok` rows, missing engine, v1 `l2_evidence`, or CSV error | `failed` | No |
+| `run` / `refuse` | Subprocess timeout | `timeout` | No |
+| `refuse` | Non-zero exit in allowed set (default `1, 2, 3`), `0` `ok` rows, all `reason_contains` matched | `refused_expected` | No |
+| `refuse` | Exit `0`, unexpected exit code, any `ok` row, or missing `reason_contains` substring | `refusal_mismatch` (alert) | No |
+
+### `layout_relation` and Offline Verdicts
+
 - **`verdict`** (computed offline in `report.py` from `ok` timing passes only):
-  - `uninformative`: endpoint did not succeed, duplicate or identical resolved layout, footprint/target mismatch exceeding `footprint_mismatch_tol` (default 1%), insufficient distinct levels, or `layout` planner route change when `allow_route_change_for_layout_packing` is false (while still reporting descriptive `layout+route` total-effect numbers).
+  - `uninformative`: endpoint did not succeed; control evidence is not `l2_evidence=2`; `layout_relation=duplicate_of:<preset>` (equivalent to an earlier preset — not counted as independent layout evidence while retaining descriptive timing data); `layout_relation=same_as_base` relative to a reference/base baseline (or explicit `layout=` tag equal to baseline / `equation`-derived `base_order`); `layout_relation=unavailable`; non-evaluable identity/footprint-equivalence gates; footprint/target mismatch exceeding `footprint_mismatch_tol` (default 1%); insufficient distinct levels; or `layout` planner route change on `plan` when `allow_route_change_for_layout_packing` is false (while still reporting descriptive `layout+route` total-effect numbers; `planner_route_*=not_applicable` on non-planner engines such as `tblis` is never treated as a route change).
   - `unresolved`: relative difference falls within combined measurement spread (never described as "no difference").
   - `confirmed`: all quality gates pass and the observable cleanly separates beyond measurement spread (or a `refuse` guard triggered as expected).
+
+### Runtime `away_from_reference_extents` and `diagnostic_basis`
+
+- `away_from_reference_extents` reports literal `yes` (realized extents differ from reference), `no` (equal), or `unavailable` (no comparable plan) — never `unverified`.
+- `value_source` is always `seeded`; `cap_basis` is `operand_footprint_ABC`; `diagnostic_basis` is one of `whole_tensor`, `route_slice`, `abstract_equation_not_route_slice`, or `reference_declaration`.
 
 ## Provenance & Mock Guards in Offline Reports
 

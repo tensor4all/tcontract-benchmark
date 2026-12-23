@@ -30,7 +30,7 @@ def _parse_cpu_sets(items: Sequence[str] | None) -> dict[int, str]:
 
 
 def _cmd_plan(args: argparse.Namespace) -> int:
-    plan = load_plan(args.plan)
+    plan = load_plan(args.plan, seed_manifest=args.seed_manifest)
     cpu_sets = _parse_cpu_sets(args.cpu_set)
     commands = build_plan_commands(
         plan,
@@ -67,7 +67,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
 
 
 def _cmd_execute(args: argparse.Namespace, phase: str) -> int:
-    plan = load_plan(args.plan)
+    plan = load_plan(args.plan, seed_manifest=args.seed_manifest)
     cpu_sets = _parse_cpu_sets(args.cpu_set)
     cfg = RunConfig(
         plan=plan,
@@ -127,6 +127,11 @@ def build_parser() -> argparse.ArgumentParser:
     # plan (dry-run)
     p_plan = sub.add_parser("plan", help="Validate plan YAML and print dry-run commands.")
     p_plan.add_argument("--plan", required=True, help="Path to zqcbench-l2-plan/v1 YAML.")
+    p_plan.add_argument(
+        "--seed-manifest",
+        default=None,
+        help="Optional zqcbench_seed_manifest.json to auto-fill and cross-check point equations.",
+    )
     p_plan.add_argument("--binary", default="zqcbench", help="Path to zqcbench binary.")
     p_plan.add_argument("--out", default="l2-run", help="Target output directory for planned paths.")
     p_plan.add_argument(
@@ -152,6 +157,11 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         p_exec = sub.add_parser(name, help=help_text)
         p_exec.add_argument("--plan", required=True, help="Path to zqcbench-l2-plan/v1 YAML.")
+        p_exec.add_argument(
+            "--seed-manifest",
+            default=None,
+            help="Optional zqcbench_seed_manifest.json to auto-fill and cross-check point equations.",
+        )
         p_exec.add_argument("--binary", required=True, help="Path to zqcbench binary.")
         p_exec.add_argument("--out", required=True, help="Output directory (outside data/v2-results).")
         p_exec.add_argument(
