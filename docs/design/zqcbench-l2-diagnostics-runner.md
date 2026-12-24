@@ -35,12 +35,16 @@ The upstream L2 cleanup PR (`tensor4all/tcontract-rs#285`, merged at `815b8b75b3
 
 The runner always stores raw CSV `status` values (`ok`/`skipped`) in `csv_statuses` and the explicit harness `l2_evidence=2` `execution_status` in `harness_execution_status`, prioritizing the explicit harness value over free-text fallback:
 
+A timeout is classified first and a CSV parse error (timing or census) second, whatever the exit code; the other rows apply only when neither occurred.
+
 | Plan `expect` | Harness exit / `l2_evidence=2` `execution_status` | Runner `execution_status` | Enters timing stats? |
 |---|---|---|---|
 | `run` | Exit `0`, all requested engines `ok`, `l2_evidence=2`, `execution_status=ok` | `ok` | Yes |
 | `run` | Exit non-zero (`3` incomplete / `1` failed) with explicit `refused_by_policy` | `refused_by_policy` | No |
 | `run` | Exit non-zero with explicit `above_cap` / `not_applicable` / `unsolvable` / `failed` | Same explicit status | No |
-| `run` | Exit `0` with `0` `ok` rows, missing engine, v1 `l2_evidence`, or CSV error | `failed` | No |
+| `run` | Exit `0` with `0` `ok` rows, missing engine, or v1 `l2_evidence` | `failed` | No |
+| `run` | CSV parse error, any exit code | `failed` | No |
+| `refuse` | CSV parse error, even if the exit code and reason match | `refusal_mismatch` (alert) | No |
 | `run` / `refuse` | Subprocess timeout | `timeout` | No |
 | `refuse` | Non-zero exit in allowed set (default `1, 2, 3`), `0` `ok` rows, all `reason_contains` matched | `refused_expected` | No |
 | `refuse` | Exit `0`, unexpected exit code, any `ok` row, or missing `reason_contains` substring | `refusal_mismatch` (alert) | No |
