@@ -142,6 +142,11 @@ def main():
             ])
         return 3
 
+    if family == "sim/malformed_refusal":
+        pathlib.Path(args.census_csv).write_text("invalid,header\\ninvalid,row\\n", encoding="utf-8")
+        sys.stderr.write("NOT RUN: above --max-gib\\n")
+        return 3
+
     if family == "sim/policy_refused_case":
         ev = (
             f"l2_evidence=2; execution_status=refused_by_policy; "
@@ -726,6 +731,79 @@ class TestMockEndToEndWorkflow(unittest.TestCase):
             encoding="utf-8",
         )
         return tblis_root, providers
+
+    def _run_points(self, out: pathlib.Path, points: list[dict]) -> dict:
+        plan = _full_plan()
+        plan["points"] = points
+        path = out.with_suffix(".yaml")
+        path.write_text(yaml.safe_dump(plan), encoding="utf-8")
+        return execute_session(RunConfig(
+            plan=load_plan(path), binary=write_fake_binary(out.parent / "zqcbench"),
+            out_dir=out, phase="timing", execute=True, mode="mock",
+        ))
+
+    def test_report_rejects_point_id_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            one, two = pathlib.Path(tmp) / "one", pathlib.Path(tmp) / "two"
+            point = _full_plan()["points"][0]
+            self._run_points(one, [point])
+            self._run_points(two, [dict(point, threads=4)])
+            with self.assertRaises(ReportError) as error:
+                build_report([one, two])
+            for text in (point["id"], str(one), str(two)):
+                self.assertIn(text, str(error.exception))
+
+    def test_duplicate_thread_levels_do_not_satisfy_min_levels(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "run"
+            points = {p["id"]: p for p in _full_plan()["points"]}
+            target = dict(points["threads_t4"], min_levels=3)
+            self._run_points(out, [points[target["pair_with"]], target,
+                                   dict(target, id="threads_t4_duplicate")])
+            pair = next(p for p in build_report([out])["pairs"]
+                        if p["target_id"] == target["id"] and p["engine"] == "plan")
+            self.assertEqual(pair["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertIn("2 < required min_levels=3", pair["verdict_reason"])
+
+    def test_dtype_levels_use_timing_rows_without_dtype_expectations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "run"
+            base = dict(_full_plan()["points"][0], expect="run")
+            target = dict(base, id="dtype_f64", knob="dtype", control="dtype=f64",
+                          pair_with=base["id"], min_levels=2)
+            self._run_points(out, [base, target])
+            pair = next(p for p in build_report([out])["pairs"] if p["engine"] == "plan")
+            self.assertIn(pair["verdict"], (VERDICT_CONFIRMED, VERDICT_UNRESOLVED))
+
+    def test_equal_footprint_does_not_hide_layout_extent_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "run"
+            points = {p["id"]: p for p in _full_plan()["points"]}
+            base = dict(points["layout_route_changed"], pair_with=None)
+            target = dict(points["layout_interleaved_ok"], pair_with=base["id"])
+            manifest = self._run_points(out, [base, target])
+            for inv in manifest["invocations"]:
+                if inv["point_id"] == base["id"]:
+                    path = out / inv["csv_path"]
+                    text = path.read_text(encoding="utf-8")
+                    self.assertIn("realized_extents=P:16,u:8,v:8", text)
+                    path.write_text(text.replace("realized_extents=P:16,u:8,v:8",
+                                                 "realized_extents=P:16,u:4,v:16"), encoding="utf-8")
+            report = build_report([out])
+            self.assertEqual([p["evidence"]["footprint"] for p in report["points"]], [16384, 16384])
+            pair = next(p for p in report["pairs"] if p["engine"] == "plan")
+            self.assertEqual(pair["verdict"], VERDICT_UNINFORMATIVE)
+            self.assertIn("realized extents differ", pair["verdict_reason"])
+
+    def test_expected_refusal_rejects_unparseable_csv(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "run"
+            point = next(p for p in _full_plan()["points"] if p["id"] == "guard_above_cap")
+            manifest = self._run_points(out, [dict(point, family="sim/malformed_refusal")])
+            inv = manifest["invocations"][0]
+            self.assertEqual(inv["execution_status"], EXECUTION_STATUS_REFUSAL_MISMATCH)
+            self.assertIn("CSV parse error", " ".join(inv["status_reasons"]))
+            self.assertTrue(build_report([out])["refusal_checks"][0]["alert"])
 
     def test_full_mock_precheck_timing_and_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

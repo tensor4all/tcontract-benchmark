@@ -407,6 +407,8 @@ def classify_invocation(
     combined_text = "\n".join(all_notes)
 
     if point.expect.outcome == "refuse":
+        if csv_error is not None:
+            reasons.append(f"CSV parse error: {csv_error}")
         ok_timing = [r for r in (timing_rows or ()) if r.status == "ok"]
         ok_census = [r for r in (census_rows or ()) if r.status == "ok"]
         if exit_code == 0:
