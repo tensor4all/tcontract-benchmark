@@ -59,6 +59,9 @@ jobs:
         # becomes, the refusals, and the suite `main` emits from a stand-in harness. The canonical
         # zqcbench suite is generated on the measurement host from the pinned build and committed.
         run: python3 -m unittest scripts/test_gen_suite_from_census.py
+      - name: The ZQCBench L2 diagnostic runner and report keep their evidence gates
+        # Mock-only: the plan, evidence and end-to-end tests need no harness binary and time nothing.
+        run: python3 -m unittest discover -s scripts -p 'test_zqcbench_l2_*.py'
       - name: Every recorded run manifest validates
         run: |
           shopt -s nullglob
