@@ -4,7 +4,7 @@
 #SBATCH -n 1
 #SBATCH -c 16
 #SBATCH --exclusive
-#SBATCH -t 00:10:00
+#SBATCH -t 00:05:00
 # Single-cell exclusive perf job for p264.1 (tcontract-rs#160) on evo2.
 # Usage: sbatch ... cell.sbatch <dtype: f64|f32|c64|c32> <threads: 1|4>
 set -euo pipefail
@@ -44,6 +44,9 @@ dirty="$(git -C "$P264_TCONTRACT_DIR" status --porcelain --untracked-files=no)"
 rev="$(git -C "$P264_TCONTRACT_DIR" rev-parse HEAD)"
 [[ "$rev" == "$P264_REV" ]] || evo2_die "checkout rev $rev != built rev $P264_REV"
 
+# Capture total online host CPU count before pinning the observer shell to one L3 domain.
+NPROC_VAL="$(nproc --all)"
+
 # Pin the job shell / observer strictly to the OTHER L3 domain (CPUs 8-15 on evo2)
 # so observer processes never touch the measured domain (CPUs 0-7).
 l3_0=$(< /sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list)
@@ -57,7 +60,6 @@ mkdir -p "$WORK_DIR/results" "$WORK_DIR/logs"
 OUT_CSV="$WORK_DIR/results/cell-${DTYPE}-${THREADS}t-job${SLURM_JOB_ID}.csv"
 GUARD_LOG="$WORK_DIR/logs/guard-${DTYPE}-${THREADS}t-job${SLURM_JOB_ID}.log"
 HOST_NAME="$(hostname)"
-NPROC_VAL="$(nproc)"
 read -r cur_khz < /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq
 CUR_MHZ=$(( (cur_khz + 500) / 1000 ))
 

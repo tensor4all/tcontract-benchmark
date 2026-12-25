@@ -22,7 +22,7 @@ use strided_view::{StridedView, StridedViewMut};
 use tcontract::api::{DType, DotGeneral, LayoutSpec, OperandSpec, Problem, Scalar};
 use tcontract::{FaerLimit, Plan, PlanConfig, Reason};
 use tcontract_exec::{ArenaProvider, BatchPolicy, Exec, Pool};
-use tcontract_kernel::{Element, Real};
+use tcontract_kernel::Element;
 
 const THREAD_ENV_VARS: [&str; 3] = [
     "RAYON_NUM_THREADS",
