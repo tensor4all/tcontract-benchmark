@@ -762,8 +762,12 @@ class BlindSpotsTest(unittest.TestCase):
                       f"1 call(s) of `ijab,ijab->`", text)
         self.assertIn("scope declared, recording none; not run: tier 2.", text)
         self.assertIn("2 row(s) are in `zqcbench-tier-2`, which no population names", text)
-        self.assertIn(f"the 4 row(s) of tier 1, as large as A+B+C {SIZE['demo4/too.big']} "
-                      f"(`demo4/too.big`)", text)
+        self.assertIn("Ordinary reference tier-2 rows may run only in an explicit `--tiers 2` "
+                      "run without a control, and only where `--max-gib` permits and the row "
+                      "is not plan-only; L2 tier-2 control rules are unchanged.", text)
+        self.assertIn(f"the 4 row(s) of routine tier 1, which form the L1 population, as large "
+                      f"as A+B+C {SIZE['demo4/too.big']} (`demo4/too.big`)", text)
+        self.assertIn("2 tier-2 row(s) (big-memory or big-compute) are outside routine L1", text)
         self.assertIn("2 row(s) `measured_reference`", text)
         self.assertIn("4 `declared`", text)
         # The census is all-seeded; the recorded operands are external evidence, counted

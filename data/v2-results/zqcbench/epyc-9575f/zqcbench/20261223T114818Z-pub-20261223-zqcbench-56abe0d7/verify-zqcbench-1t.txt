@@ -1,0 +1,542 @@
+# threads: requested=1 pool=1 budget=1
+host        : helium
+target      : x86_64 / linux
+cpu features: avx2 fma avx512f avx512dq 
+tuning class: amd512 (menu isa Avx512; compiled order, no measurement on this class), default menu f64=avx512.f64.real.24x8 f32=avx512.f32.real.48x8 c64=avx512.c64.planar.16x6 c32=avx512.c32.planar.32x6
+caches      : L1=48KiB/12-way/2sh L2=1024KiB/16-way/2sh L3=32768KiB/16-way/16sh (via sysfs), blocking=legacy
+l3 domains  : t1=1
+baselines   : tblis=true blas=false
+tblis       : abi 2.x, 1 thread(s)
+base seed   : 0x1352908 (the manifest's default)
+cpu         : AMD EPYC 9575F 64-Core Processor
+profile     : release
+core set    : not pinned
+build flags : not recorded
+tcontract-rs: not recorded
+seed corpus : source manifest 67f214271b8fa1b5 from corpus commit ccb5d4bdddb8c4799e53ecbe89ab0b915550d4b4
+operands    : every row on the seed generator; the application's recorded operands are external evidence the corpus repository keeps, and this binary does not load them
+engines     : plan,tblis at 1 thread(s)
+timing      : execute only; 5 reps, 1500 ms priming, statistic Best; operand generation outside the timed region
+
+== the manifest: 70 rows, tier by tier
+                                                   row | tier |      A+B+C | sel |                            here 
+-------------------------------------------------------+------+------------+-----+---------------------------------
+                pbc_r_ri_gdf_hf_corpus/exchange.matrix |    1 |   32.2 MiB | yes | seeded at the reference extents 
+            pbc_r_ri_gdf_hf_corpus/coulomb.aux_density |    1 |  234.2 MiB | yes | seeded at the reference extents 
+                 pbc_r_ri_gdf_hf_corpus/coulomb.matrix |    1 |  234.2 MiB | yes | seeded at the reference extents 
+                 pbc_r_ri_gdf_hf_corpus/energy.coulomb |    1 |    2.8 MiB | yes | seeded at the reference extents 
+                     cd_ri_ao2mo_corpus/df.mo_vir_left |    1 |   16.7 MiB | yes | seeded at the reference extents 
+                     cd_ri_ao2mo_corpus/df.mo_vv_right |    1 |   15.6 MiB | yes | seeded at the reference extents 
+                     cd_ri_ao2mo_corpus/df.mo_occ_left |    1 |    9.2 MiB | yes | seeded at the reference extents 
+                     cd_ri_ao2mo_corpus/df.mo_vo_right |    1 |    8.6 MiB | yes | seeded at the reference extents 
+                   pbc_r_ri_bse_corpus/response.static |    1 |   30.3 MiB | yes | seeded at the reference extents 
+                       pbc_r_ri_bse_corpus/bse.coulomb |    1 |  548.9 MiB | yes | seeded at the reference extents 
+                         pbc_r_ri_bse_corpus/bse.sigma |    1 |  519.2 MiB | yes | seeded at the reference extents 
+                      pbc_r_ri_bse_corpus/bse.screened |    1 |    8.2 MiB | yes | seeded at the reference extents 
+                     pbc_r_ri_bse_corpus/screened.left |    1 |    1.3 MiB | yes | seeded at the reference extents 
+                      pbc_r_ri_gw_corpus/screened.left |    1 |  466.1 MiB | yes | seeded at the reference extents 
+                     pbc_r_ri_gw_corpus/sigma.contract |    1 |   20.2 MiB | yes | seeded at the reference extents 
+                        pbc_r_ri_gw_corpus/sigma.green |    1 |    3.0 MiB | yes | seeded at the reference extents 
+                              pbc_rccsd_corpus/t2.vvvv |    2 |   93.4 GiB |     |     NOT RUN: plan only (tier 2) 
+                    pbc_rccsd_corpus/t2.wvoov_exchange |    2 |    1.5 GiB |     |                 NOT RUN: tier 2 
+                             pbc_rccsd_corpus/wvvvv.t1 |    2 |   99.2 GiB |     |     NOT RUN: plan only (tier 2) 
+                             pbc_rccsd_corpus/energy.w |    1 |   27.4 GiB | yes | seeded at the reference extents 
+                             pbc_rccsd_corpus/t1.svovv |    1 |    7.3 GiB | yes | seeded at the reference extents 
+                               pbc_rccsd_corpus/t2.lvv |    1 |    1.0 GiB | yes | seeded at the reference extents 
+                     pbc_rccsd_corpus/wvovo.t1_virtual |    1 |    7.3 GiB | yes | seeded at the reference extents 
+                          pbc_rccsd_corpus/t2.occupied |    1 |  557.4 MiB | yes | seeded at the reference extents 
+                             pbc_rccsd_corpus/lac.vovv |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                         pbc_rccsd_corpus/t1.fov_theta |    1 |  519.2 MiB | yes | seeded at the reference extents 
+                         pbc_rccsd_corpus/tau.t1_outer |    1 |  519.2 MiB | yes | seeded at the reference extents 
+                pbc_rccsd_t_corpus/T.connected.virtual |    1 |  164.1 MiB | yes | seeded at the reference extents 
+               pbc_rccsd_t_corpus/T.connected.occupied |    1 |  154.5 MiB | yes | seeded at the reference extents 
+                     pbc_rccsd_t_corpus/T.disconnected |    1 |  154.5 MiB | yes | seeded at the reference extents 
+             complex_ri_ghf_gks_corpus/exchange.metric |    1 |  255.8 MiB | yes | seeded at the reference extents 
+             complex_ri_ghf_gks_corpus/exchange.matrix |    1 |  254.3 MiB | yes | seeded at the reference extents 
+ complex_ri_ghf_gks_corpus/exchange.occupied_transform |    1 | 1015.1 MiB | yes | seeded at the reference extents 
+         complex_ri_ghf_gks_corpus/coulomb.aux_density |    1 |  222.6 MiB | yes | seeded at the reference extents 
+              complex_ri_ghf_gks_corpus/coulomb.metric |    1 |    3.4 MiB | yes | seeded at the reference extents 
+                complex_ri_ghf_gks_corpus/energy.trace |    1 |    3.8 MiB | yes | seeded at the reference extents 
+    complex_jk_response_corpus/response.coulomb.matrix |    1 |   14.3 GiB | yes | seeded at the reference extents 
+                     cd_x2camf_ccsd_corpus/t1.cd_inner |    2 |    3.8 GiB |     |                 NOT RUN: tier 2 
+                cd_x2camf_ccsd_corpus/wmbej.cd_outer_m |    2 |    4.7 GiB |     |                 NOT RUN: tier 2 
+                          cd_x2camf_ccsd_corpus/t2.foo |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                  cd_x2camf_ccsd_corpus/fae.cd_outer_o |    1 |  414.7 MiB | yes | seeded at the reference extents 
+                     cd_x2camf_ccsd_corpus/t1.cd_outer |    1 |    1.4 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_ccsd_corpus/t2.tprime_inner |    1 |    1.4 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_ccsd_corpus/energy.tau_oovv |    1 |    6.8 GiB | yes | seeded at the reference extents 
+              cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer |    1 |    3.4 GiB | yes | seeded at the reference extents 
+                  cd_x2camf_ccsd_corpus/fae.cd_inner_v |    1 |  211.0 MiB | yes | seeded at the reference extents 
+                       cd_x2camf_ccsd_corpus/ao.ladder |    2 |   20.0 GiB |     |                 NOT RUN: tier 2 
+                   cd_x2camf_ccsd_corpus/ao.eri_direct |    2 |   18.4 GiB |     |                 NOT RUN: tier 2 
+          cd_x2camf_ccsd_corpus/ao.virtual_transform_e |    1 |    5.5 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_ccsd_corpus/t2.ao_project_b |    1 |    5.5 GiB | yes | seeded at the reference extents 
+                cd_x2camf_eom_ccsd_corpus/sigma2.wovvo |    2 |   10.2 GiB |     |                 NOT RUN: tier 2 
+       cd_x2camf_eom_ccsd_corpus/quartic.response_oovv |    2 |    6.9 GiB |     |                 NOT RUN: tier 2 
+                 cd_x2camf_eom_ccsd_corpus/quartic.tau |    2 |    6.9 GiB |     |                 NOT RUN: tier 2 
+                  cd_x2camf_eom_ccsd_corpus/i7.t1_oovv |    1 |   23.9 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_eom_ccsd_corpus/response.t4 |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                   cd_x2camf_eom_ccsd_corpus/sigma1.i7 |    1 |   23.9 GiB | yes | seeded at the reference extents 
+                  cd_x2camf_eom_ccsd_corpus/sigma2.fvv |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                   cd_x2camf_eom_ccsd_corpus/sigma2.i3 |    1 |   23.9 GiB | yes | seeded at the reference extents 
+                   cd_x2camf_eom_ccsd_corpus/sigma2.t2 |    1 |    6.8 GiB | yes | seeded at the reference extents 
+            cd_x2camf_eom_ccsd_corpus/ao.t1_correction |    1 |    4.0 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_eom_ccsd_corpus/response.t3 |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                  cd_x2camf_eom_ccsd_corpus/sigma2.foo |    1 |    6.8 GiB | yes | seeded at the reference extents 
+                cd_x2camf_eom_ccsd_corpus/sigma2.wovoo |    1 |    4.0 GiB | yes | seeded at the reference extents 
+                 cd_x2camf_eom_ccsd_corpus/response.t2 |    1 |   20.5 GiB | yes | seeded at the reference extents 
+                cd_x2camf_eom_ccsd_corpus/sigma1.wovvo |    1 |    3.4 GiB | yes | seeded at the reference extents 
+   cd_x2camf_ccsd_t_corpus/T.connected.cd_direct_outer |    2 |   53.1 TiB |     |                 NOT RUN: tier 2 
+          cd_x2camf_ccsd_t_corpus/T.connected.occupied |    2 |   50.1 TiB |     |                 NOT RUN: tier 2 
+   cd_x2camf_ccsd_t_corpus/T.connected.cd_direct_inner |    2 |    3.0 TiB |     |                 NOT RUN: tier 2 
+        cd_x2camf_ccsd_t_corpus/T.disconnected.t1_ovov |    2 |   50.1 TiB |     |                 NOT RUN: tier 2 
+                  cd_x2camf_ccsd_t_corpus/T.energy.w_v |    2 |  100.2 TiB |     |                 NOT RUN: tier 2 
+tier 1: 55 row(s) runnable here, 0 not; tier 2: 0 row(s) runnable, 15 not
+
+== not run here, and why
+   tier 2 (15 rows): outside default tier 1, with A+B+C at the reference extents of 1.5 GiB to 100.2 TiB; ordinary rows may run explicitly with --tiers 2 without a control where the host --max-gib cap permits, never shrunk
+      pbc_rccsd_corpus/t2.vvvv: A+B+C 93.4 GiB; 1 call site(s) stated, plan only: tier 2: stated so that the plan covers it, and never generated, allocated or shrunk
+      pbc_rccsd_corpus/t2.wvoov_exchange: A+B+C 1.5 GiB
+      pbc_rccsd_corpus/wvvvv.t1: A+B+C 99.2 GiB; 2 call site(s) stated, plan only: tier 2: stated so that the plan covers it, and never generated, allocated or shrunk
+      cd_x2camf_ccsd_corpus/t1.cd_inner: A+B+C 3.8 GiB
+      cd_x2camf_ccsd_corpus/wmbej.cd_outer_m: A+B+C 4.7 GiB
+      cd_x2camf_ccsd_corpus/ao.ladder: A+B+C 20.0 GiB
+      cd_x2camf_ccsd_corpus/ao.eri_direct: A+B+C 18.4 GiB
+      cd_x2camf_eom_ccsd_corpus/sigma2.wovvo: A+B+C 10.2 GiB
+      cd_x2camf_eom_ccsd_corpus/quartic.response_oovv: A+B+C 6.9 GiB
+      cd_x2camf_eom_ccsd_corpus/quartic.tau: A+B+C 6.9 GiB
+      cd_x2camf_ccsd_t_corpus/T.connected.cd_direct_outer: A+B+C 53.1 TiB
+      cd_x2camf_ccsd_t_corpus/T.connected.occupied: A+B+C 50.1 TiB
+      cd_x2camf_ccsd_t_corpus/T.connected.cd_direct_inner: A+B+C 3.0 TiB
+      cd_x2camf_ccsd_t_corpus/T.disconnected.t1_ovov: A+B+C 50.1 TiB
+      cd_x2camf_ccsd_t_corpus/T.energy.w_v: A+B+C 100.2 TiB
+
+== pbc_r_ri_gdf_hf_corpus/exchange.matrix: 
+   seeded operands (c64): 58 x 58 x 18144 batch 1, 61036416 MACs; A+B 16.1 MiB; A and B are one buffer
+   generated   : 0.058 s for 1052352 elements (18.1 M elements/s), outside anything timed
+   B is read conjugated: first the conjugate written out, then the view
+   peak RSS    : 58.6 MiB (VmHWM, the process so far)
+   plan   conjugate view vs the written-out conjugate 0.0e0
+   tblis  vs the first engine 4.3e-16 conjugate view vs the written-out conjugate 0.0e0
+
+== pbc_r_ri_gdf_hf_corpus/coulomb.aux_density: 
+   seeded operands (c64): 168 x 1 x 90828 batch 1, 15259104 MACs; A+B 234.2 MiB
+   generated   : 0.839 s for 15349932 elements (18.3 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.8e-15
+
+== pbc_r_ri_gdf_hf_corpus/coulomb.matrix: 
+   seeded operands (c64): 1 x 90828 x 168 batch 1, 15259104 MACs; A+B 232.8 MiB
+   generated   : 0.830 s for 15259272 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.9e-17
+
+== pbc_r_ri_gdf_hf_corpus/energy.coulomb: 
+   seeded operands (c64): 1 x 1 x 90828 batch 1, 90828 MACs; A+B 2.8 MiB
+   generated   : 0.009 s for 181656 elements (19.5 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.8e-14
+
+== cd_ri_ao2mo_corpus/df.mo_vir_left: 
+   seeded operands (c64): 9744 x 54 x 58 batch 1, 30518208 MACs; A+B 8.7 MiB
+   generated   : 0.030 s for 568284 elements (18.9 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 4.2e-17
+
+== cd_ri_ao2mo_corpus/df.mo_vv_right: 
+   seeded operands (c64): 9072 x 54 x 58 batch 1, 28413504 MACs; A+B 8.1 MiB
+   generated   : 0.027 s for 529308 elements (19.8 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 5.5e-17
+
+== cd_ri_ao2mo_corpus/df.mo_occ_left: 
+   seeded operands (c64): 9744 x 4 x 58 batch 1, 2260608 MACs; A+B 8.6 MiB
+   generated   : 0.029 s for 565384 elements (19.6 M elements/s), outside anything timed
+   B is read conjugated: first the conjugate written out, then the view
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan   conjugate view vs the written-out conjugate 0.0e0
+   tblis  vs the first engine 5.5e-17 conjugate view vs the written-out conjugate 0.0e0
+
+== cd_ri_ao2mo_corpus/df.mo_vo_right: 
+   seeded operands (c64): 9072 x 4 x 58 batch 1, 2104704 MACs; A+B 8.0 MiB
+   generated   : 0.026 s for 526408 elements (20.0 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 0.0e0
+
+== pbc_r_ri_bse_corpus/response.static: 
+   seeded operands (c64): 168 x 168 x 5832 batch 1, 164602368 MACs; A+B 29.9 MiB
+   generated   : 0.100 s for 1959552 elements (19.7 M elements/s), outside anything timed
+   peak RSS    : 478.1 MiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 6.9e-16
+
+== pbc_r_ri_bse_corpus/bse.coulomb: 
+   seeded operands (c64): 5832 x 5832 x 168 batch 1, 5714053632 MACs; A+B 15.0 MiB; A and B are one buffer
+   generated   : 0.053 s for 979776 elements (18.5 M elements/s), outside anything timed
+   A is read conjugated: first the conjugate written out, then the view
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan   conjugate view vs the written-out conjugate 0.0e0
+   tblis  vs the first engine 4.1e-16 conjugate view vs the written-out conjugate 0.0e0
+
+== pbc_r_ri_bse_corpus/bse.sigma: 
+   seeded operands (c64): 5832 x 1 x 5832 batch 1, 34012224 MACs; A+B 519.1 MiB
+   generated   : 1.829 s for 34018056 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 8.7e-30
+
+== pbc_r_ri_bse_corpus/bse.screened: 
+   seeded operands (c64): 16 x 2916 x 168 batch 1, 7838208 MACs; A+B 7.5 MiB
+   generated   : 0.025 s for 492576 elements (19.9 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.9e-16
+
+== pbc_r_ri_bse_corpus/screened.left: 
+   seeded operands (c64): 168 x 168 x 168 batch 1, 4741632 MACs; A+B 903168 B
+   generated   : 0.002 s for 56448 elements (31.3 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.6e-18
+
+== pbc_r_ri_gw_corpus/screened.left: 
+   seeded operands (c64): 90828 x 168 x 168 batch 1, 2563529472 MACs; A+B 233.3 MiB
+   generated   : 0.823 s for 15287328 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.9e-16
+
+== pbc_r_ri_gw_corpus/sigma.contract: 
+   seeded operands (c64): 58 x 58 x 168 batch 58, 32778816 MACs; A+B 17.2 MiB
+   generated   : 0.057 s for 1130304 elements (19.9 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.8e-16
+
+== pbc_r_ri_gw_corpus/sigma.green: 
+   seeded operands (c64): 3364 x 1 x 58 batch 1, 195112 MACs; A+B 3.0 MiB
+   generated   : 0.010 s for 195170 elements (20.3 M elements/s), outside anything timed
+   peak RSS    : 2.3 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 5.3e-17
+
+== pbc_rccsd_corpus/energy.w@: 
+   seeded operands (c64): 1 x 1 x 918330048 batch 1, 918330048 MACs; A+B 27.4 GiB
+   one of the row's calls (one call over the whole mesh); the corpus gives the binary +1/Nk: 
+      A = periodic:ccsd.tau[r, s, t, i, j, a, b]: 918330048 elements of 13.7 GiB
+      B = periodic:ccsd.vertex[r, s, t, i, j, a, b]: 918330048 elements of 13.7 GiB
+   generated   : 99.592 s for 1836660096 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.0e-13
+
+== pbc_rccsd_corpus/t1.svovv@ka=0: 
+   seeded operands (c64): 54 x 4 x 8503056 batch 1, 1836660096 MACs; A+B 7.3 GiB
+   one of the row's calls (one call per k-point ka, Nk calls); the corpus gives the binary +1: ka=0
+      A = periodic:ccsd.s_vovv[ka, r, s, a, k, c, d]: 459165024 elements of 6.8 GiB
+      B = periodic:ccsd.tau[ka, r, s, i, k, c, d]: 34012224 elements of 519.0 MiB
+   generated   : 26.760 s for 493177248 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 9.9e-15
+
+== pbc_rccsd_corpus/t2.lvv@ka=0: 
+   seeded operands (c64): 54 x 629856 x 54 batch 1, 1836660096 MACs; A+B 519.0 MiB
+   one of the row's calls (one call per k-point ka, Nk calls); the corpus gives the binary +1: ka=0
+      A = periodic:ccsd.l_vv[ka, a, c]: 2916 elements of 46656 B
+      B = periodic:ccsd.t2[r, s, ka, i, j, c, b]: 34012224 elements of 519.0 MiB
+   generated   : 1.849 s for 34015140 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.6e-30
+
+== pbc_rccsd_corpus/wvovo.t1_virtual@ki=0: 
+   seeded operands (c64): 8503056 x 4 x 54 batch 1, 1836660096 MACs; A+B 6.8 GiB
+   one of the row's calls (one call per k-point ki, Nk calls); the corpus gives the binary +1: ki=0
+      A = periodic:ccsd.eris_vovv[r, s, K(r, ki, s), a, k, c, d]: 459165024 elements of 6.8 GiB
+      B = periodic:ccsd.t1[ki, i, d]: 216 elements of 3456 B
+   generated   : 24.908 s for 459165240 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 0.0e0
+
+== pbc_rccsd_corpus/t2.occupied@kb=0: 
+   seeded operands (c64): 629856 x 54 x 4 batch 1, 136048896 MACs; A+B 38.4 MiB
+   one of the row's calls (one call per k-point kb, Nk calls); the corpus gives the binary -1: kb=0
+      A = periodic:ccsd.occupied[r, K(s, r, kb), s, a, k, i, j]: 2519424 elements of 38.4 MiB
+      B = periodic:ccsd.t1[kb, k, b]: 216 elements of 3456 B
+   generated   : 0.136 s for 2519640 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 4.0e-33
+
+== pbc_rccsd_corpus/lac.vovv@: 
+   seeded operands (c64): 78732 x 1 x 5832 batch 1, 459165024 MACs; A+B 6.8 GiB
+   one of the row's calls (one call over the whole mesh); the corpus gives the binary +1: 
+      A = periodic:ccsd.vertex_vovv[r, s, a, k, c, d]: 459165024 elements of 6.8 GiB
+      B = periodic:ccsd.t1[s, k, d]: 5832 elements of 93312 B
+   generated   : 24.912 s for 459170856 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 6.7e-16
+
+== pbc_rccsd_corpus/t1.fov_theta@: 
+   seeded operands (c64): 1 x 5832 x 5832 batch 1, 34012224 MACs; A+B 519.1 MiB
+   one of the row's calls (one call over the whole mesh); the corpus gives the binary +1: 
+      A = periodic:ccsd.f_ov[r, k, c]: 5832 elements of 93312 B
+      B = periodic:ccsd.tau_term[s, r, k, i, c, a]: 34012224 elements of 519.0 MiB
+   generated   : 1.851 s for 34018056 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.5e-15
+
+== pbc_rccsd_corpus/tau.t1_outer@: 
+   seeded operands (c64): 5832 x 5832 x 1 batch 1, 34012224 MACs; A+B 93312 B; A and B are one buffer
+   one of the row's calls (four call sites, each over the whole mesh); the corpus gives the binary +1: 
+      A = periodic:ccsd.t1[r, i, a]: 5832 elements of 93312 B
+      B = periodic:ccsd.t1[s, j, b]: 5832 elements of 93312 B
+   generated   : 0.000 s for 5832 elements (18.0 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 8.3e-32
+
+== pbc_rccsd_t_corpus/T.connected.virtual@ki=0,kj=0,kk=0,ka=0,kb=0,kc=0: 
+   seeded operands (c64): 11664 x 864 x 54 batch 1, 544195584 MACs; A+B 10.3 MiB
+   one of the row's calls (one call per momentum-conserving sextuple; the count is the route's, not Nk**6); the corpus gives the binary +1: ki=0,kj=0,kk=0,ka=0,kb=0,kc=0
+      A = periodic:cct.eris_vovv[K(kk, kc, kj), ki, kb, d, i, b, a], conjugated: 629856 elements of 9.6 MiB
+      B = periodic:ccsd.t2[kk, kj, kc, k, j, c, d]: 46656 elements of 746496 B
+   generated   : 0.040 s for 676512 elements (16.9 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.2e-32
+
+== pbc_rccsd_t_corpus/T.connected.occupied@ki=0,kj=0,kk=0,ka=0,kb=0,kc=0: 
+   seeded operands (c64): 864 x 11664 x 4 batch 1, 40310784 MACs; A+B 801792 B
+   one of the row's calls (one call per momentum-conserving sextuple; the count is the route's, not Nk**6); the corpus gives the binary -1: ki=0,kj=0,kk=0,ka=0,kb=0,kc=0
+      A = periodic:cct.eris_ooov[kj, ki, K(ki, ka, kj), j, k, l, c], conjugated: 3456 elements of 55296 B
+      B = periodic:ccsd.t2[K(ki, ka, kj), kk, kb, l, i, b, a]: 46656 elements of 746496 B
+   generated   : 0.003 s for 50112 elements (16.8 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.0e-32
+
+== pbc_rccsd_t_corpus/T.disconnected@ki=0,kj=0,kk=0,ka=0,kb=0,kc=0: 
+   seeded operands (c64): 46656 x 216 x 1 batch 1, 10077696 MACs; A+B 749952 B
+   one of the row's calls (one call per conserving sextuple with kk = kc; the count is the route's); the corpus gives the binary +1/2: ki=0,kj=0,kk=0,ka=0,kb=0,kc=0
+      A = periodic:cct.eris_oovv[ki, kj, ka, i, j, a, b], conjugated: 46656 elements of 746496 B
+      B = periodic:ccsd.t1[kk, k, c]: 216 elements of 3456 B
+   generated   : 0.003 s for 46872 elements (17.1 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 4.1e-33
+
+== complex_ri_ghf_gks_corpus/exchange.metric: 
+   seeded operands (c64): 17600 x 470 x 470 batch 1, 3887840000 MACs; A+B 129.6 MiB
+   generated   : 0.458 s for 8492900 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.9e-16
+
+== complex_ri_ghf_gks_corpus/exchange.matrix: 
+   seeded operands (c64): 352 x 352 x 23500 batch 1, 2911744000 MACs; A+B 126.2 MiB; A and B are one buffer
+   generated   : 0.447 s for 8272000 elements (18.5 M elements/s), outside anything timed
+   B is read conjugated: first the conjugate written out, then the view
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan   conjugate view vs the written-out conjugate 0.0e0
+   tblis  vs the first engine 4.6e-16 conjugate view vs the written-out conjugate 0.0e0
+
+== complex_ri_ghf_gks_corpus/exchange.occupied_transform: 
+   seeded operands (c64): 165440 x 50 x 352 batch 1, 2911744000 MACs; A+B 888.9 MiB
+   generated   : 1.441 s for 58252480 elements (40.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.5e-16
+
+== complex_ri_ghf_gks_corpus/coulomb.aux_density: 
+   seeded operands (f64): 470 x 1 x 30976 batch 1, 14558720 MACs; A+B 111.3 MiB
+   generated   : 0.460 s for 14589696 elements (31.7 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.9e-15
+
+== complex_ri_ghf_gks_corpus/coulomb.metric: 
+   seeded operands (f64): 470 x 1 x 470 batch 1, 220900 MACs; A+B 1.7 MiB
+   generated   : 0.010 s for 221370 elements (23.0 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.9e-16
+
+== complex_ri_ghf_gks_corpus/energy.trace: 
+   seeded operands (c64): 1 x 1 x 123904 batch 1, 123904 MACs; A+B 3.8 MiB
+   generated   : 0.013 s for 247808 elements (19.6 M elements/s), outside anything timed
+   B is read conjugated: first the conjugate written out, then the view
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan   conjugate view vs the written-out conjugate 0.0e0
+   tblis  vs the first engine 2.0e-14 conjugate view vs the written-out conjugate 2.7e-14
+
+== complex_jk_response_corpus/response.coulomb.matrix: 
+   seeded operands (c64): 30976 x 1 x 30976 batch 1, 959512576 MACs; A+B 14.3 GiB
+   generated   : 25.928 s for 959543552 elements (37.0 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 6.3e-16
+
+== cd_x2camf_ccsd_corpus/t2.foo: 
+   seeded operands (c64): 50 x 4560200 x 50 batch 1, 11400500000 MACs; A+B 3.4 GiB
+   generated   : 12.401 s for 228012500 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.2e-28
+
+== cd_x2camf_ccsd_corpus/fae.cd_outer_o: 
+   seeded operands (c64): 302 x 302 x 44850 batch 1, 4090499400 MACs; A+B 413.4 MiB
+   generated   : 1.473 s for 27089400 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 8.9e-16
+
+== cd_x2camf_ccsd_corpus/t1.cd_outer: 
+   seeded operands (c64): 50 x 302 x 270894 batch 1, 4090499400 MACs; A+B 1.4 GiB
+   generated   : 5.205 s for 95354688 elements (18.3 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.4e-15
+
+== cd_x2camf_ccsd_corpus/t2.tprime_inner: 
+   seeded operands (c64): 50 x 270894 x 302 batch 1, 4090499400 MACs; A+B 1.2 GiB
+   generated   : 4.455 s for 81825088 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.4e-16
+
+== cd_x2camf_ccsd_corpus/energy.tau_oovv: 
+   seeded operands (c64): 1 x 1 x 228010000 batch 1, 228010000 MACs; A+B 6.8 GiB
+   generated   : 24.650 s for 456020000 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 6.9e-14
+
+== cd_x2camf_ccsd_corpus/t2.ring_t1t1_outer: 
+   seeded operands (c64): 15100 x 15100 x 1 batch 1, 228010000 MACs; A+B 241600 B; A and B are one buffer
+   generated   : 0.001 s for 15100 elements (18.8 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.5e-29
+
+== cd_x2camf_ccsd_corpus/fae.cd_inner_v: 
+   seeded operands (c64): 1 x 897 x 50 batch 302, 13544700 MACs; A+B 206.9 MiB
+   generated   : 0.734 s for 13559800 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.1e-16
+
+== cd_x2camf_ccsd_corpus/ao.virtual_transform_e: 
+   seeded operands (c64): 755000 x 185 x 302 batch 1, 42181850000 MACs; A+B 3.4 GiB
+   generated   : 12.411 s for 228065870 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.1e-16
+
+== cd_x2camf_ccsd_corpus/t2.ao_project_b: 
+   seeded operands (c64): 755000 x 302 x 185 batch 1, 42181850000 MACs; A+B 2.1 GiB
+   generated   : 7.623 s for 139730870 elements (18.3 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.9e-16
+
+== cd_x2camf_eom_ccsd_corpus/i7.t1_oovv: 
+   seeded operands (c64): 302 x 4560200 x 50 batch 1, 68859020000 MACs; A+B 3.4 GiB
+   generated   : 12.318 s for 228025100 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.5e-29
+
+== cd_x2camf_eom_ccsd_corpus/response.t4: 
+   seeded operands (c64): 302 x 302 x 755000 batch 1, 68859020000 MACs; A+B 6.8 GiB
+   generated   : 24.669 s for 456020000 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 2.8e-15
+
+== cd_x2camf_eom_ccsd_corpus/sigma1.i7: 
+   seeded operands (c64): 302 x 50 x 4560200 batch 1, 68859020000 MACs; A+B 23.9 GiB
+   generated   : 86.440 s for 1605190400 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.2e-14
+
+== cd_x2camf_eom_ccsd_corpus/sigma2.fvv: 
+   seeded operands (c64): 755000 x 302 x 302 batch 1, 68859020000 MACs; A+B 3.4 GiB
+   generated   : 12.407 s for 228101204 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.3e-16
+
+== cd_x2camf_eom_ccsd_corpus/sigma2.i3: 
+   seeded operands (c64): 4560200 x 50 x 302 batch 1, 68859020000 MACs; A+B 20.5 GiB
+   generated   : 74.073 s for 1377195500 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.7e-16
+
+== cd_x2camf_eom_ccsd_corpus/sigma2.t2: 
+   seeded operands (c64): 302 x 755000 x 302 batch 1, 68859020000 MACs; A+B 3.4 GiB
+   generated   : 12.414 s for 228101204 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.4e-16
+
+== cd_x2camf_eom_ccsd_corpus/ao.t1_correction: 
+   seeded operands (c64): 302 x 755000 x 50 batch 1, 11400500000 MACs; A+B 576.2 MiB
+   generated   : 2.032 s for 37765100 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.3e-29
+
+== cd_x2camf_eom_ccsd_corpus/response.t3: 
+   seeded operands (c64): 50 x 50 x 4560200 batch 1, 11400500000 MACs; A+B 6.8 GiB
+   generated   : 24.679 s for 456020000 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 8.0e-15
+
+== cd_x2camf_eom_ccsd_corpus/sigma2.foo: 
+   seeded operands (c64): 4560200 x 50 x 50 batch 1, 11400500000 MACs; A+B 3.4 GiB
+   generated   : 12.415 s for 228012500 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 1.9e-28
+
+== cd_x2camf_eom_ccsd_corpus/sigma2.wovoo: 
+   seeded operands (c64): 755000 x 302 x 50 batch 1, 11400500000 MACs; A+B 576.2 MiB
+   generated   : 2.044 s for 37765100 elements (18.5 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 4.7e-29
+
+== cd_x2camf_eom_ccsd_corpus/response.t2: 
+   seeded operands (c64): 1 x 91204 x 15100 batch 1, 1377180400 MACs; A+B 20.5 GiB
+   generated   : 74.135 s for 1377195500 elements (18.6 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 6.0e-16
+
+== cd_x2camf_eom_ccsd_corpus/sigma1.wovvo: 
+   seeded operands (c64): 15100 x 1 x 15100 batch 1, 228010000 MACs; A+B 3.4 GiB
+   generated   : 12.409 s for 228025100 elements (18.4 M elements/s), outside anything timed
+   peak RSS    : 54.8 GiB (VmHWM, the process so far)
+   plan  
+   tblis  vs the first engine 3.5e-15
+
+== 55 call(s) through the engines, 120 engine arm(s): 0 arm(s) disagreed, 0 engine arm(s) did not take a conjugate view, 0 selected call(s) not run
+   0 comparison(s) held only to the contraction's rounding allowance (sums that cancel), not to 1e-10 relatively
+   peak RSS at the end of the last call: 54.8 GiB (the process's VmHWM, so the largest call's when one process ran several)
+
+all comparisons within tolerance
+wrote /home/ningyuan/.kimi-code/worktrees/wd_tcontract-benchmark_52a7893db5db/1222-1425/data/v2-results/zqcbench/epyc-9575f/zqcbench/20261223T114818Z-pub-20261223-zqcbench-56abe0d7/verify-zqcbench-1t.csv

@@ -1059,10 +1059,12 @@ def seed_blind_spots(harness, tier1, tier2, manifest, provenance, index, numbers
                  f"reader does not know")
     largest = max(tier1, key=lambda row: size_bytes(row["size"]))
     spots = [
-        f"Tier 2 is declared and not run: {len(tier2)} row(s) are in `{group}`, which no "
-        f"population names. No host is named for them; they are not shrunk, nor given other "
-        f"extents, to make them run. Per row, as the corpus evidence and the manifest "
-        f"state it:",
+        f"Tier 2 is declared and outside routine L1: {len(tier2)} row(s) are in `{group}`, "
+        f"which no population names. Ordinary reference tier-2 rows may run only in an "
+        f"explicit `--tiers 2` run without a control, and only where `--max-gib` permits "
+        f"and the row is not plan-only; L2 tier-2 control rules are unchanged. No tier-2 "
+        f"row is shrunk, nor given other extents, to make it run. Per row, as the corpus "
+        f"evidence and the manifest state it:",
     ]
     for row in tier2:
         vendored = manifest[row["name"]]
@@ -1091,8 +1093,10 @@ def seed_blind_spots(harness, tier1, tier2, manifest, provenance, index, numbers
         f"{len(every)} row(s)): every cell of this suite is at the reference extents, and no "
         f"scaled call is a cell.")
     spots.append(
-        f"The measured population is the {len(tier1)} row(s) of tier 1, as large as A+B+C "
-        f"{largest['size']} (`{largest['name']}`). A row is never shrunk to fit a host: one "
+        f"The measured population is the {len(tier1)} row(s) of routine tier 1, which form "
+        f"the L1 population, as large as A+B+C {largest['size']} (`{largest['name']}`); the "
+        f"{len(tier2)} tier-2 row(s) (big-memory or big-compute) are outside routine L1. "
+        f"A row is never shrunk to fit a host: one "
         f"the host does not hold is listed and not run, and a run there is partial by its own "
         f"account.")
     spots.append(
