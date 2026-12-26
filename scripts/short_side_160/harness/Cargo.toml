@@ -1,0 +1,16 @@
+[package]
+name = "short-side-160"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Short-side routing sweep harness for tensor4all/tcontract-rs#160"
+
+[dependencies]
+tcontract = { path = "../../../extern/tcontract-rs-v2/crates/tcontract" }
+tcontract-exec = { path = "../../../extern/tcontract-rs-v2/crates/tcontract-exec" }
+tcontract-kernel = { path = "../../../extern/tcontract-rs-v2/crates/tcontract-kernel", features = ["dtype-f64", "dtype-f32", "dtype-c64", "dtype-c32"] }
+strided-view = "0.19"
+threadteam = "0.7"
+num-complex = "0.4"
+rand = "0.8"
+rand_chacha = "0.3"
