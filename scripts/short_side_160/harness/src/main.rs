@@ -332,6 +332,7 @@ fn verify_effective_affinity(
     expected_spec: &str,
     observer_spec: Option<&str>,
     requested_threads: usize,
+    allow_worker_subset: bool,
 ) -> Result<usize, String> {
     let expected = parse_cpu_list(expected_spec)?;
     if expected.len() != requested_threads {
@@ -350,6 +351,7 @@ fn verify_effective_affinity(
     }
     #[cfg(not(target_os = "linux"))]
     {
+        let _ = allow_worker_subset;
         return Err("effective CPU affinity verification requires Linux /proc".to_string());
     }
     #[cfg(target_os = "linux")]
@@ -361,22 +363,43 @@ fn verify_effective_affinity(
             ));
         }
         let mut checked_threads = 0usize;
+        let mut union_cpus: Vec<usize> = Vec::new();
         let task_dir = std::fs::read_dir("/proc/self/task")
             .map_err(|e| format!("cannot read /proc/self/task: {e}"))?;
         for entry in task_dir {
             let entry = entry.map_err(|e| format!("reading /proc/self/task entry: {e}"))?;
             let status_path = entry.path().join("status");
             let tid_allowed = read_cpus_allowed_list(&status_path)?;
-            if tid_allowed != expected {
+            if allow_worker_subset {
+                if tid_allowed.is_empty() || !tid_allowed.iter().all(|c| expected.contains(c)) {
+                    return Err(format!(
+                        "thread {} effective affinity {tid_allowed:?} is not a non-empty subset of expected {expected:?}",
+                        entry.file_name().to_string_lossy()
+                    ));
+                }
+            } else if tid_allowed != expected {
                 return Err(format!(
                     "thread {} effective affinity {tid_allowed:?} != expected {expected:?}",
                     entry.file_name().to_string_lossy()
                 ));
             }
+            union_cpus.extend(tid_allowed);
             checked_threads += 1;
         }
         if checked_threads == 0 {
             return Err("no OS threads found under /proc/self/task".to_string());
+        }
+        if allow_worker_subset && requested_threads > 1 && checked_threads < requested_threads {
+            return Err(format!(
+                "only {checked_threads} OS threads found under /proc/self/task, expected >= {requested_threads}"
+            ));
+        }
+        union_cpus.sort_unstable();
+        union_cpus.dedup();
+        if union_cpus != expected {
+            return Err(format!(
+                "union of thread affinities {union_cpus:?} != expected {expected:?}"
+            ));
         }
         Ok(checked_threads)
     }
@@ -746,7 +769,7 @@ fn main() -> ExitCode {
     }
 
     if let Some(ref exp) = opts.expected_cpus {
-        if let Err(e) = verify_effective_affinity(exp, opts.observer_cpus.as_deref(), opts.threads) {
+        if let Err(e) = verify_effective_affinity(exp, opts.observer_cpus.as_deref(), opts.threads, false) {
             eprintln!("error: {e}");
             return ExitCode::from(2);
         }
@@ -770,8 +793,28 @@ fn main() -> ExitCode {
             })
     });
 
+    if let Some(ref t) = team {
+        let skips = t.pool().pin_skips();
+        if skips != 0 {
+            eprintln!(
+                "error: threadteam skipped worker pinning {skips} time(s) for --threads {} (possible cpuset mismatch)",
+                opts.threads
+            );
+            return ExitCode::from(2);
+        }
+    }
+
     if let Some(ref exp) = opts.expected_cpus {
-        match verify_effective_affinity(exp, opts.observer_cpus.as_deref(), opts.threads) {
+        // After into_team(width > 1), threadteam pins reserved member threads to
+        // distinct single CPUs inside the caller's mask S while restoring the main
+        // thread to S. Require main thread == expected, every OS thread ⊆ expected,
+        // and union(all OS threads) == expected.
+        match verify_effective_affinity(
+            exp,
+            opts.observer_cpus.as_deref(),
+            opts.threads,
+            opts.threads > 1,
+        ) {
             Ok(os_threads) => {
                 eprintln!(
                     "# affinity: verified expected={exp} observer={} threads={} os_threads={os_threads}",
@@ -808,7 +851,16 @@ fn main() -> ExitCode {
                 pool.size(),
                 exec.budget()
             );
-            dispatch(&opts, &cases, &mut exec)
+            let out = dispatch(&opts, &cases, &mut exec);
+            drop(exec);
+            let skips = t.pool().pin_skips();
+            if out.is_ok() && skips != 0 {
+                Err(format!(
+                    "threadteam skipped worker pinning {skips} time(s) during execution"
+                ))
+            } else {
+                out
+            }
         }
     };
 

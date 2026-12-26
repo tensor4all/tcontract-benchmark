@@ -154,8 +154,8 @@ evo2_check_guard_log() {
     local accept_prefix="pinned.sh: cpus ${measured_cpus} idle before and after (attempt "
     grep -Fq "$accept_prefix" "$guard_log" \
         || evo2_die "guard log $guard_log missing idle-before-and-after acceptance line"
-    grep -Fq "# affinity: verified " "$guard_log" \
-        || evo2_die "guard log $guard_log missing harness effective affinity verification line"
+    grep -Fq "# affinity: verified expected=${measured_cpus} " "$guard_log" \
+        || evo2_die "guard log $guard_log missing harness effective affinity verification line for cpus=${measured_cpus}"
 }
 
 evo2_parse_slurm_time_sec() {

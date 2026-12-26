@@ -40,9 +40,10 @@ change) are tracked separately on `tensor4all/tcontract-rs#160` and `#156`.
   - Verifies L3 domains `0` and `1` are **disjoint CPU sets** (not string inequality),
     that Slurm's cpuset grants both measured and observer CPUs, that the observer's
     effective `/proc/$$/status` `Cpus_allowed_list` equals L3 domain 1 after `taskset`,
-    and that the measured process's effective CPU mask (checked both via `taskset`
-    probe and across every OS thread in `/proc/self/task/*/status` inside `short-side-160`)
-    equals `--expected-cpus` (`0` for `1T`, `0-3` for `4T`) and is disjoint from the observer.
+    and that the measured process's effective CPU mask (checked via `taskset`
+    probe, exact `/proc/self/status` equality, every OS thread in `/proc/self/task/*/status`
+    confined to `--expected-cpus` with union == `--expected-cpus`, and `threadteam` `pin_skips() == 0`)
+    matches `--expected-cpus` (`0` for `1T`, `0-3` for `4T`) and is disjoint from the observer.
   - Invokes `tcontract-rs/benchmarks/scripts/pinned.sh` through `run_pinned_b1.py`
     with `PINNED_BOUNDARY_FD` (boundary protocol `b1`), forbidding any unpinned
     fallback and requiring a completed `start -> stop -> accept` idle-guard cycle

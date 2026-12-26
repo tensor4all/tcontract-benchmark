@@ -184,6 +184,15 @@ class ShortSide160Tests(unittest.TestCase):
             bad_log = run_common(f'evo2_check_guard_log "{glog_unpinned}" "0-3" 3 0.05 8')
             self.assertNotEqual(bad_log.returncode, 0)
 
+            glog_wrong_cpus = root / "guard_wrong_cpus.log"
+            glog_wrong_cpus.write_text(
+                "pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8\n"
+                "# affinity: verified expected=0-1 observer=8-15 threads=2 os_threads=3\n"
+                "pinned.sh: cpus 0-3 idle before and after (attempt 1)\n"
+            )
+            bad_cpus_log = run_common(f'evo2_check_guard_log "{glog_wrong_cpus}" "0-3" 3 0.05 8')
+            self.assertNotEqual(bad_cpus_log.returncode, 0)
+
     def test_run_pinned_b1_protocol_and_fail_closed(self) -> None:
         mod = load_module(RUN_PINNED, "run_pinned_b1")
         with tempfile.TemporaryDirectory() as td:
@@ -407,6 +416,26 @@ class ShortSide160Tests(unittest.TestCase):
             )
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("unverified row", res.stderr)
+
+    def test_analyze_rejects_nonfinite_floats(self) -> None:
+        bad_row = make_row(arm="plan").replace(",20000.0,", ",nan,", 1)
+        rows = [bad_row, make_row(arm="faer"), make_row(arm="packed")]
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "nan.csv"
+            p.write_text(HEADER + "".join(rows))
+            res = subprocess.run(
+                ["python3", str(ANALYZE), "--check-only", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("non-finite", res.stderr)
+
+    def test_harness_handles_threadteam_worker_pinning(self) -> None:
+        harness_rs = (ROOT / "harness" / "src" / "main.rs").read_text()
+        self.assertIn("allow_worker_subset", harness_rs)
+        self.assertIn("pin_skips()", harness_rs)
 
 
 if __name__ == "__main__":

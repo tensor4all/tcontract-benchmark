@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import re
 import statistics
 import sys
@@ -105,8 +106,18 @@ def _parse_pos_float(value: str, field: str, ctx: str) -> float:
         parsed = float(value)
     except ValueError as exc:
         raise ValueError(f"invalid float {field}={value!r} ({ctx})") from exc
-    if parsed <= 0.0:
-        raise ValueError(f"non-positive {field}={parsed} ({ctx})")
+    if not math.isfinite(parsed) or parsed <= 0.0:
+        raise ValueError(f"non-positive or non-finite {field}={value!r} ({ctx})")
+    return parsed
+
+
+def _parse_nonneg_float(value: str, field: str, ctx: str) -> float:
+    try:
+        parsed = float(value)
+    except ValueError as exc:
+        raise ValueError(f"invalid float {field}={value!r} ({ctx})") from exc
+    if not math.isfinite(parsed) or parsed < 0.0:
+        raise ValueError(f"negative or non-finite {field}={value!r} ({ctx})")
     return parsed
 
 
@@ -155,6 +166,8 @@ def validate_and_group(
         short_side = _parse_pos_int(r["short_side"], "short_side", ctx)
         volume = _parse_pos_int(r["volume"], "volume", ctx)
         _parse_pos_float(r["median_ns"], "median_ns", ctx)
+        _parse_nonneg_float(r["verify_rel_err"], "verify_rel_err", ctx)
+        _parse_nonneg_float(r["iqr_pct"], "iqr_pct", ctx)
         classify_regime(r["orientation"], short_side)
 
         if short_side != min(m, n):
