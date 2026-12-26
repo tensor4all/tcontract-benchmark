@@ -2,8 +2,8 @@
 //!
 //! Measures `plan` (default planner), `faer` (`FaerLimit::NONE`), and `packed`
 //! (`PlanConfig::packed()`) across both short-side orientations (`short_m` and
-//! `short_n`), adjacent crossover sizes, and thick/square controls where the
-//! current planner wins, for f64/f32/c64/c32 at 1T and 4T.
+//! `short_n`), adjacent crossover sizes, and thick/square candidate controls,
+//! for f64/f32/c64/c32 at 1T and 4T.
 //!
 //! Every arm is verified against an independent naive f64/Complex64 triple-loop
 //! numerical reference before any timing pass; any verification failure aborts
@@ -104,7 +104,8 @@ fn build_cases() -> Vec<CaseSpec> {
         });
     }
 
-    // Family C: thick / square controls where the current planner wins.
+    // Family C: thick / square candidate controls (high-volume shapes expected to stay on
+    // the packed route; whether packed outperforms faer is measured, not assumed).
     let controls = [
         (141, 141, 282),
         (282, 141, 282),
@@ -134,6 +135,8 @@ struct Opts {
     mhz: Option<u64>,
     nproc: usize,
     job_id: String,
+    expected_cpus: Option<String>,
+    observer_cpus: Option<String>,
     case_filter: Option<String>,
     warmup_ms: u64,
     warmup_calls: usize,
@@ -150,6 +153,8 @@ fn parse_opts() -> Result<Opts, String> {
     let mut mhz = None;
     let mut nproc = None;
     let mut job_id = None;
+    let mut expected_cpus = None;
+    let mut observer_cpus = None;
     let mut case_filter = None;
     let mut warmup_ms = 600u64;
     let mut warmup_calls = 3usize;
@@ -189,6 +194,14 @@ fn parse_opts() -> Result<Opts, String> {
             "--job-id" => {
                 i += 1;
                 job_id = args.get(i).cloned();
+            }
+            "--expected-cpus" => {
+                i += 1;
+                expected_cpus = args.get(i).cloned();
+            }
+            "--observer-cpus" => {
+                i += 1;
+                observer_cpus = args.get(i).cloned();
             }
             "--case" => {
                 i += 1;
@@ -235,6 +248,9 @@ fn parse_opts() -> Result<Opts, String> {
     if runs == 0 {
         return Err("--runs must be >= 1".to_string());
     }
+    if !verify_only && expected_cpus.is_none() {
+        return Err("--expected-cpus is required for timing runs (pass --verify-only to skip)".to_string());
+    }
     if !verify_only && warmup_ms < 500 {
         return Err(format!(
             "--warmup-ms must be >= 500 for time-based priming, got {warmup_ms}"
@@ -249,12 +265,121 @@ fn parse_opts() -> Result<Opts, String> {
         mhz,
         nproc,
         job_id,
+        expected_cpus,
+        observer_cpus,
         case_filter,
         warmup_ms,
         warmup_calls,
         runs,
         verify_only,
     })
+}
+
+fn parse_cpu_list(spec: &str) -> Result<Vec<usize>, String> {
+    let trimmed = spec.trim();
+    if trimmed.is_empty() {
+        return Err("empty CPU list".to_string());
+    }
+    let mut out = Vec::new();
+    for part in trimmed.split(',') {
+        let p = part.trim();
+        if p.is_empty() {
+            return Err(format!("invalid empty element in CPU list {spec:?}"));
+        }
+        if let Some((a, b)) = p.split_once('-') {
+            let lo: usize = a
+                .trim()
+                .parse()
+                .map_err(|_| format!("invalid CPU range start in {spec:?}"))?;
+            let hi: usize = b
+                .trim()
+                .parse()
+                .map_err(|_| format!("invalid CPU range end in {spec:?}"))?;
+            if lo > hi {
+                return Err(format!("descending CPU range {lo}-{hi} in {spec:?}"));
+            }
+            out.extend(lo..=hi);
+        } else {
+            let cpu: usize = p
+                .parse()
+                .map_err(|_| format!("invalid CPU id {p:?} in {spec:?}"))?;
+            out.push(cpu);
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    if out.is_empty() {
+        return Err(format!("empty parsed CPU list from {spec:?}"));
+    }
+    Ok(out)
+}
+
+fn read_cpus_allowed_list(status_path: &Path) -> Result<Vec<usize>, String> {
+    let text = std::fs::read_to_string(status_path)
+        .map_err(|e| format!("cannot read {}: {e}", status_path.display()))?;
+    for line in text.lines() {
+        if let Some(rest) = line.strip_prefix("Cpus_allowed_list:") {
+            return parse_cpu_list(rest);
+        }
+    }
+    Err(format!(
+        "missing Cpus_allowed_list in {}",
+        status_path.display()
+    ))
+}
+
+fn verify_effective_affinity(
+    expected_spec: &str,
+    observer_spec: Option<&str>,
+    requested_threads: usize,
+) -> Result<usize, String> {
+    let expected = parse_cpu_list(expected_spec)?;
+    if expected.len() != requested_threads {
+        return Err(format!(
+            "expected CPU set {expected:?} has {} CPUs, != --threads {requested_threads}",
+            expected.len()
+        ));
+    }
+    if let Some(obs_spec) = observer_spec {
+        let observer = parse_cpu_list(obs_spec)?;
+        if let Some(&overlap) = expected.iter().find(|c| observer.contains(c)) {
+            return Err(format!(
+                "measured CPU set {expected:?} overlaps observer CPU set {observer:?} at cpu {overlap}"
+            ));
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        return Err("effective CPU affinity verification requires Linux /proc".to_string());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let self_allowed = read_cpus_allowed_list(Path::new("/proc/self/status"))?;
+        if self_allowed != expected {
+            return Err(format!(
+                "effective process affinity {self_allowed:?} != expected {expected:?} (possible Slurm cpuset intersection)"
+            ));
+        }
+        let mut checked_threads = 0usize;
+        let task_dir = std::fs::read_dir("/proc/self/task")
+            .map_err(|e| format!("cannot read /proc/self/task: {e}"))?;
+        for entry in task_dir {
+            let entry = entry.map_err(|e| format!("reading /proc/self/task entry: {e}"))?;
+            let status_path = entry.path().join("status");
+            let tid_allowed = read_cpus_allowed_list(&status_path)?;
+            if tid_allowed != expected {
+                return Err(format!(
+                    "thread {} effective affinity {tid_allowed:?} != expected {expected:?}",
+                    entry.file_name().to_string_lossy()
+                ));
+            }
+            checked_threads += 1;
+        }
+        if checked_threads == 0 {
+            return Err("no OS threads found under /proc/self/task".to_string());
+        }
+        Ok(checked_threads)
+    }
 }
 
 fn read_live_mhz(fallback: Option<u64>) -> u64 {
@@ -620,6 +745,13 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
+    if let Some(ref exp) = opts.expected_cpus {
+        if let Err(e) = verify_effective_affinity(exp, opts.observer_cpus.as_deref(), opts.threads) {
+            eprintln!("error: {e}");
+            return ExitCode::from(2);
+        }
+    }
+
     let cases = build_cases();
     let arena = ArenaProvider::new();
     let team = (opts.threads > 1).then(|| {
@@ -637,6 +769,22 @@ fn main() -> ExitCode {
                 std::process::exit(2);
             })
     });
+
+    if let Some(ref exp) = opts.expected_cpus {
+        match verify_effective_affinity(exp, opts.observer_cpus.as_deref(), opts.threads) {
+            Ok(os_threads) => {
+                eprintln!(
+                    "# affinity: verified expected={exp} observer={} threads={} os_threads={os_threads}",
+                    opts.observer_cpus.as_deref().unwrap_or("none"),
+                    opts.threads
+                );
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::from(2);
+            }
+        }
+    }
 
     let res = match &team {
         None => {

@@ -44,6 +44,120 @@ evo2_expand_cpu_list() {
     printf '%d\n' "${nums[@]}" | sort -n -u
 }
 
+evo2_cpu_list_count() {
+    local expanded
+    expanded=$(evo2_expand_cpu_list "${1:-}") || return 1
+    local -a cpus=()
+    mapfile -t cpus <<< "$expanded"
+    printf '%d\n' "${#cpus[@]}"
+}
+
+evo2_cpu_lists_equal() {
+    local a b
+    a=$(evo2_expand_cpu_list "${1:-}") || return 1
+    b=$(evo2_expand_cpu_list "${2:-}") || return 1
+    [[ "$a" == "$b" ]]
+}
+
+evo2_cpu_lists_disjoint() {
+    local a b c
+    a=$(evo2_expand_cpu_list "${1:-}") || return 1
+    b=$(evo2_expand_cpu_list "${2:-}") || return 1
+    local -A seen=()
+    while IFS= read -r c; do
+        seen["$c"]=1
+    done <<< "$a"
+    while IFS= read -r c; do
+        if [[ -n "${seen[$c]:-}" ]]; then
+            return 1
+        fi
+    done <<< "$b"
+    return 0
+}
+
+evo2_cpu_list_subset() {
+    local sub sup c
+    sub=$(evo2_expand_cpu_list "${1:-}") || return 1
+    sup=$(evo2_expand_cpu_list "${2:-}") || return 1
+    local -A allowed=()
+    while IFS= read -r c; do
+        allowed["$c"]=1
+    done <<< "$sup"
+    while IFS= read -r c; do
+        if [[ -z "${allowed[$c]:-}" ]]; then
+            return 1
+        fi
+    done <<< "$sub"
+    return 0
+}
+
+evo2_read_proc_cpus_allowed() {
+    local pid=${1:?pid required}
+    local root=${2:-/}
+    root=${root%/}
+    local status_file="$root/proc/$pid/status"
+    [[ -r "$status_file" ]] || evo2_die "cannot read $status_file"
+    local line val=""
+    while IFS= read -r line; do
+        if [[ "$line" == Cpus_allowed_list:* ]]; then
+            val=$(evo2_trim "${line#Cpus_allowed_list:}")
+            break
+        fi
+    done < "$status_file"
+    [[ -n "$val" ]] || evo2_die "missing Cpus_allowed_list in $status_file"
+    evo2_expand_cpu_list "$val" >/dev/null || evo2_die "invalid Cpus_allowed_list '$val' in $status_file"
+    printf '%s\n' "$val"
+}
+
+evo2_verify_effective_affinity() {
+    local pid=${1:?pid required}
+    local expected=${2:?expected cpu list required}
+    local root=${3:-/}
+    local label=${4:-process}
+    local actual
+    actual=$(evo2_read_proc_cpus_allowed "$pid" "$root")
+    if ! evo2_cpu_lists_equal "$actual" "$expected"; then
+        evo2_die "effective affinity mismatch for $label (pid=$pid): got '$actual', expected exact '$expected'"
+    fi
+    printf '%s\n' "$actual"
+}
+
+evo2_check_idle_guard_prereqs() {
+    local root=${1:-/}
+    local pinned_sh=${2:?pinned.sh path required}
+    root=${root%/}
+    [[ "$(uname -s)" == "Linux" ]] || evo2_die "idle guard requires Linux"
+    [[ -r "$root/proc/stat" ]] || evo2_die "idle guard requires readable $root/proc/stat"
+    command -v taskset >/dev/null 2>&1 || evo2_die "idle guard requires taskset in PATH"
+    command -v python3 >/dev/null 2>&1 || evo2_die "idle guard requires python3 in PATH"
+    [[ -r "$pinned_sh" ]] || evo2_die "missing readable pinned.sh at $pinned_sh"
+    local idle_py
+    idle_py="$(dirname "$pinned_sh")/idle_cpus.py"
+    [[ -r "$idle_py" ]] || evo2_die "missing readable idle_cpus.py at $idle_py"
+    grep -q '^# boundary-protocol: b1$' "$pinned_sh" \
+        || evo2_die "pinned.sh at $pinned_sh does not declare '# boundary-protocol: b1'"
+}
+
+evo2_check_guard_log() {
+    local guard_log=${1:?guard_log required}
+    local measured_cpus=${2:?measured_cpus required}
+    local idle_seconds=${3:?idle_seconds required}
+    local max_busy=${4:?max_busy required}
+    local retries=${5:?retries required}
+    [[ -r "$guard_log" ]] || evo2_die "missing readable guard log $guard_log"
+    if grep -Fq "running unpinned" "$guard_log" || grep -Fq "CPU pinning unavailable" "$guard_log"; then
+        evo2_die "guard log $guard_log indicates unpinned fallback"
+    fi
+    local policy_line="pinned.sh: cpus=${measured_cpus} idle_window=${idle_seconds}s max_busy=${max_busy} retries=${retries}"
+    grep -Fq "$policy_line" "$guard_log" \
+        || evo2_die "guard log $guard_log missing expected policy line: $policy_line"
+    local accept_prefix="pinned.sh: cpus ${measured_cpus} idle before and after (attempt "
+    grep -Fq "$accept_prefix" "$guard_log" \
+        || evo2_die "guard log $guard_log missing idle-before-and-after acceptance line"
+    grep -Fq "# affinity: verified " "$guard_log" \
+        || evo2_die "guard log $guard_log missing harness effective affinity verification line"
+}
+
 evo2_parse_slurm_time_sec() {
     local raw upper d h m s total
     raw=$(evo2_trim "${1:-}")
