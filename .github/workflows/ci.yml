@@ -95,3 +95,18 @@ jobs:
           done
       - name: Pins are the stack's
         run: campaign-sync-pins --check --repo tcontract-benchmark
+
+  suites:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolkit
+        run: python3 -m pip install --quiet -r requirements.txt
+      - name: Every suite declaration passes the static check
+        # Static only: seconds, no build and no benchmark host. The four v2 campaigns
+        # share benchmarks/suites-v2, and each descriptor validates the whole suite
+        # directory, so no suite is filtered out or weakened.
+        run: |
+          for c in tcbench per-shape qcbench zqcbench; do
+            CAMPAIGN_DESCRIPTOR=benchmarks/campaign-$c.yaml python3 -m campaign_toolkit.check_suites .
+          done
