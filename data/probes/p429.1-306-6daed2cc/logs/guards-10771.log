@@ -1,0 +1,185 @@
+=== cell=gemm_n64 dtype=c64 c_mode=overwrite conj=plain threads=1 block=initial rc=0 ===
+pinned.sh: cpus=0 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+cpu0 busy=0.000
+pinned.sh: cpus 0 idle before and after (attempt 1)
+=== cell=permuted_fusable dtype=c64 c_mode=overwrite conj=plain threads=1 block=initial rc=0 ===
+pinned.sh: cpus=0 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+cpu0 busy=0.000
+pinned.sh: cpus 0 idle before and after (attempt 1)
+=== cell=permuted_nonfusable dtype=c64 c_mode=overwrite conj=plain threads=1 block=initial rc=0 ===
+pinned.sh: cpus=0 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+cpu0 busy=0.000
+pinned.sh: cpus 0 idle before and after (attempt 1)
+=== cell=permuted_nonfusable dtype=c64 c_mode=overwrite conj=plain threads=1 block=repeat rc=0 ===
+pinned.sh: cpus=0 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+cpu0 busy=0.000
+pinned.sh: cpus 0 idle before and after (attempt 1)
+=== cell=permuted_nonfusable dtype=f64 c_mode=overwrite conj=plain threads=1 block=initial rc=0 ===
+pinned.sh: cpus=0 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+cpu0 busy=0.000
+pinned.sh: cpus 0 idle before and after (attempt 1)

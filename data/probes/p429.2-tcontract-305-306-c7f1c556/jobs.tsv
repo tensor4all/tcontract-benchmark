@@ -1,0 +1,5 @@
+kind	job_id	job_name	dependency	time_limit	nice	submitted_at
+build	10770	A-p429.1-build	-	00:40:00	14000	2027-01-01T17:54:04
+t1	10771	A-p429.1-t1	afterok:10770	00:30:00	13000	2027-01-01T17:54:04
+t4	10772	A-p429.1-t4	afterany:10771	00:30:00	13000	2027-01-01T17:54:04
+t8	10773	A-p429.1-t8	afterany:10772	00:30:00	13000	2027-01-01T17:54:04
