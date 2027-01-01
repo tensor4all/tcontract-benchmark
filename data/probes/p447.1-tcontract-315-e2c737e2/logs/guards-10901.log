@@ -1,0 +1,3068 @@
+=== side=before cell=batch_gemm_many_small dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_many_small dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_many_small dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_many_small dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_many_small dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_many_small dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_many_small dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n16 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n16 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n32 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n32 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n64 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n64 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n128 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n128 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n512 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n512 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemm_n2048 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemm_n2048 dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batch_gemm_few_large dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batch_gemm_few_large dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.003
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.003
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.010
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=inner_product dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=inner_product dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.003
+cpu2 busy=0.000
+cpu3 busy=0.010
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.003
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=batched_inner_product dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=batched_inner_product dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.023
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.010
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=4 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=4 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=5 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=5 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=6 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=6 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=f64 threads=4 round=7 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=f64 threads=4 round=7 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_fusable dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_fusable dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=permuted_nonfusable dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=permuted_nonfusable dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=network_ijkl_klmn dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=network_ijkl_klmn dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_axpy dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_axpy dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.003
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_dot dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.007
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_dot dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=gemv_batched dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=gemv_batched dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.003
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_1m dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_1m dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.003
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=f64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=f64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=f64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=c64 threads=4 round=1 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=c64 threads=4 round=2 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=before cell=outer_nt dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
+=== side=after cell=outer_nt dtype=c64 threads=4 round=3 rc=0 ===
+pinned.sh: cpus=0-3 idle_window=3s max_busy=0.05 retries=8
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+# affinity: verified expected=0-3 observer=8-15 threads=4 os_threads=5
+# threads: requested=4 pool=4 budget=4
+cpu0 busy=0.000
+cpu1 busy=0.000
+cpu2 busy=0.000
+cpu3 busy=0.000
+pinned.sh: cpus 0-3 idle before and after (attempt 1)
