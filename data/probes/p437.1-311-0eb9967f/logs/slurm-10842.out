@@ -1,0 +1,21 @@
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+BEFORE_V023_REV=c773b3c0640d2c68795740dc1cef9bb4ea9dee32
+BEFORE_BASE_REV=830b83cf1c64cd6da4ed8dfb712922a3c91b406e
+AFTER_REV=0eb9967f623d72e907b736b6996d872cccba2f8e
+BEFORE_V023_BIN=<campaign>/bin/p437_probe-before_v023
+BEFORE_BASE_BIN=<campaign>/bin/p437_probe-before_base
+AFTER_BIN=<campaign>/bin/p437_probe-after
+BEFORE_V023_SHA256=7071cdd9b82f0e5fbd6ce1c51fa53d3e26346b97e03914feda07580a56a743d2
+BEFORE_BASE_SHA256=bda1c1f3127f551a50894980d7db99887dfd967ea383452880dd068d1b5471a3
+AFTER_SHA256=764e46fb2da42ac796911320ffb425b4bca73e7aa2520ef323fbe9c06e695da0
+BUILD_HOST=EVO-X1Pro
+BUILD_JOB_ID=manual
+BUILD_RUSTC=rustc\ 1.99.0\ \(b940084d7\ 2026-09-28\)
+BUILD_CARGO=cargo\ 1.99.0\ \(5f94df478\ 2026-08-27\)
+VERIFY_JOB_ID=10842
+VERIFY_HOST=EVO-X2
+VERIFY,gemm_batched_n64_b12,c64,1,ok,4.752435e-16
+VERIFY,gemm_batched_n64_b12,c64,1,ok,4.751675e-16
+VERIFY,gemm_batched_n64_b12,c64,1,ok,4.751675e-16
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p437.1 build/verify job DONE job=10842
