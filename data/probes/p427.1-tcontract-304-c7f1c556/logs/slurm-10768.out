@@ -1,0 +1,138 @@
+pid 2980077's current affinity list: 0-15
+pid 2980077's new affinity list: 8-15
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p427.1 cell: job=10768 mode=t8 threads=8 host=EVO-X2 nproc=16 observer=8-15 v023_sha=b4b04048de76283f8c66ef15356d609e61438162699b8a08d8cddd0ec5d29df5 base_sha=0a54b851887dd986c78ad9886ad1956a6a12cd84739ce1a14aeecbbd8f08c96c after_sha=1152ee8a0d02f1c0541e4787c458c7265eb82ed289b9063bdca61b0101c20d73
+CELL threads=8 cell=gemm_n64 class=g69+release c_mode=overwrite conj=plain v023=14552.96 base=15834.43 after=4839.02 ratio_v023=0.3325 ratio_base=0.3056 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n64 class=g69+release c_mode=overwrite conj=a v023=14775.98 base=16081.04 after=4839.85 ratio_v023=0.3275 ratio_base=0.3010 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n64 class=g69+release c_mode=accum conj=plain v023=15457.34 base=17758.54 after=4977.21 ratio_v023=0.3220 ratio_base=0.2803 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n64 class=g69+release c_mode=accum conj=a v023=15483.34 base=18045.03 after=5000.47 ratio_v023=0.3230 ratio_base=0.2771 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=permuted_fusable class=release c_mode=overwrite conj=plain v023=105848.26 base=153508.85 after=74207.33 ratio_v023=0.7011 ratio_base=0.4834 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=permuted_fusable class=release c_mode=overwrite conj=a v023=103766.68 base=152102.00 after=75083.15 ratio_v023=0.7236 ratio_base=0.4936 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=permuted_fusable class=release c_mode=accum conj=plain v023=106498.68 base=154842.69 after=74365.00 ratio_v023=0.6983 ratio_base=0.4803 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=permuted_fusable class=release c_mode=accum conj=a v023=105130.37 base=154883.54 after=74761.30 ratio_v023=0.7111 ratio_base=0.4827 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=network_ijkl_klmn class=release c_mode=overwrite conj=plain v023=211392.22 base=210394.30 after=198144.70 ratio_v023=0.9373 ratio_base=0.9418 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=network_ijkl_klmn class=release c_mode=overwrite conj=a v023=211590.00 base=210167.30 after=198963.70 ratio_v023=0.9403 ratio_base=0.9467 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=network_ijkl_klmn class=release c_mode=accum conj=plain v023=223802.89 base=222245.22 after=200365.70 ratio_v023=0.8953 ratio_base=0.9016 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=network_ijkl_klmn class=release c_mode=accum conj=a v023=224109.67 base=221564.11 after=201653.60 ratio_v023=0.8998 ratio_base=0.9101 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=batch_gemm_few_large class=release c_mode=overwrite conj=plain v023=6724438.00 base=6720048.00 after=6242063.00 ratio_v023=0.9283 ratio_base=0.9289 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=batch_gemm_few_large class=release c_mode=overwrite conj=a v023=6723552.00 base=6718993.00 after=6246058.00 ratio_v023=0.9290 ratio_base=0.9296 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=batch_gemm_few_large class=release c_mode=accum conj=plain v023=7023103.00 base=7002024.00 after=6396673.00 ratio_v023=0.9108 ratio_base=0.9135 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=batch_gemm_few_large class=release c_mode=accum conj=a v023=7010723.00 base=7003833.00 after=6411617.00 ratio_v023=0.9145 ratio_base=0.9154 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x12x4 class=s303 c_mode=overwrite conj=plain v023=2023.27 base=1996.73 after=2013.60 ratio_v023=0.9952 ratio_base=1.0084 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x12x4 class=s303 c_mode=overwrite conj=a v023=2015.37 base=1983.01 after=2028.42 ratio_v023=1.0065 ratio_base=1.0229 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x12x4 class=s303 c_mode=accum conj=plain v023=2090.72 base=2044.77 after=2094.10 ratio_v023=1.0016 ratio_base=1.0241 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x12x4 class=s303 c_mode=accum conj=a v023=2084.05 base=2065.05 after=2055.52 ratio_v023=0.9863 ratio_base=0.9954 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x12_400x4 class=s303 c_mode=overwrite conj=plain v023=4546.05 base=4521.64 after=4551.14 ratio_v023=1.0011 ratio_base=1.0065 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x12_400x4 class=s303 c_mode=overwrite conj=a v023=4541.67 base=4518.83 after=4515.78 ratio_v023=0.9943 ratio_base=0.9993 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x12_400x4 class=s303 c_mode=accum conj=plain v023=4548.69 base=4549.61 after=4532.76 ratio_v023=0.9965 ratio_base=0.9963 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x12_400x4 class=s303 c_mode=accum conj=a v023=4580.71 base=4534.37 after=4511.75 ratio_v023=0.9849 ratio_base=0.9950 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x60x60 class=s303 c_mode=overwrite conj=plain v023=32883.57 base=32125.97 after=20096.75 ratio_v023=0.6111 ratio_base=0.6256 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x60x60 class=s303 c_mode=overwrite conj=a v023=33617.45 base=31845.83 after=20053.41 ratio_v023=0.5965 ratio_base=0.6297 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x60x60 class=s303 c_mode=accum conj=plain v023=38753.40 base=37010.55 after=20900.59 ratio_v023=0.5393 ratio_base=0.5647 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_400x60x60 class=s303 c_mode=accum conj=a v023=38552.46 base=37121.11 after=20955.36 ratio_v023=0.5436 ratio_base=0.5645 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x60_400x60 class=s303 c_mode=overwrite conj=plain v023=43150.61 base=60369.94 after=23734.50 ratio_v023=0.5500 ratio_base=0.3932 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x60_400x60 class=s303 c_mode=overwrite conj=a v023=42055.63 base=59388.15 after=23537.26 ratio_v023=0.5597 ratio_base=0.3963 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x60_400x60 class=s303 c_mode=accum conj=plain v023=44034.18 base=62458.66 after=23870.34 ratio_v023=0.5421 ratio_base=0.3822 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_adj_400x60_400x60 class=s303 c_mode=accum conj=a v023=42372.06 base=60658.09 after=23685.93 ratio_v023=0.5590 ratio_base=0.3905 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_2000x100x100 class=s303 c_mode=overwrite conj=plain v023=256608.50 base=252844.75 after=231066.11 ratio_v023=0.9005 ratio_base=0.9139 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_2000x100x100 class=s303 c_mode=overwrite conj=a v023=253417.00 base=254107.00 after=230448.33 ratio_v023=0.9094 ratio_base=0.9069 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_2000x100x100 class=s303 c_mode=accum conj=plain v023=281441.29 base=280821.29 after=235296.00 ratio_v023=0.8360 ratio_base=0.8379 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=s303_2000x100x100 class=s303 c_mode=accum conj=a v023=281265.43 base=280988.29 after=234480.33 ratio_v023=0.8337 ratio_base=0.8345 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n16_b16 class=g69 c_mode=overwrite conj=plain v023=4020.91 base=3964.26 after=4008.97 ratio_v023=0.9970 ratio_base=1.0113 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n16_b16 class=g69 c_mode=overwrite conj=a v023=4020.73 base=3956.17 after=4005.39 ratio_v023=0.9962 ratio_base=1.0124 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n16_b16 class=g69 c_mode=accum conj=plain v023=3871.37 base=3822.15 after=3818.41 ratio_v023=0.9863 ratio_base=0.9990 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n16_b16 class=g69 c_mode=accum conj=a v023=3908.69 base=3819.06 after=3832.33 ratio_v023=0.9805 ratio_base=1.0035 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b16 class=g69 c_mode=overwrite conj=plain v023=26832.00 base=26728.63 after=27443.38 ratio_v023=1.0228 ratio_base=1.0267 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b16 class=g69 c_mode=overwrite conj=a v023=27158.34 base=27857.15 after=27117.53 ratio_v023=0.9985 ratio_base=0.9734 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b16 class=g69 c_mode=accum conj=plain v023=30061.79 base=29702.04 after=30213.97 ratio_v023=1.0051 ratio_base=1.0172 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b16 class=g69 c_mode=accum conj=a v023=29791.91 base=29728.63 after=30221.32 ratio_v023=1.0144 ratio_base=1.0166 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b64 class=g69 c_mode=overwrite conj=plain v023=112533.17 base=114762.29 after=113326.50 ratio_v023=1.0070 ratio_base=0.9875 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b64 class=g69 c_mode=overwrite conj=a v023=116399.29 base=114691.71 after=113377.00 ratio_v023=0.9740 ratio_base=0.9885 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b64 class=g69 c_mode=accum conj=plain v023=124057.38 base=123863.69 after=125046.75 ratio_v023=1.0080 ratio_base=1.0096 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_batched_n32_b64 class=g69 c_mode=accum conj=a v023=123800.56 base=123952.38 after=122867.38 ratio_v023=0.9925 ratio_base=0.9912 gate=PASS repeated=False rounds_per_side=3
+REPEAT gemm_batched_n64_b16 overwrite plain 8T ratio_base=1.1873 ratio_v023=1.1268
+CELL threads=8 cell=gemm_batched_n64_b16 class=g69 c_mode=overwrite conj=plain v023=63063.16 base=60234.03 after=71741.46 ratio_v023=1.1376 ratio_base=1.1910 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b16 overwrite a 8T ratio_base=1.2079 ratio_v023=1.1579
+CELL threads=8 cell=gemm_batched_n64_b16 class=g69 c_mode=overwrite conj=a v023=62973.97 base=60486.61 after=72598.14 ratio_v023=1.1528 ratio_base=1.2002 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b16 accum plain 8T ratio_base=1.0804 ratio_v023=1.0468
+CELL threads=8 cell=gemm_batched_n64_b16 class=g69 c_mode=accum conj=plain v023=71658.50 base=69171.31 after=74716.22 ratio_v023=1.0427 ratio_base=1.0802 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b16 accum a 8T ratio_base=1.0831 ratio_v023=1.0460
+CELL threads=8 cell=gemm_batched_n64_b16 class=g69 c_mode=accum conj=a v023=71616.18 base=69241.14 after=74711.59 ratio_v023=1.0432 ratio_base=1.0790 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b64 overwrite plain 8T ratio_base=1.2510 ratio_v023=1.2422
+CELL threads=8 cell=gemm_batched_n64_b64 class=g69 c_mode=overwrite conj=plain v023=243830.62 base=241451.25 after=299155.86 ratio_v023=1.2269 ratio_base=1.2390 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b64 overwrite a 8T ratio_base=1.2508 ratio_v023=1.2482
+CELL threads=8 cell=gemm_batched_n64_b64 class=g69 c_mode=overwrite conj=a v023=243669.88 base=242671.88 after=301589.14 ratio_v023=1.2377 ratio_base=1.2428 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b64 accum plain 8T ratio_base=1.1142 ratio_v023=1.1079
+CELL threads=8 cell=gemm_batched_n64_b64 class=g69 c_mode=accum conj=plain v023=277659.14 base=275243.43 after=307699.43 ratio_v023=1.1082 ratio_base=1.1179 gate=FAIL repeated=True rounds_per_side=7
+REPEAT gemm_batched_n64_b64 accum a 8T ratio_base=1.1276 ratio_v023=1.1196
+CELL threads=8 cell=gemm_batched_n64_b64 class=g69 c_mode=accum conj=a v023=278325.29 base=276088.43 after=313333.33 ratio_v023=1.1258 ratio_base=1.1349 gate=FAIL repeated=True rounds_per_side=7
+CELL threads=8 cell=gemm_n128 class=g69 c_mode=overwrite conj=plain v023=39438.75 base=37670.49 after=25059.45 ratio_v023=0.6354 ratio_base=0.6652 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n128 class=g69 c_mode=overwrite conj=a v023=39285.54 base=37385.36 after=25101.33 ratio_v023=0.6389 ratio_base=0.6714 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n128 class=g69 c_mode=accum conj=plain v023=42279.09 base=40524.33 after=25578.81 ratio_v023=0.6050 ratio_base=0.6312 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n128 class=g69 c_mode=accum conj=a v023=42336.46 base=40818.08 after=25588.79 ratio_v023=0.6044 ratio_base=0.6269 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n256 class=g69 c_mode=overwrite conj=plain v023=211308.78 base=210356.67 after=199092.70 ratio_v023=0.9422 ratio_base=0.9465 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n256 class=g69 c_mode=overwrite conj=a v023=211015.67 base=208468.60 after=198167.90 ratio_v023=0.9391 ratio_base=0.9506 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n256 class=g69 c_mode=accum conj=plain v023=225141.89 base=222260.89 after=201528.80 ratio_v023=0.8951 ratio_base=0.9067 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n256 class=g69 c_mode=accum conj=a v023=223525.33 base=221478.78 after=201457.80 ratio_v023=0.9013 ratio_base=0.9096 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n32 class=g69 c_mode=overwrite conj=plain v023=2156.14 base=2176.14 after=2188.46 ratio_v023=1.0150 ratio_base=1.0057 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n32 class=g69 c_mode=overwrite conj=a v023=2165.74 base=2143.05 after=2179.21 ratio_v023=1.0062 ratio_base=1.0169 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n32 class=g69 c_mode=accum conj=plain v023=2309.18 base=2297.89 after=2288.92 ratio_v023=0.9912 ratio_base=0.9961 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=gemm_n32 class=g69 c_mode=accum conj=a v023=2361.36 base=2313.51 after=2323.23 ratio_v023=0.9839 ratio_base=1.0042 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi128 class=g69 c_mode=overwrite conj=plain v023=65670.60 base=63906.06 after=50178.43 ratio_v023=0.7641 ratio_base=0.7852 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi128 class=g69 c_mode=overwrite conj=a v023=66422.60 base=66127.57 after=50182.68 ratio_v023=0.7555 ratio_base=0.7589 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi128 class=g69 c_mode=accum conj=plain v023=72168.43 base=71332.04 after=51095.33 ratio_v023=0.7080 ratio_base=0.7163 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi128 class=g69 c_mode=accum conj=a v023=71597.75 base=71598.79 after=50999.95 ratio_v023=0.7123 ratio_base=0.7123 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi16 class=g69 c_mode=overwrite conj=plain v023=1672.55 base=1605.53 after=1644.32 ratio_v023=0.9831 ratio_base=1.0242 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi16 class=g69 c_mode=overwrite conj=a v023=1635.58 base=1586.97 after=1630.74 ratio_v023=0.9970 ratio_base=1.0276 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi16 class=g69 c_mode=accum conj=plain v023=1678.16 base=1626.37 after=1621.11 ratio_v023=0.9660 ratio_base=0.9968 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi16 class=g69 c_mode=accum conj=a v023=1658.91 base=1616.29 after=1623.21 ratio_v023=0.9785 ratio_base=1.0043 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi24 class=g69 c_mode=overwrite conj=plain v023=2281.83 base=2249.32 after=2287.80 ratio_v023=1.0026 ratio_base=1.0171 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi24 class=g69 c_mode=overwrite conj=a v023=2283.15 base=2241.43 after=2263.76 ratio_v023=0.9915 ratio_base=1.0100 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi24 class=g69 c_mode=accum conj=plain v023=2328.04 base=2287.69 after=2311.17 ratio_v023=0.9928 ratio_base=1.0103 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi24 class=g69 c_mode=accum conj=a v023=2320.00 base=2287.64 after=2271.58 ratio_v023=0.9791 ratio_base=0.9930 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi32 class=g69 c_mode=overwrite conj=plain v023=3244.44 base=3203.81 after=3288.42 ratio_v023=1.0136 ratio_base=1.0264 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi32 class=g69 c_mode=overwrite conj=a v023=3251.51 base=3199.88 after=3281.14 ratio_v023=1.0091 ratio_base=1.0254 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi32 class=g69 c_mode=accum conj=plain v023=3238.87 base=3194.07 after=3252.55 ratio_v023=1.0042 ratio_base=1.0183 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi32 class=g69 c_mode=accum conj=a v023=3250.49 base=3208.15 after=3252.39 ratio_v023=1.0006 ratio_base=1.0138 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi48 class=g69 c_mode=overwrite conj=plain v023=14264.34 base=16153.33 after=4862.47 ratio_v023=0.3409 ratio_base=0.3010 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi48 class=g69 c_mode=overwrite conj=a v023=14069.62 base=16167.63 after=4855.31 ratio_v023=0.3451 ratio_base=0.3003 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi48 class=g69 c_mode=accum conj=plain v023=15580.37 base=18984.77 after=4868.59 ratio_v023=0.3125 ratio_base=0.2564 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi48 class=g69 c_mode=accum conj=a v023=15257.61 base=18651.95 after=4901.36 ratio_v023=0.3212 ratio_base=0.2628 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi64 class=g69 c_mode=overwrite conj=plain v023=18799.51 base=23677.22 after=8221.19 ratio_v023=0.4373 ratio_base=0.3472 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi64 class=g69 c_mode=overwrite conj=a v023=18674.65 base=23365.86 after=8220.74 ratio_v023=0.4402 ratio_base=0.3518 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi64 class=g69 c_mode=accum conj=plain v023=20268.13 base=26803.68 after=8539.09 ratio_v023=0.4213 ratio_base=0.3186 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi64 class=g69 c_mode=accum conj=a v023=20114.21 base=27413.11 after=8536.76 ratio_v023=0.4244 ratio_base=0.3114 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi96 class=g69 c_mode=overwrite conj=plain v023=34559.78 base=40245.27 after=22630.99 ratio_v023=0.6548 ratio_base=0.5623 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi96 class=g69 c_mode=overwrite conj=a v023=33864.10 base=39792.96 after=22609.06 ratio_v023=0.6676 ratio_base=0.5682 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi96 class=g69 c_mode=accum conj=plain v023=37388.43 base=45570.16 after=23202.29 ratio_v023=0.6206 ratio_base=0.5092 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_env_chi96 class=g69 c_mode=accum conj=a v023=37509.38 base=45568.77 after=23314.85 ratio_v023=0.6216 ratio_base=0.5116 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi128 class=g69 c_mode=overwrite conj=plain v023=67514.07 base=64895.39 after=56211.00 ratio_v023=0.8326 ratio_base=0.8662 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi128 class=g69 c_mode=overwrite conj=a v023=67688.62 base=65816.30 after=55988.28 ratio_v023=0.8271 ratio_base=0.8507 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi128 class=g69 c_mode=accum conj=plain v023=70861.39 base=68826.14 after=56527.97 ratio_v023=0.7977 ratio_base=0.8213 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi128 class=g69 c_mode=accum conj=a v023=70879.25 base=68781.31 after=56261.14 ratio_v023=0.7938 ratio_base=0.8180 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi16 class=g69 c_mode=overwrite conj=plain v023=1639.72 base=1609.18 after=1629.27 ratio_v023=0.9936 ratio_base=1.0125 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi16 class=g69 c_mode=overwrite conj=a v023=1666.21 base=1630.70 after=1631.84 ratio_v023=0.9794 ratio_base=1.0007 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi16 class=g69 c_mode=accum conj=plain v023=1649.79 base=1624.05 after=1612.42 ratio_v023=0.9773 ratio_base=0.9928 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi16 class=g69 c_mode=accum conj=a v023=1694.15 base=1625.88 after=1658.44 ratio_v023=0.9789 ratio_base=1.0200 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi24 class=g69 c_mode=overwrite conj=plain v023=2350.59 base=2347.05 after=2355.66 ratio_v023=1.0022 ratio_base=1.0037 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi24 class=g69 c_mode=overwrite conj=a v023=2355.36 base=2321.70 after=2348.32 ratio_v023=0.9970 ratio_base=1.0115 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi24 class=g69 c_mode=accum conj=plain v023=2405.27 base=2365.92 after=2360.06 ratio_v023=0.9812 ratio_base=0.9975 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi24 class=g69 c_mode=accum conj=a v023=2363.48 base=2360.23 after=2359.12 ratio_v023=0.9982 ratio_base=0.9995 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi32 class=g69 c_mode=overwrite conj=plain v023=3521.03 base=3489.78 after=3541.29 ratio_v023=1.0058 ratio_base=1.0148 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi32 class=g69 c_mode=overwrite conj=a v023=3498.84 base=3507.01 after=3539.24 ratio_v023=1.0115 ratio_base=1.0092 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi32 class=g69 c_mode=accum conj=plain v023=3557.22 base=3561.96 after=3606.05 ratio_v023=1.0137 ratio_base=1.0124 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi32 class=g69 c_mode=accum conj=a v023=3558.40 base=3540.23 after=3599.54 ratio_v023=1.0116 ratio_base=1.0168 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi48 class=g69 c_mode=overwrite conj=plain v023=14349.91 base=16265.30 after=4739.30 ratio_v023=0.3303 ratio_base=0.2914 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi48 class=g69 c_mode=overwrite conj=a v023=14386.18 base=16424.72 after=4741.52 ratio_v023=0.3296 ratio_base=0.2887 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi48 class=g69 c_mode=accum conj=plain v023=14981.47 base=17924.66 after=4901.77 ratio_v023=0.3272 ratio_base=0.2735 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi48 class=g69 c_mode=accum conj=a v023=14929.60 base=17774.16 after=4861.69 ratio_v023=0.3256 ratio_base=0.2735 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi64 class=g69 c_mode=overwrite conj=plain v023=19281.91 base=24078.39 after=8971.03 ratio_v023=0.4653 ratio_base=0.3726 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi64 class=g69 c_mode=overwrite conj=a v023=18890.45 base=23893.60 after=8982.88 ratio_v023=0.4755 ratio_base=0.3760 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi64 class=g69 c_mode=accum conj=plain v023=19785.67 base=25562.44 after=9067.83 ratio_v023=0.4583 ratio_base=0.3547 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi64 class=g69 c_mode=accum conj=a v023=19908.25 base=26058.25 after=9035.53 ratio_v023=0.4539 ratio_base=0.3467 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi96 class=g69 c_mode=overwrite conj=plain v023=37513.44 base=40665.04 after=23748.42 ratio_v023=0.6331 ratio_base=0.5840 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi96 class=g69 c_mode=overwrite conj=a v023=37078.28 base=41085.04 after=23616.67 ratio_v023=0.6369 ratio_base=0.5748 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi96 class=g69 c_mode=accum conj=plain v023=39602.76 base=43895.51 after=24096.95 ratio_v023=0.6085 ratio_base=0.5490 gate=PASS repeated=False rounds_per_side=3
+CELL threads=8 cell=mps_site_chi96 class=g69 c_mode=accum conj=a v023=38693.31 base=43844.74 after=23999.37 ratio_v023=0.6202 ratio_base=0.5474 gate=PASS repeated=False rounds_per_side=3
+PUBLISHED <campaign>/results/t8-job10768.csv rows=1212 gate_failed=True
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)

@@ -1,0 +1,26 @@
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p427.1 build: tag=evo2 side=before_v023 rev=c773b3c0640d2c68795740dc1cef9bb4ea9dee32 host=EVO-X2 job=10764 target=target/evo2/before_v023
+p427.1 build DONE: tag=evo2 side=before_v023 rev=c773b3c0640d2c68795740dc1cef9bb4ea9dee32 bin=bin/p427_probe-before_v023 sha256=b4b04048de76283f8c66ef15356d609e61438162699b8a08d8cddd0ec5d29df5
+p427.1 build: tag=evo2 side=before_base rev=3f389d28574d55015737bc3554ed86c3dddde0f1 host=EVO-X2 job=10764 target=target/evo2/before_base
+p427.1 build DONE: tag=evo2 side=before_base rev=3f389d28574d55015737bc3554ed86c3dddde0f1 bin=bin/p427_probe-before_base sha256=0a54b851887dd986c78ad9886ad1956a6a12cd84739ce1a14aeecbbd8f08c96c
+p427.1 build: tag=evo2 side=after rev=c7f1c5569a5ddac163fb79d403201ff74af709c1 host=EVO-X2 job=10764 target=target/evo2/after
+p427.1 build DONE: tag=evo2 side=after rev=c7f1c5569a5ddac163fb79d403201ff74af709c1 bin=bin/p427_probe-after sha256=1152ee8a0d02f1c0541e4787c458c7265eb82ed289b9063bdca61b0101c20d73
+BEFORE_V023_REV=c773b3c0640d2c68795740dc1cef9bb4ea9dee32
+BEFORE_BASE_REV=3f389d28574d55015737bc3554ed86c3dddde0f1
+AFTER_REV=c7f1c5569a5ddac163fb79d403201ff74af709c1
+BEFORE_V023_BIN=<campaign>/bin/p427_probe-before_v023
+BEFORE_BASE_BIN=<campaign>/bin/p427_probe-before_base
+AFTER_BIN=<campaign>/bin/p427_probe-after
+BEFORE_V023_SHA256=b4b04048de76283f8c66ef15356d609e61438162699b8a08d8cddd0ec5d29df5
+BEFORE_BASE_SHA256=0a54b851887dd986c78ad9886ad1956a6a12cd84739ce1a14aeecbbd8f08c96c
+AFTER_SHA256=1152ee8a0d02f1c0541e4787c458c7265eb82ed289b9063bdca61b0101c20d73
+BUILD_HOST=EVO-X2
+BUILD_JOB_ID=10764
+BUILD_RUSTC=rustc\ 1.100.0\ \(0ef1bc386\ 2026-11-09\)
+BUILD_CARGO=cargo\ 1.100.0\ \(3acc79c0c\ 2026-11-05\)
+VERIFY,gemm_n32,c64,1,ok,3.476976e-16
+VERIFY,gemm_n32,c64,1,ok,3.410705e-16
+VERIFY,gemm_n32,c64,1,ok,3.476976e-16
+VERIFY,gemm_n32,c64,1,ok,3.410705e-16
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p427.1 build job DONE job=10764
