@@ -1,0 +1,17 @@
+threads	cell	dtype	before_median_ns	after_median_ns	ratio_after_over_before	gate	repeated	rounds_per_side
+4	gemm_n16	f64	372.29	356.87	0.9586	PASS	no	3
+4	gemm_n16	c64	1466.25	1436.49	0.9797	PASS	no	3
+4	gemm_n64	f64	2886.74	2835.96	0.9824	PASS	no	3
+4	gemm_n64	c64	16146.54	14840.05	0.9191	PASS	no	3
+4	gemm_n128	f64	14238.20	14287.33	1.0035	PASS	no	3
+4	gemm_n128	c64	61887.44	60164.79	0.9722	PASS	no	3
+4	gemm_n512	f64	782686.00	785053.00	1.0030	PASS	no	3
+4	gemm_n512	c64	3131505.00	3136024.00	1.0014	PASS	no	3
+4	gemm_n2048	f64	50920395.00	51202043.00	1.0055	PASS	no	3
+4	gemm_n2048	c64	216210263.00	214417368.00	0.9917	PASS	no	3
+4	batch_gemm_few_large	f64	3176231.00	3173682.00	0.9992	PASS	no	3
+4	batch_gemm_few_large	c64	13263507.00	13227157.00	0.9973	PASS	no	3
+4	permuted_fusable	f64	37187.17	37358.65	1.0046	PASS	no	3
+4	permuted_fusable	c64	155947.00	155379.00	0.9964	PASS	no	3
+4	network_ijkl_klmn	f64	98897.40	98652.90	0.9975	PASS	no	3
+4	network_ijkl_klmn	c64	399747.60	400843.40	1.0027	PASS	no	3
