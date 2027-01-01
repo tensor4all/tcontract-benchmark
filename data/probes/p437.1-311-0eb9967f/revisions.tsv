@@ -1,0 +1,4 @@
+side	revision	role
+before_v023	c773b3c0640d2c68795740dc1cef9bb4ea9dee32	tcontract 0.23.0 baseline
+before_base	830b83cf1c64cd6da4ed8dfb712922a3c91b406e	main, base of tcontract-rs#311
+after	0eb9967f623d72e907b736b6996d872cccba2f8e	head of tcontract-rs#311 (#308)
