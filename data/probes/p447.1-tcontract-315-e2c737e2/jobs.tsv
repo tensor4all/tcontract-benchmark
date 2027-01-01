@@ -1,0 +1,5 @@
+kind	job_id	job_name	dependency	time_limit	nice	submitted_at
+build	10899	A-p447.1-build-after	-	00:30:00	13000	2027-01-02T02:48:45
+t1	10900	A-p447.1-t1	afterok:10899	00:45:00	14500	2027-01-02T02:48:45
+t4	10901	A-p447.1-t4	afterany:10900,afterok:10899	00:45:00	14500	2027-01-02T02:48:45
+t8	10902	A-p447.1-t8	afterany:10901,afterok:10899	00:45:00	14500	2027-01-02T02:48:45
