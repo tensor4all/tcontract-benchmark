@@ -1,0 +1,27 @@
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+BEFORE_REV=c773b3c0640d2c68795740dc1cef9bb4ea9dee32
+AFTER_REV=8ac043c38768076d76411cbde0160daef08744a8
+BEFORE_BIN=<campaign>/bin/p441_probe-before
+AFTER_BIN=<campaign>/bin/p441_probe-after
+BEFORE_SHA256=a9c1c23f3119273ef3f117ddbaa7f69402877070f1ffb2fede838ef693af33b2
+AFTER_SHA256=b11d1d69f3557e57fe1223c90af1fc7775072a5dfba05585002939c71c14744e
+BUILD_HOST=EVO-X1Pro
+BUILD_JOB_ID=manual
+BUILD_RUSTC=rustc\ 1.99.0\ \(b940084d7\ 2026-09-28\)
+BUILD_CARGO=cargo\ 1.99.0\ \(5f94df478\ 2026-08-27\)
+VERIFY_JOB_ID=10864
+VERIFY_HOST=EVO-X2
+VERIFY,gemm_n2,f64,1,ok,0.000000e0
+VERIFY,gemv_axpy,f64,1,ok,2.228267e-16
+VERIFY,gemv_dot,f64,1,ok,7.552316e-16
+VERIFY,gemv_batched,f64,1,ok,2.784714e-16
+VERIFY,outer_1m,f64,1,ok,0.000000e0
+VERIFY,outer_nt,f64,1,ok,0.000000e0
+VERIFY,gemm_n2,f64,1,ok,0.000000e0
+VERIFY,gemv_axpy,f64,1,ok,2.228267e-16
+VERIFY,gemv_dot,f64,1,ok,7.202574e-16
+VERIFY,gemv_batched,f64,1,ok,2.607621e-16
+VERIFY,outer_1m,f64,1,ok,0.000000e0
+VERIFY,outer_nt,f64,1,ok,0.000000e0
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p441.2 build/verify job DONE job=10864
