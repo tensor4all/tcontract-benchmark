@@ -10,8 +10,9 @@ f64/c64 x 1T/4T/8T (114 cells), BEFORE `v0.23.0` vs AFTER `e2c737e2`.
   `a9c1c23f3119273ef3f117ddbaa7f69402877070f1ffb2fede838ef693af33b2`,
   existing p441.2 binary).
 - **AFTER tcontract-rs#315 head**: `e2c737e203c02df7cf6b8da2599fd4818e406e2c`
-  (binary built on EVO-X2 by build job 10899; sha256 recorded in
-  `build-meta.env` and below once the build job finishes).
+  (binary built on EVO-X2 by build job 10899, sha256
+  `597d6cf08cabe16e6007e3105e2a5d009738dbb03cd7ee7bd39680a35fc5be6c`;
+  see `build-meta.env`).
 
 ## Cells
 
