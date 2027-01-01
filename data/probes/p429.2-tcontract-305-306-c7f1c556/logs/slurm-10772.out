@@ -1,0 +1,11 @@
+pid 3013257's current affinity list: 0-15
+pid 3013257's new affinity list: 8-15
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p429.1 cell: job=10772 mode=t4 threads=4 host=EVO-X2 nproc=16 observer=8-15 v023_sha=bedb2781b0add3fd55767e0cf1b598bf03e1983389cf42c6ac134b14c4c02aa7 base_sha=6a4195116aa379a4e0a8bcf80d6487204a70fac17bbd6a9faabe4f2ea88def77 a306_sha=b878210c4c4ca67aa993a41dd229cd85ffc3555910ede9be96585050fc714d6b a305_sha=ce80ab45b87109f16ba5886df824f8a8baf9ec2c794c9b07250296fc3c352de8 combined_sha=511fe44f6e88c5163c8b35f9a2d13716209c64fe7266ca8e858edc50090341ad
+CELL threads=4 cell=gemm_n64 dtype=c64 class=g69+release c_mode=overwrite conj=plain v023=16265.73 base=14985.10 a306=15315.06 a305=7777.54 comb=7831.53 r306_v023=0.9416 rcomb_v023=0.4815 gate306=PASS gate_comb=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=permuted_fusable dtype=c64 class=release c_mode=overwrite conj=plain v023=154804.46 base=156259.00 a306=155263.69 a305=124279.94 comb=125252.38 r306_v023=1.0030 rcomb_v023=0.8091 gate306=PASS gate_comb=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=permuted_nonfusable dtype=c64 class=release c_mode=overwrite conj=plain v023=155153.69 base=156516.77 a306=152445.31 a305=152598.38 comb=153740.69 r306_v023=0.9825 rcomb_v023=0.9909 gate306=PASS gate_comb=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=permuted_nonfusable dtype=f64 class=release c_mode=overwrite conj=plain v023=76806.50 base=75182.89 a306=74161.78 a305=73649.22 comb=74011.78 r306_v023=0.9656 rcomb_v023=0.9636 gate306=PASS gate_comb=PASS repeated=False rounds_per_side=3
+PUBLISHED <campaign>/results/t4-job10772.csv rows=60 gate_failed=False
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p429.1 cell job DONE job=10772 mode=t4 out=results/t4-job10772.csv

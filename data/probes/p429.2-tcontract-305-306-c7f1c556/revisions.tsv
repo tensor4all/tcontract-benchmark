@@ -1,0 +1,6 @@
+side	revision	role
+before_v023	c773b3c0640d2c68795740dc1cef9bb4ea9dee32	tcontract 0.23.0 baseline
+before_base	3f389d28574d55015737bc3554ed86c3dddde0f1	main base (release/tcontract-0.24.0-p1118.15)
+after_306	6daed2cccb760ef5721d4aada5460c574235e652	tcontract-rs#306 branch head (contains 32020cb)
+after_305	91900851b378ccd5635c2d14409cdb9608b2bb5f	tcontract-rs#305 branch head (contains c7f1c55)
+after_combined	f38e60f263a3b3f630bd04ea110b02fe5fe81bc5	local merge of #305 (91900851) and #306 (6daed2cc)
