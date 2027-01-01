@@ -1,0 +1,29 @@
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p447.1 build: tag=evo2 side=after rev=e2c737e203c02df7cf6b8da2599fd4818e406e2c host=EVO-X2 job=10899 target=target/after
+p447.1 build DONE: tag=evo2 side=after rev=e2c737e203c02df7cf6b8da2599fd4818e406e2c bin=bin/p441_probe-after sha256=597d6cf08cabe16e6007e3105e2a5d009738dbb03cd7ee7bd39680a35fc5be6c
+BEFORE_REV=c773b3c0640d2c68795740dc1cef9bb4ea9dee32
+AFTER_REV=e2c737e203c02df7cf6b8da2599fd4818e406e2c
+BEFORE_BIN=<campaign>/bin/p441_probe-before
+AFTER_BIN=<campaign>/bin/p441_probe-after
+BEFORE_SHA256=a9c1c23f3119273ef3f117ddbaa7f69402877070f1ffb2fede838ef693af33b2
+AFTER_SHA256=597d6cf08cabe16e6007e3105e2a5d009738dbb03cd7ee7bd39680a35fc5be6c
+BUILD_HOST=EVO-X2
+BUILD_JOB_ID=10899
+BUILD_RUSTC=rustc\ 1.100.0\ \(0ef1bc386\ 2026-11-09\)
+BUILD_CARGO=cargo\ 1.100.0\ \(3acc79c0c\ 2026-11-05\)
+VERIFY_JOB_ID=10899
+VERIFY_HOST=EVO-X2
+VERIFY,gemm_n2,f64,1,ok,0.000000e0
+VERIFY,gemv_axpy,f64,1,ok,2.228267e-16
+VERIFY,gemv_dot,f64,1,ok,7.552316e-16
+VERIFY,gemv_batched,f64,1,ok,2.784714e-16
+VERIFY,outer_1m,f64,1,ok,0.000000e0
+VERIFY,outer_nt,f64,1,ok,0.000000e0
+VERIFY,gemm_n2,f64,1,ok,0.000000e0
+VERIFY,gemv_axpy,f64,1,ok,2.228267e-16
+VERIFY,gemv_dot,f64,1,ok,7.202574e-16
+VERIFY,gemv_batched,f64,1,ok,2.607621e-16
+VERIFY,outer_1m,f64,1,ok,0.000000e0
+VERIFY,outer_nt,f64,1,ok,0.000000e0
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p447.1 build/verify job DONE job=10899
