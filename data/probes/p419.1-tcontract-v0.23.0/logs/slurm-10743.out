@@ -1,0 +1,23 @@
+pid 2907054's current affinity list: 0-15
+pid 2907054's new affinity list: 8-15
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p419.1 cell: job=10743 mode=wide-t4 threads=4 host=EVO-X2 nproc=16 observer=8-15 before_sha=d544a3d00029d6f654a59bccaec5604346c9755599a9dbcf981d9722bda1d491 after_sha=441cc166477c59f0db3b9597d286f4bad3091ee0178eb3c17572e95e33e8ca87
+CELL threads=4 cell=gemm_n16 dtype=f64 before=372.29 after=356.87 ratio=0.9586 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n16 dtype=c64 before=1466.25 after=1436.49 ratio=0.9797 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n64 dtype=f64 before=2886.74 after=2835.96 ratio=0.9824 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n64 dtype=c64 before=16146.54 after=14840.05 ratio=0.9191 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n128 dtype=f64 before=14238.20 after=14287.33 ratio=1.0035 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n128 dtype=c64 before=61887.44 after=60164.79 ratio=0.9722 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n512 dtype=f64 before=782686.00 after=785053.00 ratio=1.0030 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n512 dtype=c64 before=3131505.00 after=3136024.00 ratio=1.0014 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n2048 dtype=f64 before=50920395.00 after=51202043.00 ratio=1.0055 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=gemm_n2048 dtype=c64 before=216210263.00 after=214417368.00 ratio=0.9917 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=batch_gemm_few_large dtype=f64 before=3176231.00 after=3173682.00 ratio=0.9992 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=batch_gemm_few_large dtype=c64 before=13263507.00 after=13227157.00 ratio=0.9973 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=permuted_fusable dtype=f64 before=37187.17 after=37358.65 ratio=1.0046 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=permuted_fusable dtype=c64 before=155947.00 after=155379.00 ratio=0.9964 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=network_ijkl_klmn dtype=f64 before=98897.40 after=98652.90 ratio=0.9975 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=network_ijkl_klmn dtype=c64 before=399747.60 after=400843.40 ratio=1.0027 gate=PASS repeated=False rounds_per_side=3
+PUBLISHED <campaign>/results/wide-t4-job10743.csv rows=96 gate_failed=False
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p419.1 cell job DONE job=10743 mode=wide-t4 out=results/wide-t4-job10743.csv
