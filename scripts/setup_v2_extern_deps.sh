@@ -20,11 +20,27 @@ if [[ $# -ge 1 ]]; then
 fi
 REV="$(sed -n 's/^[[:space:]]*\([0-9a-f]\{7,\}\)[[:space:]]*$/\1/p' "$PROJECT_DIR/pins/tcontract-rs-v2.rev" | tail -1)"
 [[ -n "$REV" ]] || { echo "ERROR: pins/tcontract-rs-v2.rev names no revision" >&2; exit 1; }
-if [[ -d "$LINK/.git" ]]; then
-    git -C "$LINK" fetch -q origin
-else
-    rm -f "$LINK"
+# The hosted runner occasionally fails DNS for github.com; retry the network steps.
+retry() {
+    local attempt=0
+    until "$@"; do
+        attempt=$((attempt + 1))
+        if (( attempt >= 3 )); then
+            echo "ERROR: failed after 3 attempts: $*" >&2
+            return 1
+        fi
+        echo "retrying ($attempt/3) after failure: $*" >&2
+        sleep 5
+    done
+}
+clone_extern() {
+    rm -rf "$LINK"
     git clone -q https://github.com/tensor4all/tcontract-rs "$LINK"
+}
+if [[ -d "$LINK/.git" ]]; then
+    retry git -C "$LINK" fetch -q origin
+else
+    retry clone_extern
 fi
 git -C "$LINK" checkout -q "$REV"
 echo "extern/tcontract-rs-v2 at $REV ($(git -C "$LINK" log --oneline -1))"
