@@ -1,0 +1,33 @@
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+Initialized empty Git repository in work/p460.6-tc320-split/tcontract-before/.git/
+HEAD is now at 1e2b24d fix(tcontract): cap the f64 slow band of the item time from the Xeon 9242 rows (#215) (#319)
+checkout tcontract-before at 1e2b24d1b504cfd065f23c428d91bab3ddfff75b
+Initialized empty Git repository in work/p460.6-tc320-split/tcontract-after/.git/
+HEAD is now at 29bfcc1 fix(tcontract): address review of #320 small-GEMM uninit entry
+checkout tcontract-after at 29bfcc1e5eea56146e1ccc68eec35b982fa7096c
+p447.1 build: tag=evo2 side=before rev=1e2b24d1b504cfd065f23c428d91bab3ddfff75b host=EVO-X2 job=11255 target=target/before
+p447.1 build DONE: tag=evo2 side=before rev=1e2b24d1b504cfd065f23c428d91bab3ddfff75b bin=work/p460.6-tc320-split/bin/before/p4606_probe-before sha256=abe23b4c36d353e5446b8d6164977c06bed1a4d38dfcf1b6e09b6760b956265a
+p447.1 build: tag=evo2 side=after rev=29bfcc1e5eea56146e1ccc68eec35b982fa7096c host=EVO-X2 job=11255 target=target/after
+p447.1 build DONE: tag=evo2 side=after rev=29bfcc1e5eea56146e1ccc68eec35b982fa7096c bin=work/p460.6-tc320-split/bin/after/p4606_probe-after sha256=70a0d27985afd276204acbcb4bbf358a25a34ff37ef538ea5c32bd7646102b73
+BEFORE_REV=1e2b24d1b504cfd065f23c428d91bab3ddfff75b
+AFTER_REV=29bfcc1e5eea56146e1ccc68eec35b982fa7096c
+BEFORE_BIN=work/p460.6-tc320-split/bin/before/p4606_probe-before
+AFTER_BIN=work/p460.6-tc320-split/bin/after/p4606_probe-after
+BEFORE_SHA256=abe23b4c36d353e5446b8d6164977c06bed1a4d38dfcf1b6e09b6760b956265a
+AFTER_SHA256=70a0d27985afd276204acbcb4bbf358a25a34ff37ef538ea5c32bd7646102b73
+BUILD_HOST=EVO-X2
+BUILD_JOB_ID=11255
+BUILD_RUSTC=rustc\ 1.100.0\ \(0ef1bc386\ 2026-11-09\)
+BUILD_CARGO=cargo\ 1.100.0\ \(3acc79c0c\ 2026-11-05\)
+VERIFY_JOB_ID=11255
+VERIFY_HOST=EVO-X2
+VERIFY,gemm_n16,f64,1,ok,1.508717e-16
+VERIFY,batch_gemm_many_small,f64,1,ok,1.486736e-16
+VERIFY,gemm_n16,c64,1,ok,2.319062e-16
+VERIFY,batch_gemm_many_small,c64,1,ok,2.491483e-16
+VERIFY,gemm_n16,f64,1,ok,1.508717e-16
+VERIFY,batch_gemm_many_small,f64,1,ok,1.486736e-16
+VERIFY,gemm_n16,c64,1,ok,2.319062e-16
+VERIFY,batch_gemm_many_small,c64,1,ok,2.491483e-16
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p460.6 build/verify job DONE job=11255

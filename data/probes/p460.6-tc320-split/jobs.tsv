@@ -1,0 +1,4 @@
+kind	job_id	job_name	dependency	time_limit	nice	submitted_at
+build	11255	A-p460.6-tc320-build	-	00:30:00	11000	2027-01-02T22:33:07
+t1	11256	A-p460.6-tc320-t1	afterok:11255	00:44:00	11000	2027-01-02T22:33:07
+t4	11257	A-p460.6-tc320-t4	afterany:11256,afterok:11255	00:44:00	11000	2027-01-02T22:33:07

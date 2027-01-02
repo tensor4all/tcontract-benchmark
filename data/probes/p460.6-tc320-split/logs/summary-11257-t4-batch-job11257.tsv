@@ -1,0 +1,3 @@
+threads	cell	dtype	before_median_ns	after_median_ns	ratio_after_over_before	gate	repeated	rounds_per_side
+4	batch_gemm_many_small	f64	285999.43	286949.43	1.0033	PASS	no	3
+4	batch_gemm_many_small	c64	1701018.00	1657529.00	0.9744	PASS	no	3

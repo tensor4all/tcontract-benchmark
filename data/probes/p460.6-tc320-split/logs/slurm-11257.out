@@ -1,0 +1,11 @@
+pid 391242's current affinity list: 0-15
+pid 391242's new affinity list: 8-15
+power check (before): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p460.6 cell: job=11257 mode=t4 threads=4 host=EVO-X2 nproc=16 observer=8-15 before_sha=abe23b4c36d353e5446b8d6164977c06bed1a4d38dfcf1b6e09b6760b956265a after_sha=70a0d27985afd276204acbcb4bbf358a25a34ff37ef538ea5c32bd7646102b73
+CELL threads=4 cell=gemm_n16 dtype=f64 before=364.41 after=353.17 ratio=0.9692 gate=PASS repeated=False rounds_per_side=3
+PUBLISHED work/p460.6-tc320-split/results/t4-gemm16-job11257.csv rows=6 gate_failed=False
+CELL threads=4 cell=batch_gemm_many_small dtype=f64 before=285999.43 after=286949.43 ratio=1.0033 gate=PASS repeated=False rounds_per_side=3
+CELL threads=4 cell=batch_gemm_many_small dtype=c64 before=1701018.00 after=1657529.00 ratio=0.9744 gate=PASS repeated=False rounds_per_side=3
+PUBLISHED work/p460.6-tc320-split/results/t4-batch-job11257.csv rows=12 gate_failed=False
+power check (after): OK (cpus=0-15 boost=0 max_freq=3000000 gov=performance)
+p460.6 cell job DONE job=11257 mode=t4 out=results/t4-gemm16-job11257.csv,results/t4-batch-job11257.csv
