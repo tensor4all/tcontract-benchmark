@@ -1,0 +1,194 @@
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint: 	git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint: 	git branch -m <name>
+From https://github.com/tensor4all/tcontract-rs
+ * branch            1e2b24d1b504cfd065f23c428d91bab3ddfff75b -> FETCH_HEAD
+HEAD is now at 1e2b24d fix(tcontract): cap the f64 slow band of the item time from the Xeon 9242 rows (#215) (#319)
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint: 	git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint: 	git branch -m <name>
+From https://github.com/tensor4all/tcontract-rs
+ * branch            29bfcc1e5eea56146e1ccc68eec35b982fa7096c -> FETCH_HEAD
+HEAD is now at 29bfcc1 fix(tcontract): address review of #320 small-GEMM uninit entry
+   Compiling proc-macro2 v1.0.107
+   Compiling autocfg v1.5.1
+   Compiling unicode-ident v1.0.26
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling quote v1.0.47
+   Compiling bytemuck v1.25.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling num-complex v0.4.6
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v2.0.119
+   Compiling nano-gemm-codegen v0.2.1
+   Compiling either v1.18.0
+   Compiling version_check v0.9.5
+   Compiling libm v0.2.16
+   Compiling paste v1.0.15
+   Compiling bitflags v2.13.2
+   Compiling rayon v1.12.0
+   Compiling raw-cpuid v11.6.0
+   Compiling pulp v0.22.3
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling libc v0.2.189
+   Compiling reborrow v0.5.5
+   Compiling cfg-if v1.0.5
+   Compiling dyn-stack-macros v0.1.3
+   Compiling once_cell v1.21.4
+   Compiling dyn-stack v0.13.2
+   Compiling syn v1.0.109
+   Compiling thiserror v1.0.69
+   Compiling seq-macro v0.3.6
+   Compiling thiserror-impl v1.0.69
+   Compiling nano-gemm-core v0.2.1
+   Compiling equator-macro v0.4.2
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling t4a-gemm-common v0.21.0
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling interpol v0.2.1
+   Compiling crossbeam-queue v0.3.14
+   Compiling crossbeam-channel v0.5.17
+   Compiling defer v0.2.1
+   Compiling t4a-private-gemm-x86 v0.1.34
+   Compiling crossbeam v0.8.5
+   Compiling threadteam v0.7.4
+   Compiling equator v0.4.2
+   Compiling atomic-wait v1.1.0
+   Compiling equator-macro v0.2.1
+   Compiling spindle v0.2.6
+   Compiling equator v0.2.2
+   Compiling t4a-gemm-c64 v0.21.0
+   Compiling t4a-gemm-f32 v0.21.0
+   Compiling t4a-gemm-f64 v0.21.0
+   Compiling t4a-gemm-c32 v0.21.0
+   Compiling qd v0.8.0
+   Compiling num_cpus v1.17.0
+   Compiling strided-traits v0.19.3
+   Compiling tinyvec v1.13.3
+   Compiling generativity v1.2.1
+   Compiling equator-macro v0.6.0
+   Compiling colmat-traits v0.26.0
+   Compiling t4a-gemm v0.21.0
+   Compiling strided-view v0.19.3
+   Compiling equator v0.6.0
+   Compiling nano-gemm v0.2.2
+   Compiling strided-perm v0.19.3
+   Compiling t4a-cost v0.1.1 (work/p460.6-tc320-split/tcontract-before/crates/t4a-cost)
+   Compiling tcontract-kernel v0.18.2 (work/p460.6-tc320-split/tcontract-before/crates/tcontract-kernel)
+   Compiling strided-basic v0.19.3
+   Compiling colmat v0.37.1
+   Compiling t4a-desc v0.1.1 (work/p460.6-tc320-split/tcontract-before/crates/t4a-desc)
+   Compiling tcontract-exec v0.18.1 (work/p460.6-tc320-split/tcontract-before/crates/tcontract-exec)
+   Compiling tcontract v0.24.0 (work/p460.6-tc320-split/tcontract-before/crates/tcontract)
+   Compiling p441_probe v0.1.0 (work/p460.6-tc320-split/build/evo2-before)
+    Finished `release` profile [optimized] target(s) in 37.45s
+   Compiling proc-macro2 v1.0.107
+   Compiling autocfg v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling num-traits v0.2.19
+   Compiling bytemuck v1.25.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling num-complex v0.4.6
+   Compiling rayon-core v1.13.0
+   Compiling syn v2.0.119
+   Compiling nano-gemm-codegen v0.2.1
+   Compiling either v1.18.0
+   Compiling libm v0.2.16
+   Compiling bitflags v2.13.2
+   Compiling paste v1.0.15
+   Compiling version_check v0.9.5
+   Compiling raw-cpuid v11.6.0
+   Compiling pulp v0.22.3
+   Compiling libc v0.2.189
+   Compiling rayon v1.12.0
+   Compiling reborrow v0.5.5
+   Compiling cfg-if v1.0.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling dyn-stack-macros v0.1.3
+   Compiling seq-macro v0.3.6
+   Compiling dyn-stack v0.13.2
+   Compiling syn v1.0.109
+   Compiling thiserror v1.0.69
+   Compiling once_cell v1.21.4
+   Compiling thiserror-impl v1.0.69
+   Compiling nano-gemm-core v0.2.1
+   Compiling t4a-gemm-common v0.21.0
+   Compiling nano-gemm-f32 v0.2.1
+   Compiling nano-gemm-c32 v0.2.1
+   Compiling nano-gemm-f64 v0.2.1
+   Compiling nano-gemm-c64 v0.2.1
+   Compiling interpol v0.2.1
+   Compiling equator-macro v0.4.2
+   Compiling crossbeam-queue v0.3.14
+   Compiling crossbeam-channel v0.5.17
+   Compiling defer v0.2.1
+   Compiling equator v0.4.2
+   Compiling t4a-private-gemm-x86 v0.1.34
+   Compiling crossbeam v0.8.5
+   Compiling threadteam v0.7.4
+   Compiling atomic-wait v1.1.0
+   Compiling equator-macro v0.2.1
+   Compiling spindle v0.2.6
+   Compiling equator v0.2.2
+   Compiling t4a-gemm-c32 v0.21.0
+   Compiling t4a-gemm-c64 v0.21.0
+   Compiling t4a-gemm-f32 v0.21.0
+   Compiling t4a-gemm-f64 v0.21.0
+   Compiling qd v0.8.0
+   Compiling num_cpus v1.17.0
+   Compiling strided-traits v0.19.3
+   Compiling tinyvec v1.13.3
+   Compiling equator-macro v0.6.0
+   Compiling generativity v1.2.1
+   Compiling equator v0.6.0
+   Compiling strided-view v0.19.3
+   Compiling colmat-traits v0.26.0
+   Compiling t4a-gemm v0.21.0
+   Compiling nano-gemm v0.2.2
+   Compiling strided-perm v0.19.3
+   Compiling t4a-cost v0.1.1 (work/p460.6-tc320-split/tcontract-after/crates/t4a-cost)
+   Compiling tcontract-kernel v0.18.2 (work/p460.6-tc320-split/tcontract-after/crates/tcontract-kernel)
+   Compiling colmat v0.37.1
+   Compiling strided-basic v0.19.3
+   Compiling t4a-desc v0.1.1 (work/p460.6-tc320-split/tcontract-after/crates/t4a-desc)
+   Compiling tcontract-exec v0.18.1 (work/p460.6-tc320-split/tcontract-after/crates/tcontract-exec)
+   Compiling tcontract v0.24.0 (work/p460.6-tc320-split/tcontract-after/crates/tcontract)
+   Compiling p441_probe v0.1.0 (work/p460.6-tc320-split/build/evo2-after)
+    Finished `release` profile [optimized] target(s) in 37.36s
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1
+# affinity: verified expected=0 observer=8-15 threads=1 os_threads=1
+# threads: requested=1 pool=1 budget=1

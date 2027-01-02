@@ -1,0 +1,2 @@
+threads	cell	dtype	before_median_ns	after_median_ns	ratio_after_over_before	gate	repeated	rounds_per_side
+4	gemm_n16	f64	364.41	353.17	0.9692	PASS	no	3
